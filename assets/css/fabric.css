@@ -368,6 +368,7 @@ h1, h2, h3, h4 { font-family: var(--display); margin: 0; font-weight: 700; lette
 .case-steps > li > div { min-width: 0; }
 .case-figure .viz { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .case-figure svg { width: 100%; height: auto; display: block; }
+.case-figure img { width: 100%; height: auto; display: block; border-radius: 8px; background: #fff; }
 @media (max-width: 600px) { .case-figure .viz svg { min-width: 540px; } }
 .case-figure svg .pt { cursor: default; }
 .case-figure svg .pt:hover circle { r: 7; }
