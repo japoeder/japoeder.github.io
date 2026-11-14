@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>TextWave | Jonathan Poeder</title>
+  <meta name="author" content="Jonathan Poeder">
+  <meta name="description" content="TextWave, a Johns Hopkins case study by Jonathan Poeder. A retrieval-augmented question answering service over a document store, and the design analysis behind its chunking, index, generator, re-ranker, and prompt size.">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=3">
+  <link rel="apple-touch-icon" href="/assets/img/favicon-180.png?v=3">
+  <link rel="canonical" href="https://jonathanpoeder.com/projects/case-studies/textwave/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter+Tight:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/fabric.css?v=24">
+</head>
+<body>
+
+  <!-- ===================== NAV ===================== -->
+  <nav class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="mark">JP</span>Jonathan&nbsp;Poeder<span class="dot">.</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links" id="navLinks">
+        <a href="/#about">About</a>
+        <a href="/#focus">Focus</a>
+        <a href="/#experience">Experience</a>
+        <a href="/projects/">Portfolio</a>
+        <a href="/assets/pdf/Jonathan-Poeder-Resume.pdf" download="Jonathan-Poeder-Resume.pdf">Resume</a>
+        <a class="cta" href="#contact"><span class="sq"></span> Get in touch</a>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================== PAGE HERO ===================== -->
+  <header class="page-hero">
+    <div class="gridlines"><span></span><span></span><span></span></div>
+    <canvas class="lines-canvas" data-cloud data-ribbon data-static="1" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="mono ph-eyebrow">Johns Hopkins case study</div>
+      <h1>TextWave</h1>
+      <p class="ph-sub">Question answering over a document store, from a plain-language question to a cited answer, on a laptop.</p>
+    </div>
+  </header>
+
+  <!-- ===================== OVERVIEW ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="case-meta reveal">
+        <div><div class="k">Program</div><div class="v">MS in Artificial Intelligence, Johns Hopkins, fall 2026</div></div>
+        <div><div class="k">Domain</div><div class="v">Retrieval-augmented generation</div></div>
+        <div><div class="k">Stack</div><div class="v">Python, sentence-transformers, FAISS, Ollama, Flask, Docker</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROBLEM ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">01</span><h2>The problem</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>TextWave is the third case study in the AI program I am taking at Johns Hopkins in fall 2026, after <a href="/projects/case-studies/techtrack/">TechTrack</a> and <a href="/projects/case-studies/ironclad/">IronClad</a>. The scenario is a company that wants a system that takes a question in plain language, finds the passages in a customer's document store that answer it, and returns an answer a person can read, with the source it came from. Answers have to be relevant on domain-specific and institution-specific material, documents have to come and go as the collection changes, the store has to scale to billions of documents, and every answer has to cite its source.</p>
+        <p>The pipeline is the standard one. A chunker cuts each document into pieces, a sentence embedding model turns chunks and questions into vectors, a FAISS index returns the nearest chunks, an optional re-ranker reorders them, and a small language model running locally writes the answer from the chunks it is handed. The analysis settles five things in order: the chunking, the index, the generator, the re-ranker, and how many chunks go into the prompt. Each decision reuses the one before it, and where a later result bears on an earlier choice I went back and said so.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WHAT I BUILT ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">02</span><h2>What I built</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>I built the retrieval and generation service in Python, then the evaluation harness around it.</p>
+        <ul class="case-bullets">
+          <li>Two chunkers, fixed-length character windows and runs of sentences, both with configurable overlap, and a text preprocessing stage that tolerates files that are not UTF-8</li>
+          <li>Bag-of-words and TF-IDF vectorizers written from scratch, with the term weighting the course specifies</li>
+          <li>Five re-rankers over the retrieved candidates: a cross-encoder, TF-IDF, bag of words, a weighted hybrid of the first two, and a TF-IDF-then-cross-encoder sequence</li>
+          <li>The brute-force and HNSW index wrappers carried over from IronClad, plus an LSH wrapper for the analysis, every chunk keeping its source file in the metadata so answers can cite it</li>
+          <li>A Flask service whose answer endpoint builds the dense index in a background thread at startup and answers from TF-IDF until it is ready, packaged in Docker</li>
+          <li>An evaluation harness that caches every generated answer with its scores as it arrives, so every table is a re-read of the cache, with paired bootstrap intervals on every comparison</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DESIGN ANALYSIS ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">03</span><h2>The design analysis</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>The corpus is 150 encyclopedia-style articles, about 696,000 words, and 21 of the files are byte-identical copies of another file. The question file collapses to 513 unique questions with a reference answer, 223 of them yes or no, labelled easy, medium or hard by the person who wrote the answer. I used the same 513 questions for every task so that every comparison is paired, and I ran the generators through a local Ollama server (phi3:mini and qwen2.5:1.5b) at a fixed temperature. The course scores an answer as a true or false match against the reference, by exact match and by a transformer-based equivalence classifier. I report both, and after reading 48 of their disagreements by hand I added a third rule that reads the polarity of a yes or no answer directly and never credits a refusal. Every headline number carries a 95 percent bootstrap interval, and I ran the configurations a decision rests on twice, because generation at this temperature moves the score by about two points between runs.</p>
+      </div>
+      <ol class="case-steps">
+        <li><div>
+          <h3>Chunking and the index</h3>
+          <p>I measured retrieval on its own first, scoring a chunk as relevant when its text occurs in the article the question was written against. Shorter chunks retrieve the article more often in both families, sentence chunks beat fixed-length chunks of the same length because a fixed window cuts sentences mid-word, and overlap lifts precision in the sentence family only. The service default of 1,500 characters sits 8.8 points of hit@3 below the setting I chose, two sentences per chunk with one sentence of overlap. Among the indexes, HNSW reproduced the exact ranking at a tenth of the cost, and LSH at 256 bits returned only 54 percent of the exact top ten while still finding the article for 93 percent of questions, because an article cut into 255 chunks forgives an approximate neighbour. On synthetic indexes up to 500,000 vectors brute force grew linearly to 26 ms per query and HNSW stayed at a quarter of a millisecond with 99 percent of the exact neighbours.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="chunking.png" width="2100" height="600" alt="Three charts of hit@3, precision at 3, and MRR against median chunk length for fixed-length and sentence chunking, marker shape showing the overlap setting. Both families fall as chunks grow, sentence chunks sit above fixed-length chunks of the same length, and overlap lifts precision only in the sentence family." loading="lazy"></div>
+            <figcaption>Thirty chunkings on a brute-force cosine index. A question is one sentence, and the embedding of a single sentence sits closer to it than the embedding of a paragraph that also covers four other things, so every retrieval number falls as chunks grow. I picked the configuration by keeping those whose hit@3 sat inside the best one's interval and then taking the highest precision at 3, which is the share of the three slots that go to the right article.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>chunking</th><th>hit@3</th><th>p@3</th><th>hit@3 gap to chosen (95% interval)</th><th>p@3 gap to chosen</th></tr></thead><tbody><tr><td>2 sentences, overlap 1 (chosen)</td><td>94.5</td><td>83.6</td><td></td><td></td></tr><tr><td>1 sentence</td><td>95.5</td><td>79.4</td><td>-1.0 (-2.5 to 0.8)</td><td>4.2 (2.5 to 5.7)</td></tr><tr><td>3 sentences, overlap 2</td><td>92.4</td><td>83.7</td><td>2.1 (0.6 to 3.7)</td><td>-0.1 (-1.4 to 1.1)</td></tr><tr><td>fixed 250 characters, no overlap</td><td>92.4</td><td>76.5</td><td>2.1 (0.4 to 3.9)</td><td>7.0 (5.4 to 8.6)</td></tr><tr><td>fixed 1,500 characters, overlap 150 (service default)</td><td>85.8</td><td>73.7</td><td>8.8 (6.2 to 11.5)</td><td>9.8 (7.7 to 11.8)</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="index_scaling.png" width="1650" height="600" alt="Two charts against index size on log axes: query time per question and hit@3 on the real questions, one line per index family. Brute force rises linearly, HNSW stays flat near a quarter of a millisecond, and LSH loses hit rate as the index grows." loading="lazy"></div>
+            <figcaption>I grew the index with noise-perturbed copies of real chunk vectors, which can only crowd the real ones, and scored the real questions as before. The crossover where HNSW earns its build time is an extrapolation from these four sizes, about a million chunks, and I say so in the report rather than claim a measurement past 500,000. Memory is the open problem at a billion: the raw vectors are about 1.5 TB, so the index has to be sharded or compressed, and I tested neither.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>index</th><th>vectors</th><th>build s</th><th>query ms</th><th>overlap with exact top 10</th><th>hit@3</th></tr></thead><tbody><tr><td>brute force</td><td>30,772</td><td>0.01</td><td>1.30</td><td>1.000</td><td>94.5</td></tr><tr><td>HNSW M=32, efSearch 64</td><td>30,772</td><td>4.65</td><td>0.10</td><td>0.995</td><td>94.5</td></tr><tr><td>LSH 256 bits</td><td>30,772</td><td>0.01</td><td>0.06</td><td>0.540</td><td>93.0</td></tr><tr><td>brute force</td><td>500,000</td><td>0.53</td><td>25.86</td><td>1.000</td><td>94.5</td></tr><tr><td>HNSW M=32, efSearch 64</td><td>500,000</td><td>196.98</td><td>0.25</td><td>0.990</td><td>94.2</td></tr><tr><td>LSH 256 bits</td><td>500,000</td><td>0.67</td><td>1.09</td><td>0.484</td><td>91.0</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>The generator with no retrieval</h3>
+          <p>The baseline is each model answering the 513 questions from its own training alone, twice each. The two models were level on exact match and on my checked rule, and phi3:mini won the transformer metric by 5 to 7 points in both runs. Reading the disagreements showed where that margin came from. The transformer classifier judges whether an answer is about the right thing rather than whether it is correct, so on yes or no questions it credited 95 percent of phi3's answers, 78 of them opening with the wrong polarity, and phi3 simply answers those questions with a confident "Yes" or "No" more often than qwen does. Exact match has the opposite failure, a reference of "no" matching inside "not" and, later, inside the refusal "No context". That hand check is where the third scorer came from, and it is the one I read first whenever a comparison turns on refusals.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="baseline.png" width="2250" height="600" alt="Three charts of exact match, transformer match, and checked match by difficulty for phi3:mini and qwen2.5:1.5b with bootstrap intervals. The transformer match gap between the models is wide on easy questions and closes on hard ones; the other two scorers put the models level everywhere." loading="lazy"></div>
+            <figcaption>Both runs pooled. The run-to-run movement was one to three points overall and up to six inside a difficulty stratum, and only 23 percent of phi3's answers were identical across the two runs, so that is the noise floor I held every later comparison against. I took phi3:mini forward on the course metric and on answer form (half the words, a third as many runaway answers), and re-ran the comparison on the full pipeline before I let it stand.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>model and run</th><th>exact match</th><th>transformer match</th><th>checked</th><th>checked easy</th><th>checked medium</th><th>checked hard</th></tr></thead><tbody><tr><td>phi3:mini, run 1</td><td>36.5</td><td>64.3</td><td>34.7</td><td>52.9</td><td>22.3</td><td>17.9</td></tr><tr><td>phi3:mini, run 2</td><td>37.8</td><td>63.2</td><td>35.9</td><td>53.8</td><td>23.9</td><td>18.9</td></tr><tr><td>qwen2.5:1.5b, run 1</td><td>37.4</td><td>57.5</td><td>33.1</td><td>50.7</td><td>20.1</td><td>18.9</td></tr><tr><td>qwen2.5:1.5b, run 2</td><td>40.2</td><td>58.5</td><td>35.9</td><td>56.5</td><td>21.7</td><td>17.0</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>Retrieval in front of the generator</h3>
+          <p>Handing phi3:mini the top three chunks with the course's context-only prompt added 20 to 26 points on every scorer, ten times the run-to-run movement. The gain was largest on medium questions and smallest on hard ones, where the article was retrieved more often than for any other stratum and the answer still was not in the three chunks. On the 485 questions where a chunk from the right article reached the prompt, the checked score went from 36 to 61 percent; on the 28 where none did, the model obeyed its prompt and scored zero, refusing or guessing from the wrong article. The 45 refusals on questions whose article was retrieved are the more interesting failure: the chunk is from the right article and the fact is not in it, which is a retrieval depth problem and what the re-ranker and the prompt size are for. With retrieval in front of it the smaller model gained as much as phi3 and landed within a point of it, so the generator choice stood but the ground under it moved. Retrieval sets this system's answer quality, not the generator.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="rag_vs_baseline.png" width="2250" height="600" alt="Three charts of the stand-alone model against RAG by difficulty on exact match, transformer match, and checked match, both runs pooled, with bootstrap intervals. The gain is largest on medium questions and smallest, with the widest interval, on hard ones." loading="lazy"></div>
+            <figcaption>The stand-alone model already answered half the easy questions from memory, because the corpus is encyclopedia articles about Lincoln, kangaroos and Finland and a 3.8 billion parameter model has read about all of them. Nineteen of the 58 refusals were scored correct by exact match and 40 by the transformer, because "No context" contains "no" and the classifier reads a refusal about the right subject as equivalent, so the course scorers reward exactly the refusal the prompt asks for. I report the refusal count beside every configuration from here on.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>comparison</th><th>exact match</th><th>transformer match</th><th>checked</th><th>checked easy</th><th>checked medium</th><th>checked hard</th></tr></thead><tbody><tr><td>RAG minus stand-alone, run 1</td><td>26.3 (21.6 to 30.8)</td><td>15.4 (11.3 to 19.7)</td><td>23.4 (18.7 to 27.9)</td><td>22.4 (15.2 to 30.5)</td><td>29.9 (21.7 to 38.6)</td><td>14.2 (3.8 to 23.6)</td></tr><tr><td>RAG minus stand-alone, run 2</td><td>22.8 (18.1 to 27.3)</td><td>15.0 (10.5 to 18.9)</td><td>20.1 (15.2 to 24.6)</td><td>18.4 (10.3 to 26.0)</td><td>27.2 (18.5 to 35.9)</td><td>11.3 (1.9 to 21.7)</td></tr><tr><td>RAG run 2 minus run 1</td><td>-2.1 (-4.5 to 0.2)</td><td>-1.6 (-3.7 to 0.6)</td><td>-2.1 (-4.5 to 0.4)</td><td>-3.1 (-6.7 to 0.4)</td><td>-1.1 (-5.4 to 3.3)</td><td>-1.9 (-6.6 to 2.8)</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>Re-rankers with retrieval held fixed</h3>
+          <p>The index returned ten candidates, a re-ranker reordered them, and the first three went to the model. On the article-level retrieval metrics every re-ranker landed within a point or two of the plain index order, because a re-ranker can only reorder ten candidates that already hold the right article 95 percent of the time. On the answers, the cross-encoder was the best setting on all three scorers, 3.9 points of checked match over the index order, and the gain held in a second run on every scorer. I traced the gap between the two layers to the relevance rule: a chunk about Lincoln's childhood counts as relevant to a question about his assassination, but the generator needs the sentence that holds the answer. Measuring that directly, the cross-encoder put the answer in the prompt for 63 percent of the free-text questions against 57 for the index order, while its article recall moved 0.4 points. It costs 8 ms per question, and that cost does not grow with the corpus.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="answer_in_context.png" width="1650" height="600" alt="Two scatter charts, one point per re-ranker setting: checked match on free-text questions against article recall at 3, and against the share of questions whose reference answer appears in the three chunks. Article recall spans 1.2 points and does not order the settings; the answer-in-context rate spans 7.2 points and does." loading="lazy"></div>
+            <figcaption>Across the nine settings I generated answers for, checked match on free-text questions correlated at 0.90 with the answer-in-context rate and at 0.39 with article recall. The settings share most of their pipeline, so I read that as a description of the chart and not as a test. It is also the retrieval metric I would tune on if I repeated the first task: it needs only the reference answers the question file already has, it sees the sentence and not just the article, and it is sensitive to chunk length, the blind spot of the file-level rule.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>re-ranker</th><th>exact match</th><th>transformer match</th><th>checked</th><th>refusals</th><th>checked minus index order (95% interval)</th></tr></thead><tbody><tr><td>none (index order)</td><td>62.8</td><td>79.7</td><td>58.1</td><td>58</td><td></td></tr><tr><td>cross-encoder</td><td>66.7</td><td>83.2</td><td>62.0</td><td>49</td><td>3.9 (0.8 to 7.4)</td></tr><tr><td>hybrid, TF-IDF weight 0.1</td><td>65.3</td><td>82.1</td><td>61.8</td><td>54</td><td>3.7 (0.8 to 7.4)</td></tr><tr><td>hybrid, weight 0.3</td><td>65.1</td><td>82.8</td><td>61.2</td><td>56</td><td>3.1 (-0.2 to 6.8)</td></tr><tr><td>hybrid, weight 0.5</td><td>63.5</td><td>82.1</td><td>60.2</td><td>54</td><td>2.1 (-0.8 to 5.5)</td></tr><tr><td>TF-IDF</td><td>62.4</td><td>81.5</td><td>57.7</td><td>66</td><td>-0.4 (-3.7 to 3.1)</td></tr><tr><td>bag of words</td><td>61.8</td><td>81.1</td><td>57.7</td><td>61</td><td>-0.4 (-3.3 to 2.9)</td></tr><tr><td>sequential, TF-IDF top 3 then cross-encoder</td><td>62.8</td><td>81.1</td><td>58.5</td><td>66</td><td>0.4 (-2.9 to 4.3)</td></tr><tr><td>sequential, top 5 then cross-encoder</td><td>62.4</td><td>82.8</td><td>58.7</td><td>53</td><td>0.6 (-2.5 to 3.7)</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>How many chunks in the prompt</h3>
+          <p>With the cross-encoder ordering the ten candidates, I handed the model the first m of them for m from 1 to 10. One chunk is not enough: the model refused 92 times and scored 9 points below three chunks. A second chunk recovered almost all of it, and from two to ten no scorer moved by more than 1.6 points, apart from a dip at eight that two more chunks undid. Each extra chunk added about 60 prompt tokens, about 0.3 s at the median, and one more source for a user to check. My rule took the smallest m the scores could not separate from the best, and a second run of two and three chunks confirmed the tie: the sign of every difference flipped between runs, and with both runs averaged no difference was larger than 0.4 points. The eight-chunk dip taught me something about the output rather than the retrieval. As the prompt grows, phi3 starts to open answers with "Answer:" as if continuing a transcript, 36 times at eight chunks, and a client that parses the first word of the answer would have to strip a label the model adds only on long prompts.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="chunks_in_prompt.png" width="2250" height="600" alt="Three charts against the number of chunks in the prompt: the three answer scores with intervals and dotted lines at the stand-alone model, checked match by difficulty, and median prompt tokens with median latency. Scores rise from one chunk to two and stay level to ten apart from a dip at eight, while tokens and latency grow by about the same step per chunk." loading="lazy"></div>
+            <figcaption>More chunks do what they are meant to do: the share of prompts with nothing from the right article falls from 8.8 to 3.5 percent and the share with the answer somewhere in the prompt rises from 51 to 68. But the gain per chunk shrinks fast, distractors grow faster, and by eight chunks 7 percent of prompts hold the same passage twice, because the corpus repeats paragraphs across files. The best m moves with the question mix, the chunk length, and how many documents cover the same subject, so I would re-run this sweep on a customer's own questions before fixing it in production.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>chunks in prompt</th><th>exact match</th><th>transformer match</th><th>checked</th><th>refusals</th><th>median prompt tokens</th><th>median s</th><th>checked minus m=3 (95% interval)</th></tr></thead><tbody><tr><td>1</td><td>57.9</td><td>79.1</td><td>53.0</td><td>92</td><td>154</td><td>1.04</td><td>-9.0 (-12.5 to -5.5)</td></tr><tr><td>2</td><td>65.7</td><td>81.7</td><td>61.8</td><td>49</td><td>216</td><td>1.29</td><td>-0.2 (-3.1 to 2.7)</td></tr><tr><td>3</td><td>66.7</td><td>83.2</td><td>62.0</td><td>49</td><td>282</td><td>1.55</td><td></td></tr><tr><td>5</td><td>66.1</td><td>81.7</td><td>61.2</td><td>54</td><td>406</td><td>2.23</td><td>-0.8 (-3.7 to 2.3)</td></tr><tr><td>8</td><td>64.7</td><td>82.7</td><td>58.3</td><td>52</td><td>592</td><td>2.95</td><td>-3.7 (-6.8 to -0.6)</td></tr><tr><td>10</td><td>66.1</td><td>81.9</td><td>61.6</td><td>43</td><td>704</td><td>3.72</td><td>-0.4 (-3.3 to 2.7)</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== FINDINGS ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">04</span><h2>What I found</h2></div>
+      </div>
+      <div class="stats reveal">
+        <div class="stat"><div class="num">+27<span class="accent">pts</span></div><div class="label">Of checked match from retrieval, against about 1 for the choice of generator</div></div>
+        <div class="stat"><div class="num">61.8<span class="accent">%</span></div><div class="label">Checked match for the final configuration, the same in both runs; 65.7 exact, 81.7 transformer</div></div>
+        <div class="stat"><div class="num">8<span class="accent">ms</span></div><div class="label">Cross-encoder cost per question for 3.9 points, and it does not grow with the corpus</div></div>
+        <div class="stat"><div class="num">2</div><div class="label">Chunks in the prompt: tied with three over two runs at 0.83 of the latency and one fewer source to check</div></div>
+      </div>
+      <div class="case-findings reveal">
+        <div>
+          <h3>Retrieval sets the answer quality, not the generator</h3>
+          <p>Two generators that differ by a factor of two in size land within a point of each other once the right chunks are in front of them, and the 20 to 26 point gain from retrieval is ten times the noise between runs. The settings worth tuning are the ones that decide what reaches the prompt: the chunking, the re-ranker, and the number of chunks.</p>
+        </div>
+        <div>
+          <h3>Relevance by file cannot see the answer sentence</h3>
+          <p>Every re-ranker looked the same on article-level recall and the cross-encoder was four points better on the answers, because it put the sentence that holds the answer in the prompt 6.6 points more often. A retrieval metric that needs only the reference answers, and that sees the sentence rather than the article, is the one I would tune on next time.</p>
+        </div>
+        <div>
+          <h3>The scorers have to be checked before they can decide</h3>
+          <p>The transformer metric rewards a confident wrong polarity, exact match rewards the refusal the prompt asks for, and the model's own output format drifts on long prompts. Reading 48 disagreements by hand produced a third rule that arbitrates where the shipped scorers split, and I say which scorer each decision rests on.</p>
+        </div>
+      </div>
+      <div class="sec-sub reveal"><h3>The design, one row per decision</h3><p>Every decision in the report, the measurement it rests on, the requirement it serves, and the alternative I rejected.</p></div>
+      <div class="reveal"><div class="decision-board"><div class="decision"><div class="d-k">chunking</div><div class="d-v">two sentences, one sentence of overlap</div><div class="d-row"><span class="d-l">evidence</span>hit@3 94.5 and p@3 83.6, 8.8 points of hit@3 over the 1,500-character default; the one-sentence chunking retrieves slightly better and answers 2.5 points worse</div><div class="d-row"><span class="d-l">serves</span>relevant answers; the generator reads the pronoun's referent</div><div class="d-row"><span class="d-l">rejected</span>fixed-length windows, 2 to 9 points of hit@3 behind at every length</div></div><div class="decision"><div class="d-k">index</div><div class="d-v">brute force now, HNSW past about a million chunks</div><div class="d-row"><span class="d-l">evidence</span>exact search at 1.3 ms on 30,772 vectors and 26 ms at 500,000; HNSW (M 32, efSearch 64) at 0.25 ms with 99 percent of the exact neighbours</div><div class="d-row"><span class="d-l">serves</span>scale to billions, sharded</div><div class="d-row"><span class="d-l">rejected</span>LSH, half the exact neighbours at 256 bits and 4,096 bits to come within a point</div></div><div class="decision"><div class="d-k">generator</div><div class="d-v">phi3:mini</div><div class="d-row"><span class="d-l">evidence</span>level with qwen2.5:1.5b on correctness, 5 to 7 points ahead on the course metric, half the words, a direct yes or no 95 percent of the time</div><div class="d-row"><span class="d-l">serves</span>answers a person reads</div><div class="d-row"><span class="d-l">rejected</span>qwen2.5:1.5b, the right pick where 0.15 s per answer or a gigabyte of memory binds</div></div><div class="decision"><div class="d-k">re-ranker</div><div class="d-v">cross-encoder</div><div class="d-row"><span class="d-l">evidence</span>3.9 points of checked match over the index order, held in a second run; the answer in the prompt 6.6 points more often</div><div class="d-row"><span class="d-l">serves</span>relevance; the first cited source from the right article 91 percent of the time</div><div class="d-row"><span class="d-l">rejected</span>the hybrid, tied but with a weight to tune; TF-IDF, bag of words and the sequence, within a point of no re-ranker</div></div><div class="decision"><div class="d-k">chunks in the prompt</div><div class="d-v">m = 2</div><div class="d-row"><span class="d-l">evidence</span>8.8 points over one chunk; level with three over two runs on every scorer; 216 prompt tokens against 282</div><div class="d-row"><span class="d-l">serves</span>relevance at the lowest cost per question; two sources to check</div><div class="d-row"><span class="d-l">rejected</span>one chunk, 92 refusals; five or more, nothing the scores can see for twice the latency</div></div><div class="decision"><div class="d-k">scoring</div><div class="d-v">three scorers, read in a stated order</div><div class="d-row"><span class="d-l">evidence</span>48 disagreements read by hand; the transformer credits wrong polarity, exact match credits refusals</div><div class="d-row"><span class="d-l">serves</span>decisions that rest on correctness rather than on a scorer's blind spot</div><div class="d-row"><span class="d-l">rejected</span>any single shipped scorer deciding alone</div></div></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== NOTES ===================== -->
+  <section class="block" style="border-bottom:0;">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">05</span><h2>Limits and notes</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>The evaluation set is 513 questions about 21 articles, and the model had read about all of them before it saw a single chunk, so the numbers say less about institution-specific documents than the requirement asks. The scaling past 30,772 vectors is synthetic, and the billion-vector memory figures are arithmetic, not measurements. Two of the scorers are the course's and the third is my own rule from a hand check, and I did no manual review or LLM judge of the final configuration. I ran the configurations a decision rests on twice and everything else once, and the run-to-run spread is about two points, so single-run differences smaller than that are not evidence. Latencies are from one laptop with the generator on its GPU and FAISS on one CPU thread. Removal of documents is designed and not built, and whether a cited chunk actually supports the answer it is attached to is untested. Once the system is live there is no answer key, so I would track the refusal rate, the share of answer words that occur in the cited passage, and the re-ranker's top score, calibrated first against a hand-graded sample. The failure I worry about most never arises in this benchmark: two editions of the same policy side by side, identical except for one figure, where the model would quote whichever ranked higher.</p>
+        <p>Course repositories stay private under the university's rules, so this page summarizes my results and does not link the code.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER / CONTACT ===================== -->
+  <footer class="footer" id="contact">
+    <canvas class="footer-blob" data-cloud data-grid="200" data-static="1" data-shift-x="2.5" aria-hidden="true"></canvas>
+    <div class="wrap footer-cta">
+      <div class="eyebrow mono reveal">Let's talk</div>
+      <h2 class="reveal">Let's work together<span class="accent">.</span></h2>
+      <p class="contact-note reveal">The best way to contact me is through email. Reach out if your organization needs data-science firepower.</p>
+      <div class="contact-meta reveal">
+        <div><div class="k">Email</div><div class="v"><a href="mailto:japoeder@gmail.com">japoeder@gmail.com</a></div></div>
+        <div><div class="k">Resume</div><div class="v"><a href="/assets/pdf/Jonathan-Poeder-Resume.pdf" download="Jonathan-Poeder-Resume.pdf">Download PDF <i class="fas fa-download"></i></a></div></div>
+        <div><div class="k">Based in</div><div class="v">Chicago, Illinois</div></div>
+        <div><div class="k">Elsewhere</div><div class="v socials">
+          <a href="https://github.com/japoeder" target="_blank" rel="noopener noreferrer" title="GitHub"><i class="fab fa-github"></i></a>
+          <a href="https://www.linkedin.com/in/jonathanpoeder" target="_blank" rel="noopener noreferrer" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+          <a href="https://www.instagram.com/jp_and_charlie" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="mailto:japoeder@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+        </div></div>
+      </div>
+    </div>
+    <div class="wrap footer-bar">
+      <span class="mono">© 2026 Jonathan Poeder</span>
+      <span class="mono"><a href="/projects/">← Back to portfolio</a></span>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/assets/js/site.js?v=13"></script>
+  <script src="/assets/js/cloud.js?v=16"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ac6ab22aec3742cb8ddcc6eb8bf73f12"}'></script>
+</body>
+</html>
