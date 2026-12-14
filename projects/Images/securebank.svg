@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="t">
+  <title id="t">Stylized fraud scoring pipeline with a card and a timeline of its purchases ending in a cyan burst on the left, a chart of monthly precision where a cyan line stays above a dotted requirement line and a gray line dips under it, and an arrow to a review queue whose alert rows are marked in cyan</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1f26"/><stop offset="1" stop-color="#101216"/></linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262c35"/><stop offset="1" stop-color="#1a1e25"/></linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <g stroke="#2c323c" stroke-width="2">
+    <line x1="0" y1="640" x2="1280" y2="640"/><line x1="0" y1="680" x2="1280" y2="680"/>
+  </g>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b919a" letter-spacing="2">
+    <text x="50" y="80">SECUREBANK</text>
+    <text x="1230" y="80" text-anchor="end">GRADIENT BOOSTING / WALK-FORWARD / KS TEST</text>
+  </g>
+  <!-- one card and its last purchases -->
+  <rect x="70" y="230" width="300" height="230" rx="14" fill="url(#card)" stroke="#3a414c" stroke-width="3"/>
+  <text x="95" y="270" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b919a" letter-spacing="2">CARD STATE</text>
+  <rect x="95" y="292" width="92" height="58" rx="8" fill="#2a3039" stroke="#5a616c" stroke-width="2"/>
+  <rect x="106" y="306" width="20" height="15" rx="3" fill="#8b919a"/>
+  <g fill="#5a616c"><rect x="106" y="332" width="68" height="6" rx="3"/></g>
+  <g fill="#c7cad1"><rect x="205" y="300" width="130" height="12" rx="6"/><rect x="205" y="326" width="90" height="12" rx="6"/></g>
+  <!-- purchase timeline, the last 24 hours in cyan -->
+  <line x1="95" y1="408" x2="345" y2="408" stroke="#3a414c" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#5a616c"><circle cx="110" cy="408" r="7"/><circle cx="158" cy="408" r="7"/><circle cx="216" cy="408" r="7"/></g>
+  <g fill="#38e6e0"><circle cx="286" cy="408" r="8"/><circle cx="308" cy="408" r="8"/><circle cx="330" cy="408" r="8"/></g>
+  <text x="308" y="440" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#38e6e0" letter-spacing="1">24 h</text>
+  <!-- arrow to the score -->
+  <g stroke="#38e6e0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="400" y1="345" x2="470" y2="345" stroke-dasharray="10 12"/><path d="M452 327 l24 18 l-24 18"/>
+  </g>
+  <text x="436" y="315" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#8b919a" letter-spacing="2">SCORE</text>
+  <!-- monthly precision under two threshold rules -->
+  <rect x="510" y="120" width="300" height="454" rx="14" fill="url(#card)" stroke="#3a414c" stroke-width="3"/>
+  <text x="535" y="160" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b919a" letter-spacing="2">PRECISION BY MONTH</text>
+  <g stroke="#2c323c" stroke-width="2">
+    <line x1="535" y1="230" x2="785" y2="230"/><line x1="535" y1="300" x2="785" y2="300"/><line x1="535" y1="440" x2="785" y2="440"/><line x1="535" y1="510" x2="785" y2="510"/>
+  </g>
+  <line x1="535" y1="370" x2="785" y2="370" stroke="#8b919a" stroke-width="2" stroke-dasharray="3 7"/>
+  <polyline fill="none" stroke="#5a616c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="540,345 554,400 569,370 583,370 598,400 612,435 627,370 641,330 656,362 670,448 685,296 699,384 714,496 728,292 743,446 757,336 772,434 786,426"/>
+  <polyline fill="none" stroke="#38e6e0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" points="540,238 554,232 569,234 583,227 598,236 612,244 627,226 641,202 656,248 670,233 685,222 699,224 714,304 728,190 743,296 757,209 772,271 786,276"/>
+  <g fill="#38e6e0"><circle cx="540" cy="238" r="6"/><circle cx="786" cy="276" r="6"/></g>
+  <text x="785" y="360" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#8b919a" letter-spacing="1" stroke="#20252d" stroke-width="6" stroke-linejoin="round" paint-order="stroke">70%</text>
+  <text x="535" y="548" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#8b919a" letter-spacing="1">18 months, walk-forward</text>
+  <text x="510" y="615" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b919a" letter-spacing="2">1,647,542 TRANSACTIONS, SPLIT BY TIME</text>
+  <!-- arrow to the review queue -->
+  <g stroke="#38e6e0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="840" y1="345" x2="910" y2="345" stroke-dasharray="10 12"/><path d="M892 327 l24 18 l-24 18"/>
+  </g>
+  <text x="876" y="315" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#8b919a" letter-spacing="2">0.90 FLOOR</text>
+  <!-- the queue an analyst reads -->
+  <rect x="950" y="200" width="260" height="290" rx="14" fill="url(#card)" stroke="#38e6e0" stroke-width="3"/>
+  <text x="975" y="240" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b919a" letter-spacing="2">REVIEW QUEUE</text>
+  <g fill="#c7cad1">
+    <rect x="1003" y="264" width="150" height="12" rx="6"/><rect x="1003" y="298" width="120" height="12" rx="6"/><rect x="1003" y="332" width="160" height="12" rx="6"/>
+  </g>
+  <g fill="#5a616c"><rect x="1003" y="366" width="110" height="12" rx="6"/><rect x="1003" y="400" width="140" height="12" rx="6"/></g>
+  <circle cx="983" cy="270" r="7" fill="#38e6e0"/><circle cx="983" cy="304" r="7" fill="#38e6e0"/><circle cx="983" cy="338" r="7" fill="#38e6e0"/><circle cx="983" cy="372" r="7" fill="#3a414c"/><circle cx="983" cy="406" r="7" fill="#3a414c"/>
+  <line x1="975" y1="432" x2="1185" y2="432" stroke="#3a414c" stroke-width="2"/>
+  <text x="975" y="464" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#38e6e0" letter-spacing="1">18 of 18 months held</text>
+</svg>
