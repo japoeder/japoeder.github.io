@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>MovieMate | Jonathan Poeder</title>
+  <meta name="author" content="Jonathan Poeder">
+  <meta name="description" content="MovieMate, a Johns Hopkins case study by Jonathan Poeder. A movie recommender evaluated on MovieLens 100k, and the design analysis behind its data split, filter choice, cold-start strategy, diversifier, and update policy.">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=3">
+  <link rel="apple-touch-icon" href="/assets/img/favicon-180.png?v=3">
+  <link rel="canonical" href="https://jonathanpoeder.com/projects/case-studies/moviemate/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter+Tight:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/fabric.css?v=24">
+</head>
+<body>
+
+  <!-- ===================== NAV ===================== -->
+  <nav class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="mark">JP</span>Jonathan&nbsp;Poeder<span class="dot">.</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links" id="navLinks">
+        <a href="/#about">About</a>
+        <a href="/#focus">Focus</a>
+        <a href="/#experience">Experience</a>
+        <a href="/projects/">Portfolio</a>
+        <a href="/assets/pdf/Jonathan-Poeder-Resume.pdf" download="Jonathan-Poeder-Resume.pdf">Resume</a>
+        <a class="cta" href="#contact"><span class="sq"></span> Get in touch</a>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================== PAGE HERO ===================== -->
+  <header class="page-hero">
+    <div class="gridlines"><span></span><span></span><span></span></div>
+    <canvas class="lines-canvas" data-cloud data-ribbon data-static="1" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="mono ph-eyebrow">Johns Hopkins case study</div>
+      <h1>MovieMate</h1>
+      <p class="ph-sub">A movie recommender on MovieLens 100k, from the way I split the data to the schedule that keeps the model current.</p>
+    </div>
+  </header>
+
+  <!-- ===================== OVERVIEW ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="case-meta reveal">
+        <div><div class="k">Program</div><div class="v">MS in Artificial Intelligence, Johns Hopkins, fall 2026</div></div>
+        <div><div class="k">Domain</div><div class="v">Recommender systems</div></div>
+        <div><div class="k">Stack</div><div class="v">Python, pandas, NumPy, scikit-surprise, SciPy</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROBLEM ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">01</span><h2>The problem</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>MovieMate is the fourth case study in the AI program I am taking at Johns Hopkins in fall 2026, after <a href="/projects/case-studies/techtrack/">TechTrack</a>, <a href="/projects/case-studies/ironclad/">IronClad</a> and <a href="/projects/case-studies/textwave/">TextWave</a>. The scenario is a streaming service that shows every subscriber the same trending and recently added titles and wants a recommender in their place. The recommender has to personalize from a subscriber's ratings and history, serve new users and promote new or lesser-known movies, keep the list both relevant and varied, and keep learning as ratings arrive.</p>
+        <p>The case supplies a starting implementation (a rules-based list of top-rated titles, a content-based filter on genres, collaborative filtering by matrix factorization, a diversifier and a drift monitor), and the work is to evaluate it, repair what the evaluation shows is wrong, and argue for a configuration I would deploy. My data is the public MovieLens 100k log, 100,000 ratings on a 1 to 5 scale from 943 users between 20 September 1997 and 22 April 1998. I made five decisions in order (the data split, the filter, the cold start, the diversifier and the update policy).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WHAT I BUILT ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">02</span><h2>What I built</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>The filters came with the case, so most of what I built is the evaluation around them and the parts it showed were wrong.</p>
+        <ul class="case-bullets">
+          <li>The three filters restructured to train on the ratings they are handed, with a user's history held as state apart from the trained model</li>
+          <li>A fold-in user side for collaborative filtering, a ridge solution against the trained item factors at scoring time, so a new user or a new rating needs no retrain</li>
+          <li>A content filter rebuilt as a per-user ridge regression on genre and release decade, and a hybrid that routes any movie the collaborative model was never trained on to that filter</li>
+          <li>A greedy diversifier that adds, at each step, the candidate with the best blend of predicted rating and list diversity</li>
+          <li>nDCG@10, MAP@10 and RMSE written from scratch, with a paired bootstrap over users on every difference</li>
+          <li>A week-by-week replay that scores every model version against every later week once, run on the real log, a control with no drift and logs with an injected shift</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DESIGN ANALYSIS ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">03</span><h2>The design analysis</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>My loader folds 18 duplicate movie ids into the first id and drops one item with no title, which leaves 99,684 ratings on 1,663 movies. I train a model on the ratings before a cut, the model ranks the movies each user went on to rate after the cut, and I compare the ranking with the ratings the user gave. I report nDCG@10 as the primary metric, MAP@10 with a rating of 4 or 5 as relevant, and RMSE of the predicted rating. Every interval is a 95 percent percentile bootstrap over users with 1,000 draws, a difference between two models is paired over the same users, and I call two settings tied when the interval of their paired difference contains zero. I tuned each filter on four validation folds first, so the comparison is between designs and not between a tuned filter and an untuned one.</p>
+      </div>
+      <ol class="case-steps">
+        <li><div>
+          <h3>Splitting by time</h3>
+          <p>I looked at how ratings arrive before I chose a split. Of the 943 users, 52.8 percent gave every rating inside one hour and 67.7 percent inside one day, so this log is a stream of onboarding sessions. With the cut at 1 March 1998, 207 of the 327 users in the test window are new and they supply 82.7 percent of its ratings. The starting code splits 80/20 at random, and in that split 97.9 percent of the test ratings were made before some training rating by the same user. The random split puts collaborative filtering 0.112 RMSE ahead of the rules-based filter where the time split puts the gap at 0.034, so a decision made on it would overstate what personalization buys by a factor of three. From there on I used three views of the log. The first is a split by time with six monthly folds, the second replays each month's new users from their first rating, and the third holds out whole movies in five folds.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="arrival.png" width="1632" height="553" alt="Two charts. Left, the cumulative share of users against the time between a user's first and last rating on a log axis, passing one half near one hour and two thirds near one day. Right, bars of the share of each week's ratings that come from users who joined that week, mostly between 0.6 and 0.9." loading="lazy"></div>
+            <figcaption>Half the users are finished within an hour, and in a typical week 60 to 90 percent of the ratings come from users who joined that week. An evaluation that scores only users seen in training would be reporting on a sixth of the traffic.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>filter, as nDCG@10 / MAP@10 / RMSE</th><th>random 80/20 (starting code)</th><th>time split, all users</th><th>time split, returning</th><th>time split, new</th></tr></thead><tbody><tr><td>rules</td><td>0.822 / 0.744 / 1.026</td><td>0.779 / 0.728 / 1.028</td><td>0.854 / 0.760 / 1.014</td><td>0.738 / 0.712 / 1.031</td></tr><tr><td>content</td><td>0.768 / 0.659 / 1.010</td><td>0.661 / 0.557 / 1.119</td><td>0.787 / 0.644 / 1.106</td><td>0.592 / 0.514 / 1.122</td></tr><tr><td>collaborative</td><td>0.839 / 0.770 / 0.914</td><td>0.787 / 0.739 / 0.994</td><td>0.871 / 0.779 / 0.949</td><td>0.741 / 0.719 / 1.004</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>Choosing the filter</h3>
+          <p>On the test window collaborative filtering scores 0.787 nDCG@10, 0.739 MAP@10 and 0.994 RMSE, and the rules-based filter 0.779, 0.728 and 1.028. The paired difference is 0.008 nDCG@10 with an interval of 0.002 to 0.014. The gap is in the returning users, where collaborative filtering leads by 0.017 (0.005 to 0.029). For new users with ten ratings the two are tied on ranking (0.003, interval -0.004 to 0.010) and collaborative filtering is still ahead on RMSE by 0.027. Content-based filtering is 0.118 to 0.126 nDCG@10 behind both. A genre profile knows that a user likes thrillers and knows nothing about which thrillers are good. It still has one job. On movies the filters have no ratings for, the other two rank at the level of a random order (0.688 nDCG@10) and the content filter scores 0.762, because a genre vector exists the day a movie is added. The order of the filters does not change in any user segment with 25 or more users.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="segments.png" width="2389" height="1311" alt="Three bar charts of nDCG@10, MAP@10 and RMSE for the rules, content and collaborative filters across user segments by gender, age band, activity, zip-code region and occupation. Content is last on both ranking metrics in every segment and collaborative has the lowest RMSE in every segment, while RMSE differs more between segments than between filters." loading="lazy"></div>
+            <figcaption>Pooled over the six monthly folds, 836 users. The segments differ more from each other than the filters differ within them, and I checked the largest of those differences before believing it. RMSE for women is 1.087 against 0.980 for men under collaborative filtering, and the gap comes from one person, who rated 736 movies in 88 minutes and gave 485 of them one star. Without that user the pooled RMSE for collaborative filtering goes from 1.009 to 0.990, and the gap between women and men is 0.040 with an interval of -0.006 to 0.087. I would have a monitoring dashboard show RMSE as a mean over users next to the pooled figure.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>segment</th><th>that user</th><th>users</th><th>rules</th><th>content</th><th>collaborative</th></tr></thead><tbody><tr><td>all users</td><td>included</td><td>836</td><td>0.755 / 0.709 / 1.041</td><td>0.636 / 0.547 / 1.118</td><td>0.757 / 0.715 / 1.009</td></tr><tr><td>all users</td><td>left out</td><td>835</td><td>0.755 / 0.710 / 1.025</td><td>0.636 / 0.547 / 1.096</td><td>0.758 / 0.716 / 0.990</td></tr><tr><td>women</td><td>included</td><td>247</td><td>0.751 / 0.685 / 1.114</td><td>0.646 / 0.552 / 1.193</td><td>0.751 / 0.697 / 1.087</td></tr><tr><td>women</td><td>left out</td><td>246</td><td>0.752 / 0.687 / 1.057</td><td>0.648 / 0.554 / 1.111</td><td>0.751 / 0.699 / 1.019</td></tr><tr><td>men</td><td>not in this segment</td><td>589</td><td>0.756 / 0.719 / 1.015</td><td>0.632 / 0.544 / 1.091</td><td>0.760 / 0.723 / 0.980</td></tr><tr><td>under 25</td><td>included</td><td>197</td><td>0.741 / 0.678 / 1.108</td><td>0.642 / 0.544 / 1.217</td><td>0.743 / 0.680 / 1.080</td></tr><tr><td>under 25</td><td>left out</td><td>196</td><td>0.743 / 0.680 / 1.048</td><td>0.644 / 0.547 / 1.134</td><td>0.744 / 0.682 / 1.008</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>A user's first ratings</h3>
+          <p>I replayed 750 new users from their first rating, with the first k ratings as the profile and the last ten as the evaluation set at every k. The curves are flatter than I expected. At zero ratings the content filter ranks at the level of a random order, 0.831 nDCG@10, and the rules-based filter scores 0.880 with no knowledge of the user. Collaborative filtering with an empty profile reduces to the global mean plus the trained item bias, a top-rated list by another route, and scores 0.883. It never falls below the rules-based filter, and its lead becomes a supported 0.007 (0.001 to 0.013) at thirty ratings. I found that the update rule matters more than the choice of filter. Retraining the whole model with the user's first ratings added makes RMSE worse than doing nothing (1.134 at one rating against 1.090 with no update), and my fold-in with separate penalties on the bias and the factors is the only update I tested that is never worse than the no-update line on RMSE. For new users with twenty ratings, on movies the model has never seen, the content filter leads by 0.047 nDCG@10 (0.036 to 0.057).</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="cold_start.png" width="2383" height="1185" alt="Six charts of nDCG@10, MAP@10 and RMSE against the number of ratings a new user has given, for all 750 joiners up to ten ratings and for the 375 joiners with 60 or more ratings up to fifty, with 95 percent bands and a random order dotted. The rules and collaborative lines sit together near the top and barely move, and the content line starts on the random-order line and climbs slowly." loading="lazy"></div>
+            <figcaption>The first five movies a user rates have a median of 272 ratings each and the movies after the hundredth have 102. People start with the famous movies, where one user's opinion is close to everyone's. Given every rating before the last ten, collaborative filtering reaches 0.888 nDCG@10 against 0.880 for the rules-based filter and 0.831 for a random order, so the rules-based list already captures 86 percent of that distance. I could not find a method that makes a new user's list better quickly.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>ratings given (k), 375 joiners</th><th>rules</th><th>content</th><th>collaborative</th><th>collaborative minus rules, nDCG@10 (95% interval)</th></tr></thead><tbody><tr><td>0</td><td>0.877 / 0.750 / 1.089</td><td>0.826 / 0.643 / 1.216</td><td>0.881 / 0.755 / 1.088</td><td>0.004 (-0.000 to 0.007)</td></tr><tr><td>5</td><td>0.877 / 0.750 / 1.089</td><td>0.837 / 0.666 / 1.227</td><td>0.881 / 0.757 / 1.085</td><td>0.004 (-0.001 to 0.008)</td></tr><tr><td>10</td><td>0.877 / 0.750 / 1.089</td><td>0.845 / 0.676 / 1.219</td><td>0.879 / 0.753 / 1.080</td><td>0.002 (-0.003 to 0.007)</td></tr><tr><td>20</td><td>0.877 / 0.750 / 1.089</td><td>0.844 / 0.674 / 1.211</td><td>0.882 / 0.758 / 1.069</td><td>0.004 (-0.000 to 0.010)</td></tr><tr><td>30</td><td>0.877 / 0.750 / 1.089</td><td>0.850 / 0.687 / 1.198</td><td>0.884 / 0.764 / 1.055</td><td>0.007 (0.001 to 0.013)</td></tr><tr><td>50</td><td>0.877 / 0.750 / 1.089</td><td>0.847 / 0.681 / 1.186</td><td>0.886 / 0.765 / 1.040</td><td>0.009 (0.003 to 0.015)</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>The diversifier</h3>
+          <p>To measure the relevance a diversifier trades away I need a true rating for every candidate, so my candidates are the movies a test-window user went on to rate, for the 186 users with 20 or more scored ratings. Diversity is intra-list diversity (ILD@10), the mean of one minus the cosine similarity over all pairs of genre vectors in the list. The diversifier in the starting code walks the list once and gives each movie the diversity of the movies above it, a bonus that does not depend on the movie being scored. As alpha falls from 1 to 0.1 it loses as much relevance as my greedy version (nDCG@10 0.725 to 0.653) and its ILD does not rise, so I replaced it. The greedy rerank at alpha 0.9 raises ILD@10 by 0.027 (0.021 to 0.033) for a change in nDCG@10 of -0.003 with an interval of -0.007 to 0.000. At alpha 0.8 the cost is 0.007 and its interval excludes zero, against a lead of 0.008 for collaborative filtering over the rules-based filter. The 41 returning users pay 0.010 nDCG@10 at alpha 0.9 with an interval that excludes zero (-0.018 to -0.002), and the 145 new users pay 0.002 inside theirs.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="diversity_tradeoff.png" width="2468" height="675" alt="Three charts. Left and middle, nDCG@10 and the mean true rating of the top ten against ILD@10 as alpha falls from 1 to 0 for the rules, content and collaborative filters, nearly flat at first and falling away at high diversity. Right, the paired change in nDCG@10 and in ILD@10 for collaborative filtering against the diversity weight." loading="lazy"></div>
+            <figcaption>Below alpha 0.3 the frontier bends, and the last three steps cost 0.065 nDCG@10 for about 0.06 ILD. Run the way it is deployed, on the 50 highest-scored movies a user has not rated, the diversifier lifts collaborative filtering's ILD@10 from 0.587 to 0.711 at alpha 0.9 and leaves nDCG@10 for returning users unchanged (-0.001, interval -0.006 to 0.004). I keep alpha 0.9 for everyone, and the cost to returning users on rated candidates is the first number I would put on the dashboard.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>diversifier on collaborative filtering</th><th>alpha</th><th>nDCG@10</th><th>MAP@10</th><th>ILD@10</th><th>mean rating of the top 10</th><th>top 10 rated 1 or 2</th></tr></thead><tbody><tr><td>relevance order</td><td>1</td><td>0.725</td><td>0.725</td><td>0.667</td><td>4.140</td><td>0.070</td></tr><tr><td>greedy (chosen)</td><td>0.9</td><td>0.722</td><td>0.721</td><td>0.694</td><td>4.139</td><td>0.070</td></tr><tr><td>greedy</td><td>0.7</td><td>0.713</td><td>0.709</td><td>0.753</td><td>4.118</td><td>0.072</td></tr><tr><td>greedy</td><td>0.5</td><td>0.704</td><td>0.686</td><td>0.808</td><td>4.099</td><td>0.069</td></tr><tr><td>greedy</td><td>0.1</td><td>0.651</td><td>0.603</td><td>0.914</td><td>3.901</td><td>0.104</td></tr><tr><td>single pass (starting code)</td><td>0.9</td><td>0.723</td><td>0.721</td><td>0.645</td><td>4.134</td><td>0.069</td></tr><tr><td>single pass (starting code)</td><td>0.7</td><td>0.717</td><td>0.711</td><td>0.637</td><td>4.117</td><td>0.066</td></tr><tr><td>single pass (starting code)</td><td>0.5</td><td>0.706</td><td>0.687</td><td>0.644</td><td>4.082</td><td>0.068</td></tr><tr><td>single pass (starting code)</td><td>0.1</td><td>0.653</td><td>0.602</td><td>0.661</td><td>3.861</td><td>0.122</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>Keeping the model current</h3>
+          <p>I replayed the log week by week from week 8 to week 30, with weekly retraining on all history as the reference. For collaborative filtering a model that is never retrained ends 0.018 nDCG@10 behind, monthly retraining is 0.003 behind with 5 retrains, and retraining every two weeks is tied with weekly (-0.001, interval -0.003 to 0.000) with 11 retrains against 22. A KS test on the live model's errors, used as the only update rule, asks for one retrain in 22 weeks and ends 0.007 behind. I then injected shifts into a control log with no drift, lowering every rating on four genres by 0.5, 1 or 2 stars from week 18 on. The trigger flags a drop of 1 or 2 stars at the first weekly test and then stops helping. After a one-star shift it retrains once on all history, of which one week is from after the shift, and finishes 0.034 behind weekly retraining. The policy I propose retrains every two weeks and runs the KS test on per-user RMSE every week at p below 0.05. An alarm starts four weeks of weekly retrains, and at every retrain the system trains on all history or on the last eight weeks, whichever had the lower RMSE on the previous two weeks.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="update_policies.png" width="1933" height="1035" alt="Two charts of collaborative filtering on the real log by week under four update policies, as three-week means of nDCG@10 and of RMSE. Never retraining falls furthest behind on nDCG@10, the KS trigger sits between it and the monthly and weekly schedules, and RMSE jumps for every policy together for a few weeks midway through the replay." loading="lazy"></div>
+            <figcaption>The live model's error does not jump at any point on the real log. It drifts upward by small amounts that a weekly test on about 40 users cannot distinguish from its baseline. The spike in RMSE in mid January is not drift either. It is the user from the segment check, whose one session is a third of that week's ratings, and a retrain cannot fix it, as the figure shows by every policy rising together.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>policy, collaborative filtering, real log</th><th>nDCG@10</th><th>MAP@10</th><th>RMSE</th><th>retrains</th><th>nDCG@10 minus weekly (95% interval)</th></tr></thead><tbody><tr><td>never retrain</td><td>0.796</td><td>0.723</td><td>1.018</td><td>0</td><td>-0.018 (-0.022 to -0.013)</td></tr><tr><td>every 8 weeks</td><td>0.809</td><td>0.740</td><td>1.005</td><td>2</td><td>-0.005 (-0.007 to -0.002)</td></tr><tr><td>monthly (every 4 weeks)</td><td>0.811</td><td>0.741</td><td>1.002</td><td>5</td><td>-0.003 (-0.005 to -0.001)</td></tr><tr><td>every 2 weeks</td><td>0.813</td><td>0.744</td><td>1.001</td><td>11</td><td>-0.001 (-0.003 to 0.000)</td></tr><tr><td>weekly</td><td>0.814</td><td>0.745</td><td>1.000</td><td>22</td><td></td></tr><tr><td>KS trigger (per-user RMSE, p &lt; 0.05)</td><td>0.807</td><td>0.738</td><td>1.007</td><td>1</td><td>-0.007 (-0.010 to -0.004)</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="shift_recovery.png" width="2083" height="615" alt="Two charts of collaborative filtering by week after a one-star shift at week 18, as three-week means of nDCG@10 and of RMSE, for never retraining, monthly, weekly, the KS trigger and the proposed policy. The proposed policy recovers fastest and ends above weekly retraining on nDCG@10 and below it on RMSE, and the KS trigger stays well behind both." loading="lazy"></div>
+            <figcaption>After the one-star shift my policy is 0.006 nDCG@10 above weekly retraining on all history for collaborative filtering, with an interval that reaches zero, and 0.023 ahead for the rules-based filter. On the real log it is tied with weekly retraining (-0.001, interval -0.002 to 0.001) with 13 retrains against 22. The alarm is the less dependable half. Across four shift weeks and two filters it came within two weeks in seven of eight cases and was missed once. My policy still finished 0.005 above weekly retraining in that row (interval -0.001 to 0.011), because the backtest moves the training window without waiting for an alarm.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>policy after the one-star shift, as nDCG@10 / MAP@10 / RMSE (retrains)</th><th>rules</th><th>rules, nDCG@10 minus weekly</th><th>collaborative</th><th>collaborative, nDCG@10 minus weekly</th></tr></thead><tbody><tr><td>weekly, all history</td><td>0.750 / 0.619 / 1.146 (22)</td><td></td><td>0.772 / 0.653 / 1.059 (22)</td><td></td></tr><tr><td>every 2 weeks, all history</td><td>0.747 / 0.613 / 1.151 (11)</td><td>-0.004 (-0.005 to -0.002)</td><td>0.769 / 0.647 / 1.063 (11)</td><td>-0.003 (-0.005 to -0.002)</td></tr><tr><td>KS trigger only</td><td>0.732 / 0.589 / 1.181 (2)</td><td>-0.018 (-0.022 to -0.015)</td><td>0.738 / 0.602 / 1.097 (1)</td><td>-0.034 (-0.040 to -0.028)</td></tr><tr><td>every 2 weeks + alarm burst, all history</td><td>0.747 / 0.614 / 1.150 (13)</td><td>-0.003 (-0.004 to -0.001)</td><td>0.771 / 0.651 / 1.062 (13)</td><td>-0.002 (-0.003 to -0.000)</td></tr><tr><td>every 2 weeks + alarm burst on the last 8 weeks</td><td>0.756 / 0.627 / 1.137 (13)</td><td>0.006 (0.002 to 0.009)</td><td>0.775 / 0.658 / 1.057 (13)</td><td>0.002 (-0.001 to 0.006)</td></tr><tr><td>every 2 weeks, window by backtest, no alarm</td><td>0.770 / 0.643 / 1.091 (11)</td><td>0.020 (0.014 to 0.026)</td><td>0.776 / 0.656 / 1.041 (11)</td><td>0.004 (-0.001 to 0.009)</td></tr><tr><td>every 2 weeks + alarm burst, window by backtest (proposed)</td><td>0.773 / 0.647 / 1.087 (13)</td><td>0.023 (0.017 to 0.029)</td><td>0.778 / 0.660 / 1.039 (13)</td><td>0.006 (0.000 to 0.011)</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== FINDINGS ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">04</span><h2>What I found</h2></div>
+      </div>
+      <div class="stats reveal">
+        <div class="stat"><div class="num">3<span class="accent">x</span></div><div class="label">Overstatement of the collaborative filter's RMSE lead under a random split, 0.112 against 0.034 by time</div></div>
+        <div class="stat"><div class="num">82.7<span class="accent">%</span></div><div class="label">Of the ratings in a time-based test window come from users who joined inside it</div></div>
+        <div class="stat"><div class="num">0.017</div><div class="label">nDCG@10 lead of collaborative filtering for returning users, tied with the top-rated list for new ones</div></div>
+        <div class="stat"><div class="num">13</div><div class="label">Retrains in 22 weeks under the proposed policy, tied with weekly retraining on the real log</div></div>
+      </div>
+      <div class="case-findings reveal">
+        <div>
+          <h3>A random split overstates what personalization buys</h3>
+          <p>A random split tests a model on the past of users whose future it has already seen, and on this log it hides that most of the traffic is a new user. Split by time, the collaborative filter's lead on rating error is 0.034 where the random split reports 0.112, and its ranking lead belongs to the returning users.</p>
+        </div>
+        <div>
+          <h3>A top-rated list is a high bar on this data</h3>
+          <p>The top-rated list captures 86 percent of the distance from a random order to the best any of these models reached for a new user. I chose collaborative filtering because personalization costs nothing where it does not help, and I kept the content filter for the one job nothing else can do, ranking a movie with no ratings.</p>
+        </div>
+        <div>
+          <h3>The KS trigger alone loses to the schedule</h3>
+          <p>Detection is not the weakness of the trigger. It flags a one-star shift within a week, then measures the retrained model against a baseline that already contains the shift and goes quiet. My policy is tied with weekly retraining on the real log at 13 retrains against 22 only because I paired the alarm with a schedule and a backtest.</p>
+        </div>
+      </div>
+      <div class="sec-sub reveal"><h3>The design, one row per decision</h3><p>Every decision in the report, the measurement it rests on, the requirement it serves, and the alternative I rejected.</p></div>
+      <div class="reveal"><div class="decision-board"><div class="decision"><div class="d-k">partitioning</div><div class="d-v">split by time, never at random</div><div class="d-row"><span class="d-l">evidence</span>the random split overstates the collaborative RMSE lead by a factor of three; 82.7 percent of test-window ratings come from new users</div><div class="d-row"><span class="d-l">serves</span>an evaluation that describes the deployed system</div><div class="d-row"><span class="d-l">rejected</span>the random 80/20 split, where 97.9 percent of test ratings precede a training rating by the same user</div></div><div class="decision"><div class="d-k">filter</div><div class="d-v">collaborative filtering, fold-in user side</div><div class="d-row"><span class="d-l">evidence</span>0.017 nDCG@10 ahead of the rules-based filter for returning users and 0.034 RMSE ahead overall on the test window, tied for new users</div><div class="d-row"><span class="d-l">serves</span>personalized recommendations</div><div class="d-row"><span class="d-l">rejected</span>content-based filtering as the main model, 0.118 to 0.126 nDCG@10 behind both</div></div><div class="decision"><div class="d-k">new users</div><div class="d-v">top-rated list, then a shrunken update</div><div class="d-row"><span class="d-l">evidence</span>never below the rules-based list at any profile size, where a full retrain raises RMSE to 1.134 at one rating against 1.090 with no update</div><div class="d-row"><span class="d-l">serves</span>new users, inside the session</div><div class="d-row"><span class="d-l">rejected</span>demographic lists, a blend of scores and a two-stage hybrid, none of which helped</div></div><div class="decision"><div class="d-k">new movies</div><div class="d-v">route to the content filter</div><div class="d-row"><span class="d-l">evidence</span>0.762 nDCG@10 on unseen movies against 0.688 for a random order; 0.047 ahead for new users with twenty ratings</div><div class="d-row"><span class="d-l">serves</span>new and lesser-known movies</div><div class="d-row"><span class="d-l">rejected</span>a higher routing threshold, which only loses</div></div><div class="decision"><div class="d-k">diversifier</div><div class="d-v">greedy rerank at alpha 0.9</div><div class="d-row"><span class="d-l">evidence</span>ILD@10 up 0.027 on rated candidates and from 0.587 to 0.711 on the deployed list, for a relevance change of -0.003 whose interval reaches zero</div><div class="d-row"><span class="d-l">serves</span>relevant and diverse lists</div><div class="d-row"><span class="d-l">rejected</span>the single-pass version, which lowers both; alpha 0.8, a cost of 0.007 with an interval that excludes zero</div></div><div class="decision"><div class="d-k">updates</div><div class="d-v">every two weeks, alarm burst, backtest window</div><div class="d-row"><span class="d-l">evidence</span>tied with weekly retraining on the real log with 13 retrains against 22; 0.006 ahead after a one-star shift, with an interval that reaches zero</div><div class="d-row"><span class="d-l">serves</span>continual learning</div><div class="d-row"><span class="d-l">rejected</span>the KS trigger alone, 0.007 behind on the real log and 0.034 behind after a one-star shift</div></div></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== NOTES ===================== -->
+  <section class="block" style="border-bottom:0;">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">05</span><h2>Limits and notes</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>My evaluation ranks movies a user chose to rate, and the order of the two leading filters reverses when unrated movies count as misses, so an online test with clicks or watch time is the only way to settle which list a subscriber prefers. The log is seven months of sign-up sessions. My returning-user results rest on 113 users in the test window, and the finding that personalization starts to pay after about fifty ratings rests on 73 user-months. The lead of collaborative filtering on ranking is 0.008 nDCG@10 on the test window, and I argued the diversifier and update decisions against that margin. The injected shifts are a uniform drop on four genres, and the replay moves in whole weeks, so it says nothing about a daily test or a daily retrain. I chose the update policy on one log and one kind of shift, and I would tune its settings again on real traffic. Genre and release decade are all the item metadata the case provides, so my conclusion that content-based filtering is 12 points behind applies to genre vectors and says little about the approach. The first thing I would add is cast, director and plot text for each title.</p>
+        <p>Course repositories stay private under the university's rules, so this page summarizes my results and does not link the code.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER / CONTACT ===================== -->
+  <footer class="footer" id="contact">
+    <canvas class="footer-blob" data-cloud data-grid="200" data-static="1" data-shift-x="2.5" aria-hidden="true"></canvas>
+    <div class="wrap footer-cta">
+      <div class="eyebrow mono reveal">Let's talk</div>
+      <h2 class="reveal">Let's work together<span class="accent">.</span></h2>
+      <p class="contact-note reveal">The best way to contact me is through email. Reach out if your organization needs data-science firepower.</p>
+      <div class="contact-meta reveal">
+        <div><div class="k">Email</div><div class="v"><a href="mailto:japoeder@gmail.com">japoeder@gmail.com</a></div></div>
+        <div><div class="k">Resume</div><div class="v"><a href="/assets/pdf/Jonathan-Poeder-Resume.pdf" download="Jonathan-Poeder-Resume.pdf">Download PDF <i class="fas fa-download"></i></a></div></div>
+        <div><div class="k">Based in</div><div class="v">Chicago, Illinois</div></div>
+        <div><div class="k">Elsewhere</div><div class="v socials">
+          <a href="https://github.com/japoeder" target="_blank" rel="noopener noreferrer" title="GitHub"><i class="fab fa-github"></i></a>
+          <a href="https://www.linkedin.com/in/jonathanpoeder" target="_blank" rel="noopener noreferrer" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+          <a href="https://www.instagram.com/jp_and_charlie" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="mailto:japoeder@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+        </div></div>
+      </div>
+    </div>
+    <div class="wrap footer-bar">
+      <span class="mono">© 2026 Jonathan Poeder</span>
+      <span class="mono"><a href="/projects/">← Back to portfolio</a></span>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/assets/js/site.js?v=13"></script>
+  <script src="/assets/js/cloud.js?v=16"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ac6ab22aec3742cb8ddcc6eb8bf73f12"}'></script>
+</body>
+</html>

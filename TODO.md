@@ -2,7 +2,7 @@
 
 ## Now
 
-- 🤖 Add each JHU EN.705.603 case study to Projects, Johns Hopkins case studies, once it is graded: MovieMate, SecureBank final project. Pattern: `projects/case-studies/techtrack/` and `ironclad/`. Own findings only; no course materials, code, or links to private repos.
+- 🤖 Add the JHU EN.705.603 SecureBank final project to Projects, Johns Hopkins case studies, once it is graded. Pattern: `projects/case-studies/textwave/` and `moviemate/`. Own findings only; no course materials, code, or links to private repos.
 
 ## Next
 
@@ -11,6 +11,7 @@
 
 ## Done
 
+- 🤖 2026-12-14: MovieMate case study page (`projects/case-studies/moviemate/`, six figures from the report) and its card beside TextWave; thumbnail `projects/Images/moviemate.svg`.
 - 🤖 2026-11-14: TextWave case study page (`projects/case-studies/textwave/`, eight figures from the report) and its card beside IronClad; thumbnail `projects/Images/textwave.svg`.
 - 🤖 2026-11-06: IronClad case study page (`projects/case-studies/ironclad/`, seven figures copied from the report) and its card beside TechTrack; `.case-figure img` rule added to `fabric.css` for PNG figures; the Case Studies section on `projects/index.html` was missing its closing `div` and `section`, fixed.
 - 🤖 2026-10-24: Hero connector traces anchored to the card labels from the DOM instead of fixed hero fractions, so they meet the Experience and Build with me cards at every viewport; Build with me raised to the Experience row (upwork 1491).
