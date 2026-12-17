@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter+Tight:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/fabric.css?v=24">
+  <link rel="stylesheet" href="/assets/css/fabric.css?v=25">
 </head>
 <body>
 
@@ -129,7 +129,7 @@
           <p>That scorecard ran on its library's default bins, which held every bin at 5 percent of the rows or more when fraud is 0.4 percent of them. I went back and built the finest bins that keep the fraud rate monotonic, with one change of direction allowed for the amount inside each category, and dropped the features whose weight came out with the wrong sign. Over 18 months of walk-forward testing with the final features, recall went from 64.4 to 85.1 percent at 88.5 percent precision, and both metrics cleared 70 percent in all 18 months where the default bins managed 3. The boosted model still leads by 9.5 points of recall, so the choice held, and the fallback is now one I would use.</p>
           <figure class="case-figure reveal">
             <div class="viz"><img src="binning_gain.png" width="1560" height="624" alt="Left, average precision for the scorecard at each step of the binning work, rising from 0.662 to 0.942 and settling at 0.932 once wrong-signed features are dropped, against 0.974 for the boosted model. Right, monthly recall for the default bins, the optimized bins and the boosted model over 18 months, with the optimized bins above the 70 percent line in every month." loading="lazy"></div>
-            <figcaption>What each binning step adds, and recall month by month on the same inputs.</figcaption>
+            <figcaption>What each binning step adds, and recall month by month on the same inputs. Table 8 in the labels is my report's first scorecard, on the library's default bins.</figcaption>
           </figure>
         </div></li>
         <li><div>

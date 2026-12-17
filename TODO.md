@@ -11,6 +11,8 @@
 
 ## Done
 
+- 🤖 2026-12-17: SecureBank case study page (`projects/case-studies/securebank/`, six figures from the report) and its card beside MovieMate; thumbnail `projects/Images/securebank.svg`.
+- 🤖 2026-12-17: Light theme declares `color-scheme: light only`, because Safari 27.3's Adaptive Dark Mode repainted it and left the hero and contact text dark on dark (it skips text over a canvas; a plain `light` does not opt out). `--muted-2` raised above 4.5:1 in both themes, and the lower hero cards now always clear the title.
 - 🤖 2026-12-14: MovieMate case study page (`projects/case-studies/moviemate/`, six figures from the report) and its card beside TextWave; thumbnail `projects/Images/moviemate.svg`.
 - 🤖 2026-11-14: TextWave case study page (`projects/case-studies/textwave/`, eight figures from the report) and its card beside IronClad; thumbnail `projects/Images/textwave.svg`.
 - 🤖 2026-11-06: IronClad case study page (`projects/case-studies/ironclad/`, seven figures copied from the report) and its card beside TechTrack; `.case-figure img` rule added to `fabric.css` for PNG figures; the Case Studies section on `projects/index.html` was missing its closing `div` and `section`, fixed.
