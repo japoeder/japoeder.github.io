@@ -13,7 +13,7 @@
   --ink: #ceecfa;
   --ink-soft: #a9c6e0;
   --muted: #678db2;
-  --muted-2: #4a6a8f;
+  --muted-2: #6286ad;
   --line: rgba(206, 236, 250, 0.10);
   --line-2: rgba(206, 236, 250, 0.18);
   --accent: #38e6e0;
@@ -50,7 +50,7 @@
   --ink: #0b1a33;
   --ink-soft: #24395a;
   --muted: #4a6a8f;
-  --muted-2: #7a93b3;
+  --muted-2: #4d6b8f;
   --line: rgba(11, 26, 51, 0.10);
   --line-2: rgba(11, 26, 51, 0.18);
   --accent: #1f81d2;
@@ -61,7 +61,10 @@
   --nav-bg: rgba(251, 252, 254, 0.72);
   --on-ink: #ffffff;
   --ink-fill: rgba(11, 26, 51, 0.20);
+  /* "only" keeps Safari's Adaptive Dark Mode (27.3) from repainting this theme;
+     it darkens backgrounds but skips text over a canvas, i.e. the hero and footer */
   color-scheme: light;
+  color-scheme: light only;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -161,6 +164,10 @@ h1, h2, h3, h4 { font-family: var(--display); margin: 0; font-weight: 700; lette
 
 /* ------------------------ hero (quadrant) -------------- */
 .hero {
+  --title-size: clamp(2.1rem, 5.2vw, 4.6rem);
+  --title-bottom: clamp(2.2rem, 7vh, 4.5rem);
+  /* lower cards always clear the two-line title */
+  --quad-bottom: max(clamp(8rem, 22vh, 13rem), calc(var(--title-bottom) + var(--title-size) * 1.96 + 0.5rem));
   position: relative; min-height: 100svh; padding-top: var(--nav-h);
   background:
     radial-gradient(60% 45% at 85% 0%, var(--halo), transparent 70%),
@@ -184,8 +191,8 @@ h1, h2, h3, h4 { font-family: var(--display); margin: 0; font-weight: 700; lette
 }
 .quad.tl { top: calc(var(--nav-h) + clamp(1.5rem, 5vh, 4rem)); left: var(--pad); }
 .quad.tr { top: calc(var(--nav-h) + clamp(1.5rem, 5vh, 4rem)); right: var(--pad); text-align: right; }
-.quad.bl { bottom: clamp(8rem, 22vh, 13rem); left: var(--pad); }
-.quad.br { bottom: clamp(8rem, 22vh, 13rem); right: var(--pad); text-align: right; }
+.quad.bl { bottom: var(--quad-bottom); left: var(--pad); }
+.quad.br { bottom: var(--quad-bottom); right: var(--pad); text-align: right; }
 .quad .card-label {
   display: inline-flex; align-items: center; gap: 0.6rem; background: var(--surface);
   border: 1px solid var(--line-2); border-radius: 10px; padding: 0.7rem 1rem; font-family: var(--display);
@@ -201,9 +208,9 @@ h1, h2, h3, h4 { font-family: var(--display); margin: 0; font-weight: 700; lette
 
 /* big hero title bottom-left + ctas top-right */
 .hero-title {
-  position: absolute; left: var(--pad); bottom: clamp(2.2rem, 7vh, 4.5rem); z-index: 4;
+  position: absolute; left: var(--pad); bottom: var(--title-bottom); z-index: 4;
   font-family: var(--display); font-weight: 700; letter-spacing: -0.035em; line-height: 0.98;
-  font-size: clamp(2.1rem, 5.2vw, 4.6rem); max-width: 16ch;
+  font-size: var(--title-size); max-width: 16ch;
 }
 .hero-title .accent { color: var(--accent); }
 .hero-ctas { position: absolute; right: var(--pad); top: calc(var(--nav-h) + clamp(1.5rem, 5vh, 4rem)); z-index: 5; display: none; }
