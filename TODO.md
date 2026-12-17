@@ -2,7 +2,7 @@
 
 ## Now
 
-- 🤖 SecureBank case study page: built on local branch `securebank-case-study` (page `projects/case-studies/securebank/` with five figures from the report, card after MovieMate, thumbnail `projects/Images/securebank.svg`). Merge into gh-pages and push after 2026-12-15; a push to gh-pages is the deploy, so the branch stays local until then. If the report changes first, rerun the number check against it.
+Nothing open.
 
 ## Next
 
