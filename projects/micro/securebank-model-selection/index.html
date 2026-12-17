@@ -258,7 +258,7 @@
         <div class="l"><span class="idx">05</span><h2>Where the signal lives</h2></div>
       </div>
       <figure class="case-figure reveal">
-        <div class="viz"><svg viewBox="0 0 700 274" role="img" aria-labelledby="impTitle impDesc">
+        <div class="viz"><svg viewBox="0 0 700 280" role="img" aria-labelledby="impTitle impDesc">
 <title id="impTitle">Grouped permutation importance on the validation month, drop in average precision</title>
 <desc id="impDesc">Horizontal bars for seven feature groups, ten repeats each. Shuffling the amount features costs 0.92 of average precision, category 0.81, the hour features 0.31, the cardholder features 0.13, velocity 0.06, and weekday, month and distance nothing.</desc>
 <line x1="250.0" y1="14" x2="250.0" y2="240" stroke="var(--line)"/>
@@ -310,7 +310,7 @@
         <p>Shuffling feature groups together on November shows what the boosted model relies on. Amount costs 0.92 of average precision, category 0.81, hour 0.31, and nothing else more than 0.13. That is model reliance, not a statement about how the features combine, so I tested the combination directly.</p>
       </div>
       <figure class="case-figure reveal">
-        <div class="viz"><svg viewBox="0 0 700 248" role="img" aria-labelledby="ablTitle ablDesc">
+        <div class="viz"><svg viewBox="0 0 700 254" role="img" aria-labelledby="ablTitle ablDesc">
 <title id="ablTitle">Scorecard ablation: December average precision by feature set</title>
 <desc id="ablDesc">Horizontal bars for six scorecard feature sets against a dashed line at gradient boosting's 0.83. Amount alone scores 0.02, category alone 0.003, the two added 0.02, the category by amount cross bin alone 0.37, all main effects 0.11, and the scorecard with the cross bin 0.56.</desc>
 <line x1="250.0" y1="18" x2="250.0" y2="214" stroke="var(--line)"/>
