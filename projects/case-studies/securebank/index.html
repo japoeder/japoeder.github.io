@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>SecureBank | Jonathan Poeder</title>
+  <meta name="author" content="Jonathan Poeder">
+  <meta name="description" content="SecureBank, a Johns Hopkins case study by Jonathan Poeder. A card fraud scoring service built end to end, and the walk-forward backtest behind its threshold rule, features, drift monitor, and refit schedule.">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=3">
+  <link rel="apple-touch-icon" href="/assets/img/favicon-180.png?v=3">
+  <link rel="canonical" href="https://jonathanpoeder.com/projects/case-studies/securebank/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter+Tight:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/fabric.css?v=24">
+</head>
+<body>
+
+  <!-- ===================== NAV ===================== -->
+  <nav class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="mark">JP</span>Jonathan&nbsp;Poeder<span class="dot">.</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links" id="navLinks">
+        <a href="/#about">About</a>
+        <a href="/#focus">Focus</a>
+        <a href="/#experience">Experience</a>
+        <a href="/projects/">Portfolio</a>
+        <a href="/assets/pdf/Jonathan-Poeder-Resume.pdf" download="Jonathan-Poeder-Resume.pdf">Resume</a>
+        <a class="cta" href="#contact"><span class="sq"></span> Get in touch</a>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================== PAGE HERO ===================== -->
+  <header class="page-hero">
+    <div class="gridlines"><span></span><span></span><span></span></div>
+    <canvas class="lines-canvas" data-cloud data-ribbon data-static="1" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="mono ph-eyebrow">Johns Hopkins case study</div>
+      <h1>SecureBank</h1>
+      <p class="ph-sub">A card fraud model that scores each transaction at authorization, and the 18 months of backtesting that decided its threshold.</p>
+    </div>
+  </header>
+
+  <!-- ===================== OVERVIEW ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="case-meta reveal">
+        <div><div class="k">Program</div><div class="v">MS in Artificial Intelligence, Johns Hopkins, fall 2026</div></div>
+        <div><div class="k">Domain</div><div class="v">Fraud detection</div></div>
+        <div><div class="k">Stack</div><div class="v">Python, pandas, scikit-learn, Flask, Docker</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROBLEM ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">01</span><h2>The problem</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>SecureBank is the fifth case study and the final project in the AI program I am taking at Johns Hopkins in fall 2026, after <a href="/projects/case-studies/techtrack/">TechTrack</a>, <a href="/projects/case-studies/ironclad/">IronClad</a>, <a href="/projects/case-studies/textwave/">TextWave</a> and <a href="/projects/case-studies/moviemate/">MovieMate</a>. The scenario is a bank whose fraud model runs at about 70 percent precision and 70 percent recall while customer reports of fraud are rising. The replacement has to score each card transaction at authorization, send the ones over a threshold to a fraud analyst, and hold at least 70 percent precision and recall on data it has not seen. An analyst reads the output and nothing is declined automatically, so a false positive costs a review and a false negative costs the transaction amount.</p>
+        <p>This case supplied the data and a short list of constraints, and the design was mine. The data is the history of 750 customers over 2019 and 2020, which is 1,647,542 transactions with 6,496 confirmed frauds, a fraud rate of 0.44 percent, and 10 percent of the transactions carry no label. I built the system, chose the model and the threshold rule, and then spent most of the project testing whether my own choices held outside the one month I had made them on. Several did not.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WHAT I BUILT ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">02</span><h2>What I built</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>Nothing came with the case but the data, so I built the service end to end.</p>
+        <ul class="case-bullets">
+          <li>One feature library with an online caller and a batch caller, so the model never trains on a feature it cannot get at authorization</li>
+          <li>A card state store that holds each card's whole purchase history and computes its counters from the purchases strictly before a transaction</li>
+          <li>22 features computed at authorization from the request, the card's state and the customer row, five of them describing the card's last 24 hours</li>
+          <li>Gradient boosting with a threshold derived at every training run, the lowest validation-month score at which validation precision is at least 0.90</li>
+          <li>A model registry that versions each model with its threshold table, and a second threshold for requests that arrive with no customer row</li>
+          <li>One JSON log per request and a feedback route for analyst outcomes, which together give weekly precision and drift numbers</li>
+          <li>A walk-forward backtest over 18 months with card-cluster bootstrap intervals, rerun for every decision that followed the first one</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DESIGN ANALYSIS ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">03</span><h2>The design analysis</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>I split by time. The model trains on January 2019 to October 2020, I choose the threshold on November 2020, and I score December 2020 once (195 frauds on 111,593 labelled transactions, a fraud rate of 0.17 percent). I selected models on average precision over the whole ranking, which separates models that ROC AUC cannot at this prevalence, and I report precision and recall at the operating point with the alerts a day and the dollars missed. Every interval is a 95 percent bootstrap that resamples cards, with 1,000 draws and the model and threshold fixed.</p>
+      </div>
+      <ol class="case-steps">
+        <li><div>
+          <h3>One feature library, two callers</h3>
+          <p>My system is three services behind one Flask interface in a single container. The feature service has an online caller and a batch caller over one library. In batch the same code walks the history in time order and only looks backward. I checked them against each other by rebuilding the store from the history before December and replaying 20,000 to 30,000 December transactions through the online caller, which gave zero mismatches on every feature. My first card state kept only the purchases of the last 24 hours per card, and that window broke under out-of-order requests. The store now holds each card's whole purchase history, about 30 MB for 1.65 million rows, and the counters cost about 14 microseconds per call.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="architecture.png" width="1950" height="1230" alt="Architecture diagram. The card authorization stream, the fraud analysts and the data owner sit at the top and connect to an interface service that lists its endpoints. Below it are the feature service, the model service and the training and monitoring service, and under those the storages for the data sources, the card state, the datasets, the model registry and the logs and feedback." loading="lazy"></div>
+            <figcaption>The three services and five storages. The feature library is shared by the online and batch callers, and the card state store is the only stateful piece on the request path.</figcaption>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>Choosing the model</h3>
+          <p>The signal in this data is an interaction between the amount and the merchant category. On the training rows a $300 to $500 purchase is 100 percent fraud in the grocery category and 0 percent in travel. A scorecard that adds amount and category together scores 0.019 average precision on December, the one cross bin of amount by category scores 0.369, and gradient boosting reaches 0.828 with the same 17 features. I fit three models on the same split, a logistic regression as my floor, a weight-of-evidence scorecard of the kind retail banks deploy because a model risk group can audit it, and gradient boosting. With each threshold set where November precision was 70 percent, the boosted model caught 84.1 percent of December's fraud at 56.7 percent precision and the scorecard caught 57.9 percent at 49.6. I chose gradient boosting and kept the scorecard as my explainability fallback.</p>
+          <p>Both models that cleared 70 percent precision on November missed it on December. The boosted model's ROC AUC moved only from 0.999 to 0.998, so the ranking held. December has twice November's rows with about the same fraud count (195 against 202), and precision fell with the base rate.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="pr_curves.png" width="980" height="700" alt="Precision against recall on December 2020 for three models. The gradient boosting curve sits well above the scorecard curve, which sits well above the logistic regression curve, with a dot on each curve at its operating point and dashed lines at 70 percent precision and 70 percent recall. All three dots sit under the 70 percent precision line." loading="lazy"></div>
+            <figcaption>December at each model's November operating point. ROC AUC barely separates the three models and average precision does.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>model, December 2020</th><th>average precision</th><th>ROC AUC</th><th>precision (95% interval)</th><th>recall (95% interval)</th><th>alerts a day</th><th>dollar recall</th></tr></thead><tbody><tr><td>gradient boosting</td><td>0.828</td><td>0.998</td><td>56.7% (43.8 to 66.5)</td><td>84.1% (79.1 to 88.6)</td><td>9.3</td><td>93.6%</td></tr><tr><td>weight-of-evidence scorecard</td><td>0.563</td><td>0.987</td><td>49.6% (36.1 to 59.9)</td><td>57.9% (50.8 to 65.1)</td><td>7.4</td><td>76.7%</td></tr><tr><td>logistic regression</td><td>0.105</td><td>0.947</td><td>17.5% (10.7 to 24.2)</td><td>53.8% (44.7 to 61.9)</td><td>19.4</td><td>82.6%</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <p>That scorecard ran on its library's default bins, which held every bin at 5 percent of the rows or more when fraud is 0.4 percent of them. I went back and built the finest bins that keep the fraud rate monotonic, with one change of direction allowed for the amount inside each category, and dropped the features whose weight came out with the wrong sign. Over 18 months of walk-forward testing with the final features, recall went from 64.4 to 85.1 percent at 88.5 percent precision, and both metrics cleared 70 percent in all 18 months where the default bins managed 3. The boosted model still leads by 9.5 points of recall, so the choice held, and the fallback is now one I would use.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="binning_gain.png" width="1560" height="624" alt="Left, average precision for the scorecard at each step of the binning work, rising from 0.662 to 0.942 and settling at 0.932 once wrong-signed features are dropped, against 0.974 for the boosted model. Right, monthly recall for the default bins, the optimized bins and the boosted model over 18 months, with the optimized bins above the 70 percent line in every month." loading="lazy"></div>
+            <figcaption>What each binning step adds, and recall month by month on the same inputs.</figcaption>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>Reading the misses</h3>
+          <p>I read December's errors with the model and threshold fixed. The model caught 164 of the 195 frauds, missed 31 worth $6,402 and raised 125 false alerts. Recall was 34.8 points lower in the daytime than at night, 34.9 lower when the category was missing than when it was known, and 39.3 lower at $200 or less than over $800, and all three intervals exclude zero. The finding that changed my design is in time. All 31 misses are on 18 cards that also had a caught fraud in December, 21 come after the card's first caught fraud, and $4,986 of the $6,402 landed after the bank already had an alert on that card. My model scored each transaction on its own while fraud on a compromised card comes in a burst.</p>
+          <p>I added five features that describe the card's last 24 hours, among them its large purchases, its night purchases and its spend against its running mean. Average precision on December rose from 0.83 to 0.96. The misses fell from 31 to 9 and the false alerts from 125 to 92 at the model's own November threshold, and daytime recall went from 55 to 84 percent.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="recall_by_slice.png" width="1200" height="690" alt="Horizontal bars of December recall by slice for the first gradient boosting model, with interval whiskers and a dashed line at the 70 percent target. Night, the known categories and purchases over $800 sit at 89.6, 88.8 and 97.1 percent. The daytime, the missing category and purchases of $200 or less are in orange at 54.8, 53.8 and 57.8 percent." loading="lazy"></div>
+            <figcaption>Recall by slice for the first model, before the burst features. The ten biggest misses were $216 to $1,032 purchases at 4 to 20 times the card's prior mean amount, which is the pattern the five burst features describe.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>model, December 2020</th><th>threshold</th><th>average precision</th><th>caught / missed / false alerts</th><th>precision</th><th>recall</th><th>alerts a day</th><th>missed dollars</th><th>day recall</th></tr></thead><tbody><tr><td>selection model</td><td>0.877</td><td>0.828</td><td>164 / 31 / 125</td><td>57%</td><td>84%</td><td>9.3</td><td>$6,402</td><td>55%</td></tr><tr><td>plus the card burst features</td><td>0.349</td><td>0.956</td><td>186 / 9 / 92</td><td>67%</td><td>95%</td><td>9.0</td><td>$1,511</td><td>84%</td></tr><tr><td>retrained through November at a validation floor of 0.90</td><td>0.812</td><td>0.958</td><td>179 / 16 / 31</td><td>85%</td><td>92%</td><td>6.8</td><td>$4,099</td><td>77%</td></tr><tr><td>registered model, trained in the container</td><td>0.827</td><td>0.954</td><td>181 / 14 / 36</td><td>83.4%</td><td>92.8%</td><td>7.0</td><td>$3,084</td><td>77%</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>The threshold rule and its backtest</h3>
+          <p>My first rule set the threshold where validation precision was 70 percent, the requirement. My second rule kept the 0.70 target and moved the floor for each month by how that month's fraud odds had compared with the validation month's a year earlier. On December 2020 it worked, 73 percent precision against 67 unadjusted. It rested on one seasonal transition, so I set its test in advance, precision within five points of its target in fifteen of eighteen months of a walk-forward backtest.</p>
+          <p>The backtest covers the 18 target months from July 2019 to December 2020. For each one a model trained on the months before the validation month sets the threshold on the validation month, and a model refit through the validation month scores the target month once. At the 0.70 floor the target month's precision ran from 52 to 81 percent, and both metrics cleared 70 percent in 9 of the 18 months. A threshold that sits at 70 percent on one month has about even odds of landing under it on the next. The seasonal adjustment cleared 11 of 18 and landed within five points of its target in 3 of the 11 months it could be scored on, so I retired it. No fixed budget from 5 to 15 alerts a day clears all 18 months either.</p>
+          <p>What does hold is margin. Every floor on the grid from 0.85 up clears all 18 months overall, and I chose 0.90, where the lowest month sits at 79 percent precision with its recall still at 90. Pooled over the 18 months the rule holds 88.8 percent precision and 94.6 percent recall at 9.3 alerts a day. Against the 0.70 floor it removes 1,637 of 2,207 false alerts and misses 123 more of the 4,767 frauds.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="backtest.png" width="1320" height="770" alt="Two line charts over the 18 target months from July 2019 to December 2020, precision above and recall below, for three threshold policies with a dotted line at the 70 percent requirement. Precision under the 0.70 floor and under the seasonal adjustment crosses under the dotted line in many months, and precision under the 0.90 floor stays over it in every month. Recall stays high under every policy." loading="lazy"></div>
+            <figcaption>The registered model is the last point of the top line, 83.4 percent precision and 92.8 percent recall on December at 7.0 alerts a day. The 18 of 18 is in-sample for the floor, since I picked 0.90 from a grid of nine on these same months, and the bootstrap interval on the lowest month's precision runs from 66.5 to 82.2 percent.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>threshold policy, 18 target months pooled</th><th>caught / missed / false alerts</th><th>precision (95% interval)</th><th>recall (95% interval)</th><th>months with both at 70% or more</th><th>lowest month precision</th><th>alerts a day</th><th>missed dollars</th></tr></thead><tbody><tr><td>validation floor 0.70</td><td>4,634 / 133 / 2,207</td><td>67.7% (66.0 to 69.6)</td><td>97.2% (96.6 to 97.7)</td><td>9 of 18</td><td>51.9%</td><td>12.5</td><td>$27,927</td></tr><tr><td>0.70 with the seasonal adjustment</td><td>4,627 / 140 / 2,081</td><td>69.0% (67.2 to 70.8)</td><td>97.1% (96.5 to 97.6)</td><td>11 of 18</td><td>50.1%</td><td>12.2</td><td>$29,258</td></tr><tr><td>9 alerts a day</td><td>4,345 / 422 / 677</td><td>86.5% (85.2 to 87.7)</td><td>91.1% (90.0 to 92.3)</td><td>16 of 18</td><td>66.7%</td><td>9.1</td><td>$140,835</td></tr><tr><td>validation floor 0.90 (chosen)</td><td>4,511 / 256 / 570</td><td>88.8% (87.6 to 89.8)</td><td>94.6% (93.8 to 95.4)</td><td>18 of 18</td><td>79.4%</td><td>9.3</td><td>$72,721</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>Seven wins that did not hold</h3>
+          <p>Five groups of settings were fixed before any experiment and never varied, among them the 24-hour burst window, the booster's four hyperparameters and the night hours. I changed one setting at a time from the deployed configuration, 30 alternatives in all, and ran the full procedure for each on December. Seven alternatives beat the default with intervals that exclude zero. Six gain precision, by 5.5 points for 600 iterations and by 3.8 to 6.5 for three of the night definitions, and 20 rows per leaf gains 2.1 points of recall.</p>
+          <p>A win on one month at one seed is the same kind of evidence that misled me on the seasonal threshold, so I tested the seven the way I tested the threshold. None of the seven holds. Over the 18 months every candidate's precision and recall difference from the default has an interval that includes zero, except one night definition, which loses half a point of recall. Refitting the deployed settings under five other seeds showed where the December wins came from. The seed only moves the 200,000-row subsample the booster bins on, and it moves December precision between 84.8 and 88.6 percent, which is the size of the gains the alternatives showed. I kept the deployed configuration and its seed, because picking the best of six seeds on December would be tuning on the test month.</p>
+          <p>The burst window is the one setting whose result holds. Over the 18 months the 6-hour window loses 4.0 points of recall and the 7-day window 3.2.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><img src="sensitivity.png" width="1320" height="1155" alt="Two dot plots with interval whiskers for 30 alternative settings in five groups, December recall on the left and December precision on the right, as points from the default. Five orange points sit left of zero on recall, all of them burst windows, and seven orange points sit right of zero across the two panels. Most of the other points have whiskers that cross the centre line." loading="lazy"></div>
+            <figcaption>One alternative collapses, the 30-day sentinel, whose December average precision is 0.642. Under seeds 1 to 3 the same setting scores 0.955 to 0.958, so the collapse is one unlucky binning draw. The table reruns the backtest for the seven winners and two of the windows in my experiment environment, whose scikit-learn version differs from the container's.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>setting, 18 target months at the 0.90 floor</th><th>caught / missed / false alerts</th><th>precision</th><th>recall</th><th>months with both at 70% or more</th><th>precision difference (95% interval)</th><th>recall difference (95% interval)</th></tr></thead><tbody><tr><td>default</td><td>4,525 / 242 / 529</td><td>89.5%</td><td>94.9%</td><td>18 of 18</td><td></td><td></td></tr><tr><td>600 iterations</td><td>4,530 / 237 / 538</td><td>89.4%</td><td>95.0%</td><td>18 of 18</td><td>-0.6 to +0.4</td><td>-0.1 to +0.4</td></tr><tr><td>20 rows per leaf</td><td>4,529 / 238 / 536</td><td>89.4%</td><td>95.0%</td><td>18 of 18</td><td>-0.7 to +0.4</td><td>-0.2 to +0.4</td></tr><tr><td>night 23:00 to 02:59</td><td>4,518 / 249 / 549</td><td>89.2%</td><td>94.8%</td><td>18 of 18</td><td>-1.0 to +0.2</td><td>-0.6 to +0.3</td></tr><tr><td>night 23:00 to 04:59</td><td>4,514 / 253 / 536</td><td>89.4%</td><td>94.7%</td><td>18 of 18</td><td>-0.9 to +0.6</td><td>-0.7 to +0.2</td></tr><tr><td>night 21:00 to 02:59</td><td>4,503 / 264 / 530</td><td>89.5%</td><td>94.5%</td><td>18 of 18</td><td>-0.8 to +0.6</td><td>-0.9 to -0.1</td></tr><tr><td>sentinel 1 day</td><td>4,532 / 235 / 525</td><td>89.6%</td><td>95.1%</td><td>18 of 18</td><td>-0.4 to +0.6</td><td>-0.2 to +0.4</td></tr><tr><td>sentinel 100 days</td><td>4,529 / 238 / 516</td><td>89.8%</td><td>95.0%</td><td>18 of 18</td><td>-0.2 to +0.6</td><td>-0.2 to +0.3</td></tr><tr><td>window 6 h</td><td>4,335 / 432 / 556</td><td>88.6%</td><td>90.9%</td><td>18 of 18</td><td>-1.8 to -0.1</td><td>-4.8 to -3.2</td></tr><tr><td>window 168 h</td><td>4,371 / 396 / 545</td><td>88.9%</td><td>91.7%</td><td>18 of 18</td><td>-1.6 to +0.3</td><td>-4.0 to -2.5</td></tr></tbody></table></div>
+            </details>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>Cards the model never trained on</h3>
+          <p>Every month in the backtest is unseen in time only, since all 750 cards in the data appear in training. I split the cards into five folds and reran the 18-month walk-forward with each fold's cards removed from every training set and from every validation month, then scored the held-out cards at the threshold the remaining cards set. A card the model never trained on costs 1.2 points of recall and no precision. The held-out cards run at 88.5 percent precision and 93.4 percent recall, and both metrics clear 70 percent in all 18 months. The model learned how fraud behaves on a card and not which cards had fraud.</p>
+          <p>The harder case is a customer who is new to the bank, whose card state starts empty. With the history starting on the first of the month the held-out cards run at 86.9 percent precision and 91.6 percent recall, again in 18 of 18 months. The cost sits in the first week, where the daytime runs at 69 percent on both metrics, under the requirement.</p>
+        </div></li>
+        <li><div>
+          <h3>Monitoring calibrated on one month</h3>
+          <p>I had calibrated the drift trigger on one month, the mistake the threshold backtest is about. The service reports a population stability index of the week's scores against the validation month's score histogram, on 14 bins spaced on a log scale. On December a population of new cards read 0.149, and I set the trigger at 0.10. Replayed over all 18 months, the 0.10 trigger never fires on a normal week and misses most of what it is there for. With every card treated as new it fires in the first week of 2 of the 18 months, and with no customer row in none. A two-sample Kolmogorov-Smirnov test on the scores at p under 0.05 fails the other way and fires on 71 of the 72 normal weeks. A week holds about 15,000 scores, and at that size any difference is significant.</p>
+          <p>The test works on the inputs. Eight inputs hold still, with a largest statistic of 0.020 in 72 weeks, and the seven card counters follow the month's volume, so I watch the eight. At a cutoff of 0.03 the input test has no false alarm in 72 normal weeks. It catches a missing customer row, a missing category and a card with no history in the first week of all 18 months once 5 percent of cards are affected. The case the stable inputs miss is a card whose history starts with the month.</p>
+        </div></li>
+        <li><div>
+          <h3>Testing the service</h3>
+          <p>The load test replays December's transactions through the prediction endpoint in the container, at arrival rates from one to 4,000 times December's 3,600 a day. At ten times December's rate a request takes 28 milliseconds at the median and 46 at the 95th percentile. The service saturates at 36 requests a second, after which requests queue and none fails. A forced restart at ten times December's rate cost 2.6 requests on average.</p>
+          <p>I also ran seven metamorphic relations on 5,195 December requests. The five equalities hold exactly. Tripling the amount with everything else fixed should never lower a score, and it lowers the score on 72 rows, 42 of them fraud, and loses 22 fraud alerts. The booster learned the amount bands this data's fraud sits in and not that a larger purchase is riskier. A monotonic constraint on the amount features would enforce the relation, and I would judge it walk-forward before shipping it.</p>
+        </div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== FINDINGS ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">04</span><h2>What I found</h2></div>
+      </div>
+      <div class="stats reveal">
+        <div class="stat"><div class="num">18<span class="accent">/18</span></div><div class="label">Backtest months with precision and recall both at 70 percent or more under the 0.90 floor, 88.8 and 94.6 percent pooled</div></div>
+        <div class="stat"><div class="num">9<span class="accent">/18</span></div><div class="label">Months that cleared 70 percent on both with the threshold set at the requirement, a validation floor of 0.70</div></div>
+        <div class="stat"><div class="num">7</div><div class="label">Settings that beat the deployed configuration on December, none of which held over the 18 months</div></div>
+        <div class="stat"><div class="num">46<span class="accent">ms</span></div><div class="label">Latency at the 95th percentile at ten times December's rate, 28 at the median</div></div>
+      </div>
+      <div class="case-findings reveal">
+        <div>
+          <h3>A floor at the requirement holds the requirement half the time</h3>
+          <p>A threshold set where validation precision was 70 percent cleared 70 percent on both metrics in 9 of the 18 months that followed. Prevalence explains the December drop and does not explain the month-to-month swing. What held was margin, a floor at 0.90 for a requirement of 70 percent, which costs 2.1 to 3.1 points of pooled recall.</p>
+        </div>
+        <div>
+          <h3>A win on one month at one seed is not a result</h3>
+          <p>Seven of 30 alternative settings beat mine on December with intervals that exclude zero, and none of the seven held over the 18 months. The booster's seed alone moves December precision by about four points. I now judge a setting walk-forward before I recommend it.</p>
+        </div>
+        <div>
+          <h3>The misses pointed at the features</h3>
+          <p>Every December miss of the first model sat on a card where the model caught another fraud that month. Five features on the card's last 24 hours took the misses from 31 to 9, and the sweep showed the booster is not where the next point of recall will come from.</p>
+        </div>
+      </div>
+      <div class="sec-sub reveal"><h3>The design, one row per decision</h3><p>Every decision in the report, the measurement it rests on, the requirement it serves, and the alternative I rejected.</p></div>
+      <div class="reveal"><div class="decision-board"><div class="decision"><div class="d-k">features</div><div class="d-v">one library, online and batch callers</div><div class="d-row"><span class="d-l">evidence</span>zero mismatches on every feature over 20,000 to 30,000 December transactions replayed through the online caller</div><div class="d-row"><span class="d-l">serves</span>a model that never trains on a feature it cannot get at authorization</div><div class="d-row"><span class="d-l">rejected</span>a card state of the last 24 hours only, which broke under out-of-order requests</div></div><div class="decision"><div class="d-k">model</div><div class="d-v">gradient boosting on 22 features</div><div class="d-row"><span class="d-l">evidence</span>December average precision 0.828 against 0.563 for the scorecard on the same 17 features, and 0.954 for the registered model</div><div class="d-row"><span class="d-l">serves</span>improving on the current model</div><div class="d-row"><span class="d-l">rejected</span>the scorecard as the main model, kept as the explainability fallback</div></div><div class="decision"><div class="d-k">burst features</div><div class="d-v">five features on the card's last 24 hours</div><div class="d-row"><span class="d-l">evidence</span>misses from 31 to 9 and daytime recall from 55 to 84 percent on December</div><div class="d-row"><span class="d-l">serves</span>recall on the slices where the first model was weakest</div><div class="d-row"><span class="d-l">rejected</span>a card-level review rule, which recovers 1 of the 10 remaining misses; the 6-hour and 7-day windows, which lose 4.0 and 3.2 points of recall over the 18 months</div></div><div class="decision"><div class="d-k">threshold</div><div class="d-v">lowest validation score at 0.90 precision</div><div class="d-row"><span class="d-l">evidence</span>18 of 18 months with both metrics at 70 percent or more, 88.8 percent precision and 94.6 percent recall pooled</div><div class="d-row"><span class="d-l">serves</span>at least 70 percent precision and recall on unseen data</div><div class="d-row"><span class="d-l">rejected</span>the 0.70 floor (9 of 18), the seasonal adjustment (11 of 18) and a budget of 9 alerts a day (16 of 18)</div></div><div class="decision"><div class="d-k">missing customer row</div><div class="d-v">a second threshold by the same 0.90 rule</div><div class="d-row"><span class="d-l">evidence</span>82 percent precision and 87 percent recall on December with no customer row, where the main threshold drops precision to 64 percent</div><div class="d-row"><span class="d-l">serves</span>customers the model has not seen</div><div class="d-row"><span class="d-l">rejected</span>filling the customer features with training medians, which made it worse at 53 percent precision</div></div><div class="decision"><div class="d-k">drift monitor</div><div class="d-v">KS statistic on the eight stable inputs</div><div class="d-row"><span class="d-l">evidence</span>no false alarm in 72 normal weeks at a cutoff of 0.03, and a missing customer row, a missing category and a card with no history each caught in the first week of all 18 months once 5 percent of cards are affected</div><div class="d-row"><span class="d-l">serves</span>monitoring that sees an input failure before the labels can</div><div class="d-row"><span class="d-l">rejected</span>the KS test on the scores, which fires on 71 of the 72 normal weeks; the score PSI as the only trigger</div></div><div class="decision"><div class="d-k">updates</div><div class="d-v">refit every month on all history</div><div class="d-row"><span class="d-l">evidence</span>a model six months old loses 1.1 points of recall and still holds all 12 months over 70 percent on both metrics; the fit costs 28 seconds</div><div class="d-row"><span class="d-l">serves</span>a schedule nobody has to decide on</div><div class="d-row"><span class="d-l">rejected</span>a sliding window of the last 6 months, which loses 1.6 points of recall</div></div><div class="decision"><div class="d-k">serving</div><div class="d-v">one process, card state in memory</div><div class="d-row"><span class="d-l">evidence</span>28 milliseconds at the median and 46 at the 95th percentile at ten times December's rate, saturating at 36 requests a second</div><div class="d-row"><span class="d-l">serves</span>scoring at authorization</div><div class="d-row"><span class="d-l">rejected</span>a feature store, which no window earns</div></div></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== NOTES ===================== -->
+  <section class="block" style="border-bottom:0;">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="l"><span class="idx">05</span><h2>Limits and notes</h2></div>
+      </div>
+      <div class="case-prose reveal">
+        <p>The backtest is in-sample for two of my choices. I picked the 0.90 floor on the 18 months it is judged on, and the burst features came from reading the errors of December 2020, the last of those months, so the first production month with complete labels is the clean test. The data is synthetic, and every one of the 750 cards has at least 659 transactions by December, so the new-card and new-customer cases are simulated rather than observed. No labelled fraud appears from December 22 to 31 and I cannot tell a quiet tail from a cut-off label feed, so each December precision carries a companion through December 21 (87.9 percent for the registered model against 83.4 on the full month). The unknown category holds both metrics in 11 of the 18 months, and a new customer's daytime fraud is caught at 69 percent in the card's first week. The data holds no change in how fraud behaves, so my refit schedule and my retrain trigger are untested against the drift they exist for. What I would build next is a per-merchant fraud rate, judged walk-forward before I read a single December.</p>
+        <p>Course repositories stay private under the university's rules, so this page summarizes my results and does not link the code.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER / CONTACT ===================== -->
+  <footer class="footer" id="contact">
+    <canvas class="footer-blob" data-cloud data-grid="200" data-static="1" data-shift-x="2.5" aria-hidden="true"></canvas>
+    <div class="wrap footer-cta">
+      <div class="eyebrow mono reveal">Let's talk</div>
+      <h2 class="reveal">Let's work together<span class="accent">.</span></h2>
+      <p class="contact-note reveal">The best way to contact me is through email. Reach out if your organization needs data-science firepower.</p>
+      <div class="contact-meta reveal">
+        <div><div class="k">Email</div><div class="v"><a href="mailto:japoeder@gmail.com">japoeder@gmail.com</a></div></div>
+        <div><div class="k">Resume</div><div class="v"><a href="/assets/pdf/Jonathan-Poeder-Resume.pdf" download="Jonathan-Poeder-Resume.pdf">Download PDF <i class="fas fa-download"></i></a></div></div>
+        <div><div class="k">Based in</div><div class="v">Chicago, Illinois</div></div>
+        <div><div class="k">Elsewhere</div><div class="v socials">
+          <a href="https://github.com/japoeder" target="_blank" rel="noopener noreferrer" title="GitHub"><i class="fab fa-github"></i></a>
+          <a href="https://www.linkedin.com/in/jonathanpoeder" target="_blank" rel="noopener noreferrer" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+          <a href="https://www.instagram.com/jp_and_charlie" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="mailto:japoeder@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+        </div></div>
+      </div>
+    </div>
+    <div class="wrap footer-bar">
+      <span class="mono">© 2026 Jonathan Poeder</span>
+      <span class="mono"><a href="/projects/">← Back to portfolio</a></span>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/assets/js/site.js?v=13"></script>
+  <script src="/assets/js/cloud.js?v=16"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ac6ab22aec3742cb8ddcc6eb8bf73f12"}'></script>
+</body>
+</html>
