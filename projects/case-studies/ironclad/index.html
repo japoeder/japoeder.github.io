@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter+Tight:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/fabric.css?v=25">
+  <link rel="stylesheet" href="/assets/css/fabric.css?v=26">
 </head>
 <body>
 
@@ -106,78 +106,490 @@
       <ol class="case-steps">
         <li><div>
           <h3>Model comparison</h3>
-          <p>On the pipeline as I received it (the whole frame resized to 160 pixels, ImageNet normalisation), vggface2 found the right person at rank 1 for 50.7 percent of probes and casia-webface for 9.3, a paired gap of 41 points that held under every degradation I applied. Cosine and Euclidean gave the same ranking because the network normalises its output, so the similarity measure was never a decision. The surprise was brightness. Brightening a probe by 25 percent cost vggface2 23.5 points while darkening it by the same amount cost 5.6, and I read that asymmetry as the normalisation clipping bright pixels rather than as a property of faces. Neither model could support an acceptance threshold at this stage: holding simulated impostors to 1 percent admitted 5 percent of genuine employees.</p>
+          <p>On the pipeline as I received it (the whole frame resized to 160 pixels, ImageNet normalisation), vggface2 found the right person at rank 1 for 50.7 percent of probes and casia-webface for 9.3, a paired gap of 41 points, and it stayed ahead under every degradation I applied short of a 20 pixel resize. Cosine and Euclidean gave the same ranking because the network normalises its output, so the similarity measure was never a decision.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="noise_starting_pipeline.png" width="2100" height="570" alt="Three line charts of rank-1 hit rate against blur, resize, and brightness for both models on the starting pipeline, with bootstrap bands. vggface2 sits above casia-webface everywhere and both fall steeply under heavy blur, a 40 pixel resize, and brightening." loading="lazy"></div>
-            <figcaption>I degraded each probe before embedding and left the gallery clean, which is the situation at the door: enrolment photos are controlled and the camera is not. Blur of one pixel and a resize to 80 cost nothing a bootstrap can see. A resize to 40 and a brightening of 50 percent each take 30 to 40 points off vggface2, and the brightness curve is lopsided, which pointed me at the preprocessing before I trusted any robustness number.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 282" role="img" aria-labelledby="noise1Title noise1Desc">
+<title id="noise1Title">Rank-1 rate under blur, lower resolution and brightness, starting pipeline</title>
+<desc id="noise1Desc">Three panels on the starting pipeline. vggface2 starts at 50.7 percent and casia-webface at 9.3. Both fall steeply under heavy blur and a 40 pixel resize, and vggface2 loses far more to brightening than to darkening.</desc>
+<line x1="44" y1="236" x2="240" y2="236" stroke="var(--line)"/>
+<text x="36" y="240" text-anchor="end">0</text>
+<line x1="44" y1="188" x2="240" y2="188" stroke="var(--line)"/>
+<text x="36" y="192" text-anchor="end">25</text>
+<line x1="44" y1="140" x2="240" y2="140" stroke="var(--line)"/>
+<text x="36" y="144" text-anchor="end">50</text>
+<line x1="44" y1="92" x2="240" y2="92" stroke="var(--line)"/>
+<text x="36" y="96" text-anchor="end">75</text>
+<line x1="44" y1="44" x2="240" y2="44" stroke="var(--line)"/>
+<text x="36" y="48" text-anchor="end">100</text>
+<text x="44" y="30" fill="var(--ink)">rank-1 rate (%): blur</text>
+<text x="68.5" y="254" text-anchor="middle">0</text>
+<text x="117.5" y="254" text-anchor="middle">1</text>
+<text x="166.5" y="254" text-anchor="middle">2</text>
+<text x="215.5" y="254" text-anchor="middle">4</text>
+<text x="142" y="274" text-anchor="middle">sigma (pixels)</text>
+<polygon points="68.5,214.5 117.5,214.9 166.5,221.8 215.5,232 215.5,234.7 166.5,227.2 117.5,221.6 68.5,221.4" fill="var(--s2)" opacity="0.16"/>
+<path d="M68.5 218.1 L117.5 218.3 L166.5 224.7 L215.5 233.3" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="68.5,132.9 117.5,133.3 166.5,144.8 215.5,210.1 215.5,217.8 166.5,156.3 117.5,145.8 68.5,145.2" fill="var(--s1)" opacity="0.16"/>
+<path d="M68.5 138.7 L117.5 139.2 L166.5 150.6 L215.5 213.7" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>clean probe: casia-webface 9.3 (7.6 to 11.2), vggface2 50.7 (47.3 to 53.7)</title><rect x="44" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="68.5" y1="44" x2="68.5" y2="236" stroke="var(--line-2)"/><circle cx="68.5" cy="218.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="68.5" cy="138.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>blur 1 pixels: casia-webface 9.2 (7.5 to 11.0), vggface2 50.4 (47.0 to 53.5)</title><rect x="93" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="117.5" y1="44" x2="117.5" y2="236" stroke="var(--line-2)"/><circle cx="117.5" cy="218.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="117.5" cy="139.2" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>blur 2 pixels: casia-webface 5.9 (4.6 to 7.4), vggface2 44.5 (41.5 to 47.5)</title><rect x="142" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="166.5" y1="44" x2="166.5" y2="236" stroke="var(--line-2)"/><circle cx="166.5" cy="224.7" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="166.5" cy="150.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>blur 4 pixels: casia-webface 1.4 (0.7 to 2.1), vggface2 11.6 (9.5 to 13.5)</title><rect x="191" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="215.5" y1="44" x2="215.5" y2="236" stroke="var(--line-2)"/><circle cx="215.5" cy="233.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="215.5" cy="213.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<line x1="270" y1="236" x2="466" y2="236" stroke="var(--line)"/>
+<text x="262" y="240" text-anchor="end"></text>
+<line x1="270" y1="188" x2="466" y2="188" stroke="var(--line)"/>
+<text x="262" y="192" text-anchor="end"></text>
+<line x1="270" y1="140" x2="466" y2="140" stroke="var(--line)"/>
+<text x="262" y="144" text-anchor="end"></text>
+<line x1="270" y1="92" x2="466" y2="92" stroke="var(--line)"/>
+<text x="262" y="96" text-anchor="end"></text>
+<line x1="270" y1="44" x2="466" y2="44" stroke="var(--line)"/>
+<text x="262" y="48" text-anchor="end"></text>
+<text x="270" y="30" fill="var(--ink)">resolution</text>
+<text x="294.5" y="254" text-anchor="middle">full</text>
+<text x="343.5" y="254" text-anchor="middle">80</text>
+<text x="392.5" y="254" text-anchor="middle">40</text>
+<text x="441.5" y="254" text-anchor="middle">20</text>
+<text x="368" y="274" text-anchor="middle">resized to (pixels)</text>
+<polygon points="294.5,214.5 343.5,220.1 392.5,230.6 441.5,233.5 441.5,235.4 392.5,233.9 343.5,225.8 294.5,221.4" fill="var(--s2)" opacity="0.16"/>
+<path d="M294.5 218.1 L343.5 223.1 L392.5 232.4 L441.5 234.7" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="294.5,132.9 343.5,141.3 392.5,195.9 441.5,233.7 441.5,235.4 392.5,204.7 343.5,153.2 294.5,145.2" fill="var(--s1)" opacity="0.16"/>
+<path d="M294.5 138.7 L343.5 147.1 L392.5 200.3 L441.5 234.7" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>clean probe: casia-webface 9.3 (7.6 to 11.2), vggface2 50.7 (47.3 to 53.7)</title><rect x="270" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="294.5" y1="44" x2="294.5" y2="236" stroke="var(--line-2)"/><circle cx="294.5" cy="218.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="294.5" cy="138.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>resolution 80 pixels: casia-webface 6.7 (5.3 to 8.3), vggface2 46.3 (43.1 to 49.3)</title><rect x="319" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="343.5" y1="44" x2="343.5" y2="236" stroke="var(--line-2)"/><circle cx="343.5" cy="223.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="343.5" cy="147.1" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>resolution 40 pixels: casia-webface 1.9 (1.1 to 2.8), vggface2 18.6 (16.3 to 20.9)</title><rect x="368" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="392.5" y1="44" x2="392.5" y2="236" stroke="var(--line-2)"/><circle cx="392.5" cy="232.4" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="392.5" cy="200.3" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>resolution 20 pixels: casia-webface 0.7 (0.3 to 1.3), vggface2 0.7 (0.3 to 1.2)</title><rect x="417" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="441.5" y1="44" x2="441.5" y2="236" stroke="var(--line-2)"/><circle cx="441.5" cy="234.7" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="441.5" cy="234.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<line x1="496" y1="236" x2="692" y2="236" stroke="var(--line)"/>
+<text x="488" y="240" text-anchor="end"></text>
+<line x1="496" y1="188" x2="692" y2="188" stroke="var(--line)"/>
+<text x="488" y="192" text-anchor="end"></text>
+<line x1="496" y1="140" x2="692" y2="140" stroke="var(--line)"/>
+<text x="488" y="144" text-anchor="end"></text>
+<line x1="496" y1="92" x2="692" y2="92" stroke="var(--line)"/>
+<text x="488" y="96" text-anchor="end"></text>
+<line x1="496" y1="44" x2="692" y2="44" stroke="var(--line)"/>
+<text x="488" y="48" text-anchor="end"></text>
+<text x="496" y="30" fill="var(--ink)">brightness</text>
+<text x="515.6" y="254" text-anchor="middle">0.5</text>
+<text x="554.8" y="254" text-anchor="middle">0.75</text>
+<text x="594" y="254" text-anchor="middle">1</text>
+<text x="633.2" y="254" text-anchor="middle">1.25</text>
+<text x="672.4" y="254" text-anchor="middle">1.5</text>
+<text x="594" y="274" text-anchor="middle">factor</text>
+<polygon points="515.6,232 554.8,219.5 594,214.5 633.2,220.6 672.4,225.1 672.4,229.9 633.2,226.4 594,221.4 554.8,225.4 515.6,234.8" fill="var(--s2)" opacity="0.16"/>
+<path d="M515.6 233.5 L554.8 222.8 L594 218.1 L633.2 223.7 L672.4 227.6" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="515.6,197 554.8,143.8 594,132.9 633.2,179 672.4,212 672.4,219.3 633.2,189.2 594,145.2 554.8,155.4 515.6,206" fill="var(--s1)" opacity="0.16"/>
+<path d="M515.6 201.8 L554.8 149.6 L594 138.7 L633.2 184 L672.4 215.6" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>brightness 0.5: casia-webface 1.3 (0.6 to 2.1), vggface2 17.8 (15.6 to 20.3)</title><rect x="496" y="44" width="39.2" height="192" fill="transparent"/><line class="xh" x1="515.6" y1="44" x2="515.6" y2="236" stroke="var(--line-2)"/><circle cx="515.6" cy="233.5" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="515.6" cy="201.8" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>brightness 0.75: casia-webface 6.9 (5.5 to 8.6), vggface2 45.0 (42.0 to 48.0)</title><rect x="535.2" y="44" width="39.2" height="192" fill="transparent"/><line class="xh" x1="554.8" y1="44" x2="554.8" y2="236" stroke="var(--line-2)"/><circle cx="554.8" cy="222.8" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="554.8" cy="149.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>clean probe: casia-webface 9.3 (7.6 to 11.2), vggface2 50.7 (47.3 to 53.7)</title><rect x="574.4" y="44" width="39.2" height="192" fill="transparent"/><line class="xh" x1="594" y1="44" x2="594" y2="236" stroke="var(--line-2)"/><circle cx="594" cy="218.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="594" cy="138.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>brightness 1.25: casia-webface 6.4 (5.0 to 8.0), vggface2 27.1 (24.4 to 29.7)</title><rect x="613.6" y="44" width="39.2" height="192" fill="transparent"/><line class="xh" x1="633.2" y1="44" x2="633.2" y2="236" stroke="var(--line-2)"/><circle cx="633.2" cy="223.7" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="633.2" cy="184" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>brightness 1.5: casia-webface 4.4 (3.2 to 5.7), vggface2 10.6 (8.7 to 12.5)</title><rect x="652.8" y="44" width="39.2" height="192" fill="transparent"/><line class="xh" x1="672.4" y1="44" x2="672.4" y2="236" stroke="var(--line-2)"/><circle cx="672.4" cy="227.6" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="672.4" cy="215.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>vggface2</span><span><i style="background:var(--s2)"></i>casia-webface</span></div>
+            <figcaption>I degraded each probe before embedding and left the gallery clean, which is the situation at the door, where enrolment photos are controlled and the camera is not. The surprise was brightness. Brightening a probe by 25 percent cost vggface2 23.5 points while darkening it by the same amount cost 5.6, and I read that asymmetry as the normalisation clipping bright pixels rather than as a property of faces. It pointed me at the preprocessing before I trusted any robustness number.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>probe condition</th><th>casia-webface hit@1</th><th>vggface2 hit@1</th><th>gap (95% interval)</th></tr></thead><tbody><tr><td>clean</td><td>9.3</td><td>50.7</td><td>41.3 (38.0 to 44.7)</td></tr><tr><td>blur sigma 1</td><td>9.2</td><td>50.4</td><td>41.1 (37.8 to 44.5)</td></tr><tr><td>blur sigma 2</td><td>5.9</td><td>44.5</td><td>38.6 (35.5 to 41.6)</td></tr><tr><td>blur sigma 4</td><td>1.4</td><td>11.6</td><td>10.2 (8.1 to 12.1)</td></tr><tr><td>resized to 80</td><td>6.7</td><td>46.3</td><td>39.6 (36.5 to 42.7)</td></tr><tr><td>resized to 40</td><td>1.9</td><td>18.6</td><td>16.7 (14.3 to 19.0)</td></tr><tr><td>resized to 20</td><td>0.7</td><td>0.7</td><td>0.0 (-0.8 to 0.7)</td></tr><tr><td>brightness 0.5</td><td>1.3</td><td>17.8</td><td>16.5 (14.3 to 18.9)</td></tr><tr><td>brightness 0.75</td><td>6.9</td><td>45.0</td><td>38.1 (35.0 to 41.2)</td></tr><tr><td>brightness 1.25</td><td>6.4</td><td>27.1</td><td>20.7 (18.0 to 23.6)</td></tr><tr><td>brightness 1.5</td><td>4.4</td><td>10.6</td><td>6.2 (4.2 to 8.4)</td></tr></tbody></table></div>
             </details>
           </figure>
-          <figure class="case-figure reveal">
-            <div class="viz"><img src="open_set_starting_pipeline.png" width="820" height="620" alt="True accept rate against false accept rate on a log axis for both models on the starting pipeline. At the 1 percent line vggface2 accepts about 5 percent of genuine probes and casia-webface under 1 percent." loading="lazy"></div>
-            <figcaption>The shipped data has nobody who is not in the gallery, so I simulated intruders by holding out 20 percent of identities in five draws and turning their probes into impostors. The rule is a threshold on the top-1 cosine similarity. On this pipeline the genuine and impostor similarities overlap almost completely, and I could not give either model a threshold worth deploying.</figcaption>
-            <details>
-              <summary>Show the numbers</summary>
-              <div class="tbl"><table><thead><tr><th>model at target false accept rate</th><th>threshold</th><th>true accept</th><th>false reject</th><th>false accept</th></tr></thead><tbody><tr><td>casia-webface at 1%</td><td>0.958</td><td>0.5</td><td>98.6</td><td>0.80</td></tr><tr><td>casia-webface at 0.1%</td><td>0.967</td><td>0.2</td><td>99.5</td><td>0.00</td></tr><tr><td>vggface2 at 1%</td><td>0.848</td><td>5.4</td><td>93.5</td><td>1.00</td></tr><tr><td>vggface2 at 0.1%</td><td>0.895</td><td>1.7</td><td>98.2</td><td>0.00</td></tr></tbody></table></div>
-            </details>
-          </figure>
         </div></li>
         <li><div>
           <h3>Face detection as preprocessing</h3>
-          <p>I put MTCNN in front of the embedding to crop the face with a 20 pixel margin, and then replaced the ImageNet normalisation with the fixed standardisation the weights were trained with, (x minus 127.5) divided by 128. The crop alone added 34.5 points of rank-1 hit rate for vggface2 and 70.9 for casia-webface, and the normalisation added another 8 to 11 on top. Together they took vggface2 from 50.7 to 93.3 percent and casia-webface from 9.3 to 90.9, the brightness penalty disappeared, and the model gap shrank from 41 points to 2.4. Gating the crop on detector confidence bought nothing at 0.95 or 0.99 and cost 3 to 7 points at 0.999, so I log the confidence and treat a frame with no face as a retake instead. The detector costs 25 ms per frame on my CPU against 21 ms for the embedding. The acceptance rule moved from unusable to measurable: at a 1 percent false accept rate the final pipeline admits 69 percent of genuine employees and refuses 31, four fifths of them people the ranking had already identified.</p>
+          <p>I put MTCNN in front of the embedding to crop the face with a 20 pixel margin, and then replaced the ImageNet normalisation with the fixed standardisation the weights were trained with, (x minus 127.5) divided by 128. Together they took vggface2 from 50.7 to 93.3 percent and shrank the model gap from 41 points to 2.4.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="noise_final_pipeline.png" width="2100" height="570" alt="The same three degradation charts on the final pipeline with the crop and the trained normalisation. Both models sit above 0.9 across the brightness range and only heavy blur and the 40 pixel resize separate them." loading="lazy"></div>
-            <figcaption>I repeated the whole degradation sweep on the final pipeline before I let the model decision stand, because a choice made on the starting pipeline would be a choice made on the wrong system. Between half and one and a half times the original brightness, hit@1 moves by at most 2.5 points for either model. Where vggface2 earns its keep is heavy blur (29.7 points) and the 40 pixel resize (23.3 points), the conditions a distant or cheap camera produces. Resolution is the one degradation nothing here fixes, so the camera has to guarantee the face spans well over 80 pixels.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 192" role="img" aria-labelledby="pipeTitle pipeDesc">
+<title id="pipeTitle">Rank-1 identification by preprocessing, both models</title>
+<desc id="pipeDesc">Four preprocessing settings. With the whole frame and ImageNet normalisation the models score 9.3 and 50.7 percent, 41 points apart. With the MTCNN crop and the fixed normalisation they score 90.9 and 93.3, 2.4 apart.</desc>
+<text x="190" y="24" fill="var(--ink)">rank-1 identification (%)</text>
+<line x1="190" y1="38" x2="190" y2="166" stroke="var(--line)"/>
+<text x="190" y="184" text-anchor="middle">0</text>
+<line x1="290" y1="38" x2="290" y2="166" stroke="var(--line)"/>
+<text x="290" y="184" text-anchor="middle">25</text>
+<line x1="390" y1="38" x2="390" y2="166" stroke="var(--line)"/>
+<text x="390" y="184" text-anchor="middle">50</text>
+<line x1="490" y1="38" x2="490" y2="166" stroke="var(--line)"/>
+<text x="490" y="184" text-anchor="middle">75</text>
+<line x1="590" y1="38" x2="590" y2="166" stroke="var(--line)"/>
+<text x="590" y="184" text-anchor="middle">100</text>
+<text x="178" y="58" text-anchor="end" fill="var(--ink)">as received</text>
+<g class="pt"><title>as received: casia-webface 9.3, vggface2 50.7</title><rect x="190" y="38" width="400" height="32" fill="transparent"/><line x1="227.2" y1="54" x2="392.8" y2="54" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="227.2" cy="54" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="392.8" cy="54" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="403.8" y="58" fill="var(--ink)">41 apart</text>
+<text x="178" y="90" text-anchor="end" fill="var(--ink)">right normalisation</text>
+<g class="pt"><title>right normalisation: casia-webface 22.7, vggface2 82.3</title><rect x="190" y="70" width="400" height="32" fill="transparent"/><line x1="280.8" y1="86" x2="519.2" y2="86" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="280.8" cy="86" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="519.2" cy="86" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="530.2" y="90" fill="var(--ink)">60 apart</text>
+<text x="178" y="122" text-anchor="end" fill="var(--ink)">face crop</text>
+<g class="pt"><title>face crop: casia-webface 80.2, vggface2 85.2</title><rect x="190" y="102" width="400" height="32" fill="transparent"/><line x1="510.8" y1="118" x2="530.8" y2="118" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="510.8" cy="118" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="530.8" cy="118" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="541.8" y="122" fill="var(--ink)">5.0 apart</text>
+<text x="178" y="154" text-anchor="end" fill="var(--ink)">crop + normalisation</text>
+<g class="pt"><title>crop + normalisation: casia-webface 90.9, vggface2 93.3</title><rect x="190" y="134" width="400" height="32" fill="transparent"/><line x1="553.6" y1="150" x2="563.2" y2="150" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="553.6" cy="150" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="563.2" cy="150" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="574.2" y="154" fill="var(--ink)">2.4 apart</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>vggface2</span><span><i style="background:var(--s2)"></i>casia-webface</span></div>
+            <figcaption>The crop puts the face where the network expects it and the normalisation puts the pixel values where it expects them. The crop alone added 34.5 points for vggface2 and 70.9 for casia-webface, and the normalisation added another 8 to 11 on top. Gating the crop on detector confidence bought nothing at 0.95 or 0.99 and cost 3 to 7 points at 0.999, so I log the confidence and treat a frame with no face as a retake instead. The detector costs 25 ms per frame on my CPU against 21 ms for the embedding.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>model</th><th>crop</th><th>normalisation</th><th>hit@1</th><th>hit@5</th><th>MRR</th></tr></thead><tbody><tr><td>casia-webface</td><td>none</td><td>ImageNet</td><td>9.3</td><td>16.3</td><td>13.2</td></tr><tr><td>casia-webface</td><td>none</td><td>fixed</td><td>22.7</td><td>35.6</td><td>29.4</td></tr><tr><td>casia-webface</td><td>MTCNN</td><td>ImageNet</td><td>80.2</td><td>88.9</td><td>84.0</td></tr><tr><td>casia-webface</td><td>MTCNN</td><td>fixed</td><td>90.9</td><td>94.0</td><td>92.2</td></tr><tr><td>vggface2</td><td>none</td><td>ImageNet</td><td>50.7</td><td>67.6</td><td>58.3</td></tr><tr><td>vggface2</td><td>none</td><td>fixed</td><td>82.3</td><td>92.2</td><td>86.7</td></tr><tr><td>vggface2</td><td>MTCNN</td><td>ImageNet</td><td>85.2</td><td>91.5</td><td>88.1</td></tr><tr><td>vggface2</td><td>MTCNN</td><td>fixed</td><td>93.3</td><td>95.1</td><td>94.1</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 282" role="img" aria-labelledby="noise2Title noise2Desc">
+<title id="noise2Title">Rank-1 rate under blur, lower resolution and brightness, final pipeline</title>
+<desc id="noise2Desc">The same three panels on the final pipeline. Both models start above 90 percent and stay there across the brightness range. Only heavy blur and a 40 pixel resize separate them, with vggface2 23 to 30 points ahead.</desc>
+<line x1="44" y1="236" x2="240" y2="236" stroke="var(--line)"/>
+<text x="36" y="240" text-anchor="end">0</text>
+<line x1="44" y1="188" x2="240" y2="188" stroke="var(--line)"/>
+<text x="36" y="192" text-anchor="end">25</text>
+<line x1="44" y1="140" x2="240" y2="140" stroke="var(--line)"/>
+<text x="36" y="144" text-anchor="end">50</text>
+<line x1="44" y1="92" x2="240" y2="92" stroke="var(--line)"/>
+<text x="36" y="96" text-anchor="end">75</text>
+<line x1="44" y1="44" x2="240" y2="44" stroke="var(--line)"/>
+<text x="36" y="48" text-anchor="end">100</text>
+<text x="44" y="30" fill="var(--ink)">rank-1 rate (%): blur</text>
+<text x="68.5" y="254" text-anchor="middle">0</text>
+<text x="117.5" y="254" text-anchor="middle">1</text>
+<text x="166.5" y="254" text-anchor="middle">2</text>
+<text x="215.5" y="254" text-anchor="middle">4</text>
+<text x="142" y="274" text-anchor="middle">sigma (pixels)</text>
+<polygon points="68.5,58 117.5,60.1 166.5,71.3 215.5,210.5 215.5,218 166.5,79.7 117.5,67.2 68.5,64.9" fill="var(--s2)" opacity="0.16"/>
+<path d="M68.5 61.5 L117.5 63.6 L166.5 75.5 L215.5 214.5" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="68.5,54 117.5,55.1 166.5,64.5 215.5,151.3 215.5,163.4 166.5,72.4 117.5,61.1 68.5,59.7" fill="var(--s1)" opacity="0.16"/>
+<path d="M68.5 56.9 L117.5 58 L166.5 68.4 L215.5 157.5" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>clean probe: casia-webface 90.9 (89.1 to 92.7), vggface2 93.3 (91.8 to 94.8)</title><rect x="44" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="68.5" y1="44" x2="68.5" y2="236" stroke="var(--line-2)"/><circle cx="68.5" cy="61.5" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="68.5" cy="56.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>blur 1 pixels: casia-webface 89.8 (87.9 to 91.6), vggface2 92.7 (91.1 to 94.2)</title><rect x="93" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="117.5" y1="44" x2="117.5" y2="236" stroke="var(--line-2)"/><circle cx="117.5" cy="63.6" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="117.5" cy="58" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>blur 2 pixels: casia-webface 83.6 (81.4 to 85.8), vggface2 87.3 (85.2 to 89.3)</title><rect x="142" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="166.5" y1="44" x2="166.5" y2="236" stroke="var(--line-2)"/><circle cx="166.5" cy="75.5" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="166.5" cy="68.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>blur 4 pixels: casia-webface 11.2 (9.4 to 13.3), vggface2 40.9 (37.8 to 44.1)</title><rect x="191" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="215.5" y1="44" x2="215.5" y2="236" stroke="var(--line-2)"/><circle cx="215.5" cy="214.5" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="215.5" cy="157.5" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<line x1="270" y1="236" x2="466" y2="236" stroke="var(--line)"/>
+<text x="262" y="240" text-anchor="end"></text>
+<line x1="270" y1="188" x2="466" y2="188" stroke="var(--line)"/>
+<text x="262" y="192" text-anchor="end"></text>
+<line x1="270" y1="140" x2="466" y2="140" stroke="var(--line)"/>
+<text x="262" y="144" text-anchor="end"></text>
+<line x1="270" y1="92" x2="466" y2="92" stroke="var(--line)"/>
+<text x="262" y="96" text-anchor="end"></text>
+<line x1="270" y1="44" x2="466" y2="44" stroke="var(--line)"/>
+<text x="262" y="48" text-anchor="end"></text>
+<text x="270" y="30" fill="var(--ink)">resolution</text>
+<text x="294.5" y="254" text-anchor="middle">full</text>
+<text x="343.5" y="254" text-anchor="middle">80</text>
+<text x="392.5" y="254" text-anchor="middle">40</text>
+<text x="441.5" y="254" text-anchor="middle">20</text>
+<text x="368" y="274" text-anchor="middle">resized to (pixels)</text>
+<polygon points="294.5,58 343.5,67.6 392.5,183.6 441.5,235 441.5,236 392.5,193.8 343.5,75.9 294.5,64.9" fill="var(--s2)" opacity="0.16"/>
+<path d="M294.5 61.5 L343.5 71.6 L392.5 188.8 L441.5 235.6" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="294.5,54 343.5,63.8 392.5,137.9 441.5,233.3 441.5,235.4 392.5,149.8 343.5,71.3 294.5,59.7" fill="var(--s1)" opacity="0.16"/>
+<path d="M294.5 56.9 L343.5 67.4 L392.5 144 L441.5 234.5" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>clean probe: casia-webface 90.9 (89.1 to 92.7), vggface2 93.3 (91.8 to 94.8)</title><rect x="270" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="294.5" y1="44" x2="294.5" y2="236" stroke="var(--line-2)"/><circle cx="294.5" cy="61.5" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="294.5" cy="56.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>resolution 80 pixels: casia-webface 85.6 (83.4 to 87.7), vggface2 87.8 (85.8 to 89.7)</title><rect x="319" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="343.5" y1="44" x2="343.5" y2="236" stroke="var(--line-2)"/><circle cx="343.5" cy="71.6" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="343.5" cy="67.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>resolution 40 pixels: casia-webface 24.6 (22.0 to 27.3), vggface2 47.9 (44.9 to 51.1)</title><rect x="368" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="392.5" y1="44" x2="392.5" y2="236" stroke="var(--line-2)"/><circle cx="392.5" cy="188.8" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="392.5" cy="144" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>resolution 20 pixels: casia-webface 0.2 (0.0 to 0.5), vggface2 0.8 (0.3 to 1.4)</title><rect x="417" y="44" width="49" height="192" fill="transparent"/><line class="xh" x1="441.5" y1="44" x2="441.5" y2="236" stroke="var(--line-2)"/><circle cx="441.5" cy="235.6" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="441.5" cy="234.5" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<line x1="496" y1="236" x2="692" y2="236" stroke="var(--line)"/>
+<text x="488" y="240" text-anchor="end"></text>
+<line x1="496" y1="188" x2="692" y2="188" stroke="var(--line)"/>
+<text x="488" y="192" text-anchor="end"></text>
+<line x1="496" y1="140" x2="692" y2="140" stroke="var(--line)"/>
+<text x="488" y="144" text-anchor="end"></text>
+<line x1="496" y1="92" x2="692" y2="92" stroke="var(--line)"/>
+<text x="488" y="96" text-anchor="end"></text>
+<line x1="496" y1="44" x2="692" y2="44" stroke="var(--line)"/>
+<text x="488" y="48" text-anchor="end"></text>
+<text x="496" y="30" fill="var(--ink)">brightness</text>
+<text x="515.6" y="254" text-anchor="middle">0.5</text>
+<text x="554.8" y="254" text-anchor="middle">0.75</text>
+<text x="594" y="254" text-anchor="middle">1</text>
+<text x="633.2" y="254" text-anchor="middle">1.25</text>
+<text x="672.4" y="254" text-anchor="middle">1.5</text>
+<text x="594" y="274" text-anchor="middle">factor</text>
+<polygon points="515.6,61.1 554.8,58.8 594,58 633.2,58.8 672.4,63.2 672.4,70.7 633.2,65.9 594,64.9 554.8,66.1 515.6,68.4" fill="var(--s2)" opacity="0.16"/>
+<path d="M515.6 64.5 L554.8 62.2 L594 61.5 L633.2 62.2 L672.4 67" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="515.6,55.7 554.8,55.5 594,54 633.2,54.6 672.4,57.4 672.4,63.8 633.2,60.5 594,59.7 554.8,62 515.6,61.9" fill="var(--s1)" opacity="0.16"/>
+<path d="M515.6 58.6 L554.8 58.6 L594 56.9 L633.2 57.6 L672.4 60.5" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>brightness 0.5: casia-webface 89.3 (87.3 to 91.1), vggface2 92.4 (90.7 to 93.9)</title><rect x="496" y="44" width="39.2" height="192" fill="transparent"/><line class="xh" x1="515.6" y1="44" x2="515.6" y2="236" stroke="var(--line-2)"/><circle cx="515.6" cy="64.5" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="515.6" cy="58.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>brightness 0.75: casia-webface 90.5 (88.5 to 92.3), vggface2 92.4 (90.6 to 94.0)</title><rect x="535.2" y="44" width="39.2" height="192" fill="transparent"/><line class="xh" x1="554.8" y1="44" x2="554.8" y2="236" stroke="var(--line-2)"/><circle cx="554.8" cy="62.2" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="554.8" cy="58.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>clean probe: casia-webface 90.9 (89.1 to 92.7), vggface2 93.3 (91.8 to 94.8)</title><rect x="574.4" y="44" width="39.2" height="192" fill="transparent"/><line class="xh" x1="594" y1="44" x2="594" y2="236" stroke="var(--line-2)"/><circle cx="594" cy="61.5" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="594" cy="56.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>brightness 1.25: casia-webface 90.5 (88.6 to 92.3), vggface2 92.9 (91.4 to 94.5)</title><rect x="613.6" y="44" width="39.2" height="192" fill="transparent"/><line class="xh" x1="633.2" y1="44" x2="633.2" y2="236" stroke="var(--line-2)"/><circle cx="633.2" cy="62.2" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="633.2" cy="57.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>brightness 1.5: casia-webface 88.0 (86.1 to 90.0), vggface2 91.4 (89.7 to 93.0)</title><rect x="652.8" y="44" width="39.2" height="192" fill="transparent"/><line class="xh" x1="672.4" y1="44" x2="672.4" y2="236" stroke="var(--line-2)"/><circle cx="672.4" cy="67" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="672.4" cy="60.5" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>vggface2</span><span><i style="background:var(--s2)"></i>casia-webface</span></div>
+            <figcaption>I repeated the whole sweep on the final pipeline before I let the model decision stand, because a choice made on the starting pipeline would be a choice made on the wrong system. The brightness penalty is gone. Where vggface2 earns its keep is heavy blur (29.7 points) and the 40 pixel resize (23.3 points), the conditions a distant or cheap camera produces. Resolution is the one degradation nothing here fixes, so the camera has to guarantee the face spans well over 80 pixels.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>probe condition</th><th>casia-webface hit@1</th><th>vggface2 hit@1</th><th>gap (95% interval)</th></tr></thead><tbody><tr><td>clean</td><td>90.9</td><td>93.3</td><td>2.4 (1.2 to 3.7)</td></tr><tr><td>blur sigma 1</td><td>89.8</td><td>92.7</td><td>2.9 (1.6 to 4.3)</td></tr><tr><td>blur sigma 2</td><td>83.6</td><td>87.3</td><td>3.7 (1.7 to 5.6)</td></tr><tr><td>blur sigma 4</td><td>11.2</td><td>40.9</td><td>29.7 (26.5 to 32.7)</td></tr><tr><td>resized to 80</td><td>85.6</td><td>87.8</td><td>2.2 (0.2 to 4.0)</td></tr><tr><td>resized to 40</td><td>24.6</td><td>47.9</td><td>23.3 (19.9 to 26.7)</td></tr><tr><td>resized to 20</td><td>0.2</td><td>0.8</td><td>0.6 (0.0 to 1.3)</td></tr><tr><td>brightness 0.5</td><td>89.3</td><td>92.4</td><td>3.1 (1.7 to 4.6)</td></tr><tr><td>brightness 0.75</td><td>90.5</td><td>92.4</td><td>1.9 (0.5 to 3.4)</td></tr><tr><td>brightness 1.25</td><td>90.5</td><td>92.9</td><td>2.4 (1.0 to 3.9)</td></tr><tr><td>brightness 1.5</td><td>88.0</td><td>91.4</td><td>3.4 (1.7 to 5.1)</td></tr></tbody></table></div>
             </details>
           </figure>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="mtcnn_confidence.png" width="900" height="510" alt="Histogram of MTCNN detection confidence for probes and gallery on a log count axis. Almost every image sits above 0.99 and a handful of gallery images fall between 0.90 and 0.98." loading="lazy"></div>
-            <figcaption>The detector found a face in every probe and in all but one of the 2,265 gallery images, and 99 percent of probe confidences sit above 0.992, so this is not a fragile stage on these frames. The table shows why the two preprocessing changes compound: the crop puts the face where the network expects it and the normalisation puts the pixel values where it expects them, and each one is worth more when the other is already in place.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 160" role="img" aria-labelledby="osetTitle osetDesc">
+<title id="osetTitle">Genuine employees accepted at a 1 percent false accept rate, by preprocessing</title>
+<desc id="osetDesc">Three preprocessing settings. As received the models accept 0.5 and 5.4 percent of genuine probes. With the face crop they accept 38.0 and 44.5, and with the crop and normalisation 67.9 and 68.8.</desc>
+<text x="190" y="24" fill="var(--ink)">genuine probes accepted at 1% false accept (%)</text>
+<line x1="190" y1="38" x2="190" y2="134" stroke="var(--line)"/>
+<text x="190" y="152" text-anchor="middle">0</text>
+<line x1="307.5" y1="38" x2="307.5" y2="134" stroke="var(--line)"/>
+<text x="307.5" y="152" text-anchor="middle">20</text>
+<line x1="425" y1="38" x2="425" y2="134" stroke="var(--line)"/>
+<text x="425" y="152" text-anchor="middle">40</text>
+<line x1="542.5" y1="38" x2="542.5" y2="134" stroke="var(--line)"/>
+<text x="542.5" y="152" text-anchor="middle">60</text>
+<line x1="660" y1="38" x2="660" y2="134" stroke="var(--line)"/>
+<text x="660" y="152" text-anchor="middle">80</text>
+<text x="178" y="58" text-anchor="end" fill="var(--ink)">as received</text>
+<g class="pt"><title>as received: casia-webface 0.5, vggface2 5.4</title><rect x="190" y="38" width="470" height="32" fill="transparent"/><line x1="192.9" y1="54" x2="221.7" y2="54" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="192.9" cy="54" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="221.7" cy="54" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="178" y="90" text-anchor="end" fill="var(--ink)">face crop</text>
+<g class="pt"><title>face crop: casia-webface 38.0, vggface2 44.5</title><rect x="190" y="70" width="470" height="32" fill="transparent"/><line x1="413.2" y1="86" x2="451.4" y2="86" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="413.2" cy="86" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="451.4" cy="86" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="178" y="122" text-anchor="end" fill="var(--ink)">crop + normalisation</text>
+<g class="pt"><title>crop + normalisation: casia-webface 67.9, vggface2 68.8</title><rect x="190" y="102" width="470" height="32" fill="transparent"/><line x1="588.9" y1="118" x2="594.2" y2="118" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="588.9" cy="118" r="8" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="594.2" cy="118" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>vggface2</span><span><i style="background:var(--s2)"></i>casia-webface</span></div>
+            <figcaption>The shipped data has nobody who is not in the gallery, so I simulated intruders by holding out 20 percent of identities in five draws and turning their probes into impostors. The rule is a threshold on the top-1 cosine similarity. On the starting pipeline I could not give either model a threshold worth deploying. The final one admits 69 percent of genuine employees at a 1 percent false accept rate and refuses 31, four fifths of them people the ranking had already identified.</figcaption>
             <details>
               <summary>Show the numbers</summary>
-              <div class="tbl"><table><thead><tr><th>model</th><th>crop</th><th>normalisation</th><th>hit@1</th><th>hit@5</th><th>MRR</th></tr></thead><tbody><tr><td>casia-webface</td><td>none</td><td>ImageNet</td><td>9.3</td><td>16.3</td><td>13.2</td></tr><tr><td>casia-webface</td><td>none</td><td>fixed</td><td>22.7</td><td>35.6</td><td>29.4</td></tr><tr><td>casia-webface</td><td>MTCNN</td><td>ImageNet</td><td>80.2</td><td>88.9</td><td>84.0</td></tr><tr><td>casia-webface</td><td>MTCNN</td><td>fixed</td><td>90.9</td><td>94.0</td><td>92.2</td></tr><tr><td>vggface2</td><td>none</td><td>ImageNet</td><td>50.7</td><td>67.6</td><td>58.3</td></tr><tr><td>vggface2</td><td>none</td><td>fixed</td><td>82.3</td><td>92.2</td><td>86.7</td></tr><tr><td>vggface2</td><td>MTCNN</td><td>ImageNet</td><td>85.2</td><td>91.5</td><td>88.1</td></tr><tr><td>vggface2</td><td>MTCNN</td><td>fixed</td><td>93.3</td><td>95.1</td><td>94.1</td></tr></tbody></table></div>
+              <div class="tbl"><table><thead><tr><th>model at a 1% target false accept rate</th><th>threshold</th><th>true accept</th><th>false reject</th></tr></thead><tbody><tr><td>casia-webface / as received</td><td>0.958</td><td>0.5</td><td>98.6</td></tr><tr><td>casia-webface / face crop</td><td>0.751</td><td>38.0</td><td>60.8</td></tr><tr><td>casia-webface / crop + normalisation</td><td>0.675</td><td>67.9</td><td>31.7</td></tr><tr><td>vggface2 / as received</td><td>0.848</td><td>5.4</td><td>93.5</td></tr><tr><td>vggface2 / face crop</td><td>0.767</td><td>44.5</td><td>55.2</td></tr><tr><td>vggface2 / crop + normalisation</td><td>0.759</td><td>68.8</td><td>30.9</td></tr></tbody></table></div>
             </details>
           </figure>
         </div></li>
         <li><div>
           <h3>Index choice as the gallery grows</h3>
-          <p>The gallery has 2,265 vectors and the target is millions, so I grew it synthetically. Each new entry is a convex mix of two real embeddings plus a little noise, renormalised, which keeps it near real faces instead of in empty space where it would never compete. I checked that rather than assumed it: a synthetic vector's nearest real neighbour sits at a median cosine of 0.72, against 0.81 for a real image's nearest real neighbour and 0.14 for a random vector. I built brute force, HNSW, and LSH at 2,265, 20,000, 100,000, and 500,000 vectors on one CPU thread and measured build time, size, latency, recall of the exact top 10, and hit rate on the real probes. Brute force stays exact and under half a millisecond at 500,000 but grows linearly. HNSW at efSearch 64 answers in 0.16 ms with 93 percent of the exact top 10 and the same hit@1, with a latency exponent of about 0.2. LSH was slower and less accurate than the alternative with the same memory at every size. I also measured the inverted-file family: IVF-Flat reaches 0.98 recall in under a millisecond but stores full vectors, and IVFPQ compresses to 76 bytes per vector, 76 GB at a billion against 2.3 TB for HNSW, at a cost of 6 points of hit@1 untuned.</p>
+          <p>The gallery has 2,265 vectors and the target is millions, so I grew it synthetically. Each new entry is a convex mix of two real embeddings plus a little noise, renormalised, which keeps it near real faces instead of in empty space where it would never compete. I chose brute force up to a million vectors and HNSW past that.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="index_scaling.png" width="2000" height="543" alt="Three charts against gallery size on a log axis: query latency per probe on a log scale, hit@1 on the real probes, and recall@10 against exact search, one line per index. HNSW latency flattens while brute force and LSH rise; LSH at 256 bits falls to 0.7 hit@1 and 0.4 recall at 500,000." loading="lazy"></div>
-            <figcaption>I read the ratios between indexes from these curves, not the absolute times, because they are single-core numbers on a laptop. The identification rate itself falls from 93.3 to 90.0 percent as 500,000 synthetic identities crowd the gallery with exact search, so about a tenth of the loss at scale comes from the approximate search and nine tenths from the crowding. That is a property of the embedding space, and it is the number to watch as the real gallery grows.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 338" role="img" aria-labelledby="tradeTitle tradeDesc">
+<title id="tradeTitle">Recall against query time for nine indexes at 500,000 vectors</title>
+<desc id="tradeDesc">Each index as one dot, query time on a log axis. Brute force is exact at 0.43 ms. The three HNSW settings run from 0.07 ms at 0.876 recall to 0.58 ms at 0.962. The three LSH settings are slower than all of them and reach at most 0.796. IVF-Flat reaches 0.981 at 0.91 ms and IVFPQ 0.625 at 0.43 ms.</desc>
+<line x1="56" y1="273.3" x2="676" y2="273.3" stroke="var(--line)"/>
+<text x="48" y="277.3" text-anchor="end">0.4</text>
+<line x1="56" y1="206.7" x2="676" y2="206.7" stroke="var(--line)"/>
+<text x="48" y="210.7" text-anchor="end">0.6</text>
+<line x1="56" y1="140" x2="676" y2="140" stroke="var(--line)"/>
+<text x="48" y="144" text-anchor="end">0.8</text>
+<line x1="56" y1="73.3" x2="676" y2="73.3" stroke="var(--line)"/>
+<text x="48" y="77.3" text-anchor="end">1.0</text>
+<text x="56" y="26" fill="var(--ink)">share of the exact top 10 returned</text>
+<line x1="56" y1="290" x2="56" y2="295" stroke="var(--line-2)"/>
+<text x="56" y="310" text-anchor="middle">0.05</text>
+<line x1="143" y1="290" x2="143" y2="295" stroke="var(--line-2)"/>
+<text x="143" y="310" text-anchor="middle">0.1</text>
+<line x1="280.8" y1="290" x2="280.8" y2="295" stroke="var(--line-2)"/>
+<text x="280.8" y="310" text-anchor="middle">0.3</text>
+<line x1="431.9" y1="290" x2="431.9" y2="295" stroke="var(--line-2)"/>
+<text x="431.9" y="310" text-anchor="middle">1</text>
+<line x1="569.7" y1="290" x2="569.7" y2="295" stroke="var(--line-2)"/>
+<text x="569.7" y="310" text-anchor="middle">3</text>
+<text x="366" y="330" text-anchor="middle">query time per probe, one CPU thread (ms, log scale)</text>
+<g class="pt"><title>brute force: query 0.43 ms, recall@10 1.000</title><circle cx="325" cy="73.3" r="13" fill="transparent"/><circle cx="325" cy="73.3" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="325" y="59.3" text-anchor="middle" fill="var(--ink)">brute force</text>
+<g class="pt"><title>HNSW, ef 16: query 0.07 ms, recall@10 0.876</title><circle cx="101.9" cy="114.8" r="13" fill="transparent"/><circle cx="101.9" cy="114.8" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="113.9" y="118.8" fill="var(--ink)">HNSW, ef 16</text>
+<g class="pt"><title>HNSW, ef 64: query 0.16 ms, recall@10 0.926</title><circle cx="204.7" cy="98" r="13" fill="transparent"/><circle cx="204.7" cy="98" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="204.7" y="84" text-anchor="middle" fill="var(--ink)">HNSW, ef 64</text>
+<g class="pt"><title>HNSW, ef 256: query 0.58 ms, recall@10 0.962</title><circle cx="362.6" cy="85.9" r="13" fill="transparent"/><circle cx="362.6" cy="85.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="362.6" y="107.9" text-anchor="middle" fill="var(--ink)">HNSW, ef 256</text>
+<g class="pt"><title>LSH 256: query 0.95 ms, recall@10 0.391</title><circle cx="425.5" cy="276.2" r="13" fill="transparent"/><circle cx="425.5" cy="276.2" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="437.5" y="280.2" fill="var(--ink)">LSH 256</text>
+<g class="pt"><title>LSH 1,024: query 1.89 ms, recall@10 0.638</title><circle cx="511.9" cy="194.1" r="13" fill="transparent"/><circle cx="511.9" cy="194.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="523.9" y="198.1" fill="var(--ink)">LSH 1,024</text>
+<g class="pt"><title>LSH 4,096: query 4.86 ms, recall@10 0.796</title><circle cx="630.3" cy="141.4" r="13" fill="transparent"/><circle cx="630.3" cy="141.4" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="630.3" y="127.4" text-anchor="middle" fill="var(--ink)">LSH 4,096</text>
+<g class="pt"><title>IVF-Flat: query 0.91 ms, recall@10 0.981</title><circle cx="420.5" cy="79.5" r="13" fill="transparent"/><circle cx="420.5" cy="79.5" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="432.5" y="79.5" fill="var(--ink)">IVF-Flat</text>
+<g class="pt"><title>IVFPQ: query 0.43 ms, recall@10 0.625</title><circle cx="324.5" cy="198.3" r="13" fill="transparent"/><circle cx="324.5" cy="198.3" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="312.5" y="202.3" text-anchor="end" fill="var(--ink)">IVFPQ</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>HNSW</span><span><i style="background:var(--s0)"></i>brute force</span><span><i style="background:var(--s2)"></i>LSH</span><span><i style="background:var(--s3)"></i>inverted file</span></div>
+            <figcaption>All nine indexes at 500,000 vectors, up and to the left being better. HNSW at efSearch 64 answers in 0.16 ms with 93 percent of the exact top 10 and the same hit@1 as exact search. LSH was slower than brute force at every size and never matched its ranking. IVFPQ compresses to 76 bytes per vector, 76 GB at a billion against 2.3 TB for HNSW, at a cost of 6 points of hit@1 untuned.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>index</th><th>query ms at 500,000</th><th>recall@10 at 500,000</th><th>hit@1 at 500,000</th><th>latency exponent</th><th>index GB at one billion</th></tr></thead><tbody><tr><td>brute force</td><td>0.427</td><td>1.000</td><td>90.0</td><td>0.87</td><td>2,048</td></tr><tr><td>HNSW M=32, efSearch 16</td><td>0.072</td><td>0.876</td><td>89.8</td><td>0.24</td><td>2,320</td></tr><tr><td>HNSW M=32, efSearch 64</td><td>0.164</td><td>0.926</td><td>90.2</td><td>0.20</td><td>2,320</td></tr><tr><td>HNSW M=32, efSearch 256</td><td>0.576</td><td>0.962</td><td>90.3</td><td>0.22</td><td>2,320</td></tr><tr><td>LSH 256 bits</td><td>0.950</td><td>0.391</td><td>70.4</td><td>0.92</td><td>33</td></tr><tr><td>LSH 1024 bits</td><td>1.893</td><td>0.638</td><td>86.3</td><td>0.97</td><td>132</td></tr><tr><td>LSH 4096 bits</td><td>4.864</td><td>0.796</td><td>89.8</td><td>0.97</td><td>529</td></tr><tr><td>IVF-Flat nprobe 32</td><td>0.913</td><td>0.981</td><td>89.6</td><td>not fitted</td><td>2,059</td></tr><tr><td>IVFPQ 64x8 bits, nprobe 32</td><td>0.425</td><td>0.625</td><td>84.1</td><td>not fitted</td><td>76</td></tr></tbody></table></div>
             </details>
           </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 306" role="img" aria-labelledby="latTitle latDesc">
+<title id="latTitle">Query time against gallery size for three indexes</title>
+<desc id="latDesc">Query time on log axes at four gallery sizes. Brute force rises from 0.004 to 0.43 ms and LSH at 1,024 bits from 0.01 to 1.9, both close to linear. HNSW starts highest at 0.055 ms and flattens to 0.16.</desc>
+<line x1="56" y1="221.7" x2="560" y2="221.7" stroke="var(--line)"/>
+<text x="48" y="225.7" text-anchor="end">0.01</text>
+<line x1="56" y1="148.3" x2="560" y2="148.3" stroke="var(--line)"/>
+<text x="48" y="152.3" text-anchor="end">0.1</text>
+<line x1="56" y1="75" x2="560" y2="75" stroke="var(--line)"/>
+<text x="48" y="79" text-anchor="end">1</text>
+<text x="56" y="26" fill="var(--ink)">ms per probe (log scale)</text>
+<text x="56" y="278" text-anchor="middle">2,265</text>
+<text x="259.4" y="278" text-anchor="middle">20,000</text>
+<text x="409.7" y="278" text-anchor="middle">100,000</text>
+<text x="560" y="278" text-anchor="middle">500,000</text>
+<text x="308" y="298" text-anchor="middle">vectors in the gallery</text>
+<path d="M56 221.6 L259.4 157.4 L409.7 105.8 L560 54.7" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 251.4 L259.4 202.3 L409.7 154.4 L560 102.1" fill="none" stroke="var(--s0)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 167.1 L259.4 136.6 L409.7 130.5 L560 132.7" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>2,265 vectors: LSH 1,024 0.010 ms, brute force 0.004 ms, HNSW, ef 64 0.055 ms</title><rect x="48" y="40" width="109.7" height="220" fill="transparent"/><line class="xh" x1="56" y1="40" x2="56" y2="260" stroke="var(--line-2)"/><circle cx="56" cy="221.6" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="56" cy="251.4" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="56" cy="167.1" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>20,000 vectors: LSH 1,024 0.075 ms, brute force 0.018 ms, HNSW, ef 64 0.145 ms</title><rect x="157.7" y="40" width="176.9" height="220" fill="transparent"/><line class="xh" x1="259.4" y1="40" x2="259.4" y2="260" stroke="var(--line-2)"/><circle cx="259.4" cy="157.4" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="259.4" cy="202.3" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="259.4" cy="136.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>100,000 vectors: LSH 1,024 0.380 ms, brute force 0.083 ms, HNSW, ef 64 0.175 ms</title><rect x="334.6" y="40" width="150.3" height="220" fill="transparent"/><line class="xh" x1="409.7" y1="40" x2="409.7" y2="260" stroke="var(--line-2)"/><circle cx="409.7" cy="105.8" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="409.7" cy="154.4" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="409.7" cy="130.5" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>500,000 vectors: LSH 1,024 1.893 ms, brute force 0.427 ms, HNSW, ef 64 0.164 ms</title><rect x="484.9" y="40" width="83.1" height="220" fill="transparent"/><line class="xh" x1="560" y1="40" x2="560" y2="260" stroke="var(--line-2)"/><circle cx="560" cy="54.7" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="560" cy="102.1" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="560" cy="132.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="572" y="58.7" fill="var(--ink)">LSH 1,024</text>
+<text x="572" y="106.1" fill="var(--ink)">brute force</text>
+<text x="572" y="136.7" fill="var(--ink)">HNSW, ef 64</text>
+</svg></div>
+            <figcaption>Brute force stays exact and under half a millisecond at 500,000 but grows close to linearly, while HNSW grows with an exponent of about 0.2. I read the ratios between indexes from these curves, not the absolute times, because they are single-core numbers on a laptop.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>index</th><th>2,265 vectors</th><th>20,000</th><th>100,000</th><th>500,000</th></tr></thead><tbody><tr><td>brute force, ms</td><td>0.004</td><td>0.018</td><td>0.083</td><td>0.427</td></tr><tr><td>HNSW, ef 64, ms</td><td>0.055</td><td>0.145</td><td>0.175</td><td>0.164</td></tr><tr><td>LSH 1,024 bits, ms</td><td>0.010</td><td>0.075</td><td>0.380</td><td>1.893</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <p>The identification rate itself falls from 93.3 to 90.0 percent as 500,000 synthetic identities crowd the gallery with exact search, and HNSW falls with it. That loss is a property of the embedding space, and it is the number to watch as the real gallery grows.</p>
         </div></li>
         <li><div>
           <h3>How many names to return</h3>
-          <p>N is the number of candidate identities handed to the guard, and every name past the first is a human comparison. I picked N as the smallest value where one more name adds less than half a point of hit rate. On the shipped gallery that rule gives 2 for vggface2 and 4 for casia-webface; on the 500,000-vector gallery it gives 3 to 4. The ceiling matters more than the slope. 4.6 percent of probes are not in the top 20, and no N recovers them. When I typed the 67 rank-1 misses for vggface2, 15 sat at rank 2 or 3, 6 at rank 4 to 20, and 46 beyond 20, and 59 of the 67 belonged to people enrolled with a single image. I set N to 3, which matches the HNSW choice at 500,000 and so survives the index change.</p>
+          <p>N is the number of candidate identities handed to the guard, and every name past the first is a human comparison. I picked N as the smallest value where one more name adds less than half a point of hit rate, which gives 2 for vggface2 on the shipped gallery and 3 with HNSW at 500,000 vectors. I set N to 3 so it survives the index change.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="hit_by_n.png" width="1060" height="610" alt="Line chart of the share of probes with the true identity in the top N against N from 1 to 20, for both models and three indexes. The curves rise steeply to N=3 and are flat past N=10, with vggface2 at 95.4 percent and casia-webface at 95.0." loading="lazy"></div>
-            <figcaption>The curves saturate fast. For vggface2 the second name adds 1.1 points and nothing after the fifth adds anything; casia-webface is worth four names, and five under LSH, because the approximate index pushes the right person down more often. Offline, N moves hit@N. Online, it moves the seconds a guard spends per entrant and the queue at the door, and I would read those two numbers together once the system is running.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 306" role="img" aria-labelledby="topnTitle topnDesc">
+<title id="topnTitle">Share of probes whose identity is in the top N</title>
+<desc id="topnDesc">Two curves from N of 1 to 20. vggface2 climbs from 93.3 to 95.4 percent and is flat past five names. casia-webface climbs from 90.9 to 95.0.</desc>
+<line x1="48" y1="260" x2="560" y2="260" stroke="var(--line)"/>
+<text x="40" y="264" text-anchor="end">90</text>
+<line x1="48" y1="192.3" x2="560" y2="192.3" stroke="var(--line)"/>
+<text x="40" y="196.3" text-anchor="end">92</text>
+<line x1="48" y1="124.6" x2="560" y2="124.6" stroke="var(--line)"/>
+<text x="40" y="128.6" text-anchor="end">94</text>
+<line x1="48" y1="56.9" x2="560" y2="56.9" stroke="var(--line)"/>
+<text x="40" y="60.9" text-anchor="end">96</text>
+<text x="48" y="26" fill="var(--ink)">probes with the right person in the list (%)</text>
+<text x="48" y="278" text-anchor="middle">1</text>
+<text x="101.9" y="278" text-anchor="middle">3</text>
+<text x="155.8" y="278" text-anchor="middle">5</text>
+<text x="290.5" y="278" text-anchor="middle">10</text>
+<text x="425.3" y="278" text-anchor="middle">15</text>
+<text x="560" y="278" text-anchor="middle">20</text>
+<text x="304" y="298" text-anchor="middle">names returned, N</text>
+<path d="M48 229.8 L74.9 179 L101.9 158.7 L128.8 131.6 L155.8 124.8 L182.7 121.4 L209.7 118 L236.6 107.9 L263.6 104.5 L290.5 97.7 L317.5 94.3 L344.4 94.3 L371.4 94.3 L398.3 94.3 L425.3 94.3 L452.2 90.9 L479.2 90.9 L506.1 90.9 L533.1 90.9 L560 90.9" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M48 148.5 L74.9 111.3 L101.9 97.7 L128.8 90.9 L155.8 87.6 L182.7 87.6 L209.7 84.2 L236.6 84.2 L263.6 80.8 L290.5 77.4 L317.5 77.4 L344.4 77.4 L371.4 77.4 L398.3 77.4 L425.3 77.4 L452.2 77.4 L479.2 77.4 L506.1 77.4 L533.1 77.4 L560 77.4" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>1 name: casia-webface 90.9, vggface2 93.3</title><rect x="40" y="40" width="21.5" height="220" fill="transparent"/><line class="xh" x1="48" y1="40" x2="48" y2="260" stroke="var(--line-2)"/><circle cx="48" cy="229.8" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="48" cy="148.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2 names: casia-webface 92.4, vggface2 94.4</title><rect x="61.5" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="74.9" y1="40" x2="74.9" y2="260" stroke="var(--line-2)"/><circle cx="74.9" cy="179" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="74.9" cy="111.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 names: casia-webface 93.0, vggface2 94.8</title><rect x="88.4" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="101.9" y1="40" x2="101.9" y2="260" stroke="var(--line-2)"/><circle cx="101.9" cy="158.7" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="101.9" cy="97.7" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>4 names: casia-webface 93.8, vggface2 95.0</title><rect x="115.4" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="128.8" y1="40" x2="128.8" y2="260" stroke="var(--line-2)"/><circle cx="128.8" cy="131.6" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="128.8" cy="90.9" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 names: casia-webface 94.0, vggface2 95.1</title><rect x="142.3" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="155.8" y1="40" x2="155.8" y2="260" stroke="var(--line-2)"/><circle cx="155.8" cy="124.8" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="155.8" cy="87.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>6 names: casia-webface 94.1, vggface2 95.1</title><rect x="169.3" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="182.7" y1="40" x2="182.7" y2="260" stroke="var(--line-2)"/><circle cx="182.7" cy="121.4" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="182.7" cy="87.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>7 names: casia-webface 94.2, vggface2 95.2</title><rect x="196.2" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="209.7" y1="40" x2="209.7" y2="260" stroke="var(--line-2)"/><circle cx="209.7" cy="118" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="209.7" cy="84.2" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>8 names: casia-webface 94.5, vggface2 95.2</title><rect x="223.2" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="236.6" y1="40" x2="236.6" y2="260" stroke="var(--line-2)"/><circle cx="236.6" cy="107.9" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="236.6" cy="84.2" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>9 names: casia-webface 94.6, vggface2 95.3</title><rect x="250.1" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="263.6" y1="40" x2="263.6" y2="260" stroke="var(--line-2)"/><circle cx="263.6" cy="104.5" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="263.6" cy="80.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>10 names: casia-webface 94.8, vggface2 95.4</title><rect x="277.1" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="290.5" y1="40" x2="290.5" y2="260" stroke="var(--line-2)"/><circle cx="290.5" cy="97.7" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="290.5" cy="77.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>11 names: casia-webface 94.9, vggface2 95.4</title><rect x="304" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="317.5" y1="40" x2="317.5" y2="260" stroke="var(--line-2)"/><circle cx="317.5" cy="94.3" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="317.5" cy="77.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>12 names: casia-webface 94.9, vggface2 95.4</title><rect x="330.9" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="344.4" y1="40" x2="344.4" y2="260" stroke="var(--line-2)"/><circle cx="344.4" cy="94.3" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="344.4" cy="77.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>13 names: casia-webface 94.9, vggface2 95.4</title><rect x="357.9" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="371.4" y1="40" x2="371.4" y2="260" stroke="var(--line-2)"/><circle cx="371.4" cy="94.3" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="371.4" cy="77.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>14 names: casia-webface 94.9, vggface2 95.4</title><rect x="384.8" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="398.3" y1="40" x2="398.3" y2="260" stroke="var(--line-2)"/><circle cx="398.3" cy="94.3" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="398.3" cy="77.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>15 names: casia-webface 94.9, vggface2 95.4</title><rect x="411.8" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="425.3" y1="40" x2="425.3" y2="260" stroke="var(--line-2)"/><circle cx="425.3" cy="94.3" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="425.3" cy="77.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>16 names: casia-webface 95.0, vggface2 95.4</title><rect x="438.7" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="452.2" y1="40" x2="452.2" y2="260" stroke="var(--line-2)"/><circle cx="452.2" cy="90.9" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="452.2" cy="77.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>17 names: casia-webface 95.0, vggface2 95.4</title><rect x="465.7" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="479.2" y1="40" x2="479.2" y2="260" stroke="var(--line-2)"/><circle cx="479.2" cy="90.9" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="479.2" cy="77.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>18 names: casia-webface 95.0, vggface2 95.4</title><rect x="492.6" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="506.1" y1="40" x2="506.1" y2="260" stroke="var(--line-2)"/><circle cx="506.1" cy="90.9" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="506.1" cy="77.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>19 names: casia-webface 95.0, vggface2 95.4</title><rect x="519.6" y="40" width="26.9" height="220" fill="transparent"/><line class="xh" x1="533.1" y1="40" x2="533.1" y2="260" stroke="var(--line-2)"/><circle cx="533.1" cy="90.9" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="533.1" cy="77.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>20 names: casia-webface 95.0, vggface2 95.4</title><rect x="546.5" y="40" width="21.5" height="220" fill="transparent"/><line class="xh" x1="560" y1="40" x2="560" y2="260" stroke="var(--line-2)"/><circle cx="560" cy="90.9" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="560" cy="77.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="572" y="95.7" fill="var(--ink)">casia-webface</text>
+<text x="572" y="80.7" fill="var(--ink)">vggface2</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>vggface2</span><span><i style="background:var(--s2)"></i>casia-webface</span></div>
+            <figcaption>The curves saturate fast. For vggface2 the second name adds 1.1 points and the fifth to the twentieth add 0.3 between them. Casia-webface is worth four names. Offline, N moves the hit rate. Online, it moves the seconds a guard spends per entrant and the queue at the door, and I would read those two numbers together once the system is running.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>model and index</th><th>N=1</th><th>N=2</th><th>N=3</th><th>N=5</th><th>N=10</th><th>N=20</th><th>chosen N</th></tr></thead><tbody><tr><td>casia-webface, brute force</td><td>90.9</td><td>92.4</td><td>93.0</td><td>94.0</td><td>94.8</td><td>95.0</td><td>4</td></tr><tr><td>casia-webface, HNSW</td><td>90.9</td><td>92.4</td><td>93.0</td><td>94.0</td><td>94.8</td><td>95.0</td><td>4</td></tr><tr><td>casia-webface, LSH</td><td>89.1</td><td>91.7</td><td>92.3</td><td>93.8</td><td>94.4</td><td>95.0</td><td>5</td></tr><tr><td>vggface2, brute force</td><td>93.3</td><td>94.4</td><td>94.8</td><td>95.1</td><td>95.4</td><td>95.4</td><td>2</td></tr><tr><td>vggface2, HNSW</td><td>93.3</td><td>94.4</td><td>94.8</td><td>95.1</td><td>95.4</td><td>95.4</td><td>2</td></tr><tr><td>vggface2, LSH</td><td>91.9</td><td>94.2</td><td>94.5</td><td>94.8</td><td>95.1</td><td>95.4</td><td>2</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 126" role="img" aria-labelledby="missTitle missDesc">
+<title id="missTitle">Where the right person lands when not ranked first, vggface2</title>
+<desc id="missDesc">67 misses in three bands. 15 land at rank 2 or 3, 6 at rank 4 to 20 and 46 beyond 20. 59 of the 67 belong to people with a single enrolled image.</desc>
+<text x="120" y="24" fill="var(--ink)">probes not identified at rank 1, vggface2</text>
+<text x="108" y="54" text-anchor="end" fill="var(--ink)">rank 2 to 3</text>
+<g class="pt"><title>rank 2 to 3: single-image people 13, people with more images 2</title><rect x="120" y="34" width="520" height="32" fill="transparent"/><rect x="120" y="41" width="138.8" height="18" fill="var(--s1)"/><path d="M260.8 41h17.7a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-17.7z" fill="var(--s0)"/></g>
+<text x="292.5" y="54" fill="var(--ink)">15</text>
+<text x="108" y="86" text-anchor="end" fill="var(--ink)">rank 4 to 20</text>
+<g class="pt"><title>rank 4 to 20: single-image people 6, people with more images 0</title><rect x="120" y="66" width="520" height="32" fill="transparent"/><path d="M120 73h61a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-61z" fill="var(--s1)"/></g>
+<text x="195" y="86" fill="var(--ink)">6</text>
+<text x="108" y="118" text-anchor="end" fill="var(--ink)">beyond 20</text>
+<g class="pt"><title>beyond 20: single-image people 40, people with more images 6</title><rect x="120" y="98" width="520" height="32" fill="transparent"/><rect x="120" y="105" width="431.3" height="18" fill="var(--s1)"/><path d="M553.3 105h61a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-61z" fill="var(--s0)"/></g>
+<text x="628.3" y="118" fill="var(--ink)">46</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>people with one image</span><span><i style="background:var(--s0)"></i>people with more</span></div>
+            <figcaption>The ceiling matters more than the slope. 4.6 percent of probes are not in the top 20, and no N recovers them. Of the 67 rank-1 misses for vggface2, 59 belong to people enrolled with a single image, so the fix is a second photo and not a longer list.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>where the right identity lands</th><th>vggface2</th><th>of which single-image identity</th><th>casia-webface</th><th>of which single-image identity</th></tr></thead><tbody><tr><td>rank 1</td><td>932</td><td>570</td><td>908</td><td>552</td></tr><tr><td>rank 2 to 3</td><td>15</td><td>13</td><td>21</td><td>14</td></tr><tr><td>rank 4 to 20</td><td>6</td><td>6</td><td>20</td><td>19</td></tr><tr><td>beyond rank 20</td><td>46</td><td>40</td><td>50</td><td>44</td></tr></tbody></table></div>
             </details>
           </figure>
         </div></li>
         <li><div>
           <h3>Images per identity</h3>
-          <p>The gallery holds one to ten images per person, and the question is how many are worth enrolling. I took the 123 identities with at least five images, enrolled each with m images drawn at random (m from 1 to 5, ten draws), kept everyone else in the gallery as a fixed background, and scored only those 123 probes. The second image is the one that matters: it adds 5.3 points for vggface2 and every draw agrees on the sign. The third adds 1.1, and the fourth and fifth add 0.2 each, inside the draw spread. Which single image gets enrolled moves the hit rate by several points on its own, and the medoid of a person's embeddings beats a random pick by 3.8 points. The acceptance rule told a second story. Enrolling everyone's images lifted true accept at a 1 percent false accept rate from 70 to 85 percent for the people with three or more images, but every added image gives an impostor one more chance at a near miss, so the threshold rose from 0.726 to 0.759 and the people still at one image fell from 71 to 63 percent. Enrolment has to be uniform before the threshold is reset.</p>
+          <p>The gallery holds one to ten images per person, and the question is how many are worth enrolling. I took the 123 identities with at least five images, enrolled each with m images drawn at random (m from 1 to 5, ten draws), kept everyone else in the gallery as a fixed background, and scored only those 123 probes.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="images_per_identity.png" width="975" height="610" alt="Line chart of rank-1 hit rate on the 123 eligible probes against the number of images enrolled per identity, 1 to 5, with error bars over ten random draws. vggface2 climbs from 92 to 98.5 by three images and flattens; casia-webface climbs from 88 to 97." loading="lazy"></div>
-            <figcaption>I read the identity-level bootstrap here rather than the probe bootstrap, because pooling ten draws of the same probes makes the interval too narrow. The eligible identities are not a soft subset: with one image each they identify at 91.9 percent against 91.2 for everyone else, so the curve should transfer to the rest of the gallery. The extra images of a public figure span years and photographers, which is more variation than a badge office collects in one sitting, so I treat the per-image gain as an upper bound.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 306" role="img" aria-labelledby="imgsTitle imgsDesc">
+<title id="imgsTitle">Rank-1 identification against images enrolled per person</title>
+<desc id="imgsDesc">Two lines with bootstrap bands from one to five images. vggface2 climbs from 92.1 to 97.4 with the second image, 98.5 with the third and 98.9 with the fifth. casia-webface climbs from 87.8 to 98.0.</desc>
+<line x1="48" y1="225.3" x2="560" y2="225.3" stroke="var(--line)"/>
+<text x="40" y="229.3" text-anchor="end">85</text>
+<line x1="48" y1="167.4" x2="560" y2="167.4" stroke="var(--line)"/>
+<text x="40" y="171.4" text-anchor="end">90</text>
+<line x1="48" y1="109.5" x2="560" y2="109.5" stroke="var(--line)"/>
+<text x="40" y="113.5" text-anchor="end">95</text>
+<line x1="48" y1="51.6" x2="560" y2="51.6" stroke="var(--line)"/>
+<text x="40" y="55.6" text-anchor="end">100</text>
+<text x="48" y="26" fill="var(--ink)">rank-1 identification on the 123 people with five or more images (%)</text>
+<text x="48" y="278" text-anchor="middle">1</text>
+<text x="176" y="278" text-anchor="middle">2</text>
+<text x="304" y="278" text-anchor="middle">3</text>
+<text x="432" y="278" text-anchor="middle">4</text>
+<text x="560" y="278" text-anchor="middle">5</text>
+<text x="304" y="298" text-anchor="middle">images enrolled per person</text>
+<polygon points="48,151.2 176,77.1 304,60.8 432,55.1 560,51.6 560,106 432,112.9 304,123.4 176,147.7 48,240.3" fill="var(--s2)" opacity="0.16"/>
+<path d="M48 192.8 L176 109.5 L304 87.5 L432 79.4 L560 74.7" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="48,110.6 176,60.8 304,51.6 432,51.6 560,51.6 560,89.8 432,90.9 304,94.4 176,109.5 48,182.4" fill="var(--s1)" opacity="0.16"/>
+<path d="M48 143.1 L176 81.7 L304 68.9 L432 66.6 L560 64.3" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>1 image: casia-webface 87.8 (83.7 to 91.4), vggface2 92.1 (88.7 to 94.9)</title><rect x="40" y="40" width="72" height="220" fill="transparent"/><line class="xh" x1="48" y1="40" x2="48" y2="260" stroke="var(--line-2)"/><circle cx="48" cy="192.8" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="48" cy="143.1" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2 images: casia-webface 95.0 (91.7 to 97.8), vggface2 97.4 (95.0 to 99.2)</title><rect x="112" y="40" width="128" height="220" fill="transparent"/><line class="xh" x1="176" y1="40" x2="176" y2="260" stroke="var(--line-2)"/><circle cx="176" cy="109.5" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="176" cy="81.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 images: casia-webface 96.9 (93.8 to 99.2), vggface2 98.5 (96.3 to 100.0)</title><rect x="240" y="40" width="128" height="220" fill="transparent"/><line class="xh" x1="304" y1="40" x2="304" y2="260" stroke="var(--line-2)"/><circle cx="304" cy="87.5" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="304" cy="68.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>4 images: casia-webface 97.6 (94.7 to 99.7), vggface2 98.7 (96.6 to 100.0)</title><rect x="368" y="40" width="128" height="220" fill="transparent"/><line class="xh" x1="432" y1="40" x2="432" y2="260" stroke="var(--line-2)"/><circle cx="432" cy="79.4" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="432" cy="66.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 images: casia-webface 98.0 (95.3 to 100.0), vggface2 98.9 (96.7 to 100.0)</title><rect x="496" y="40" width="72" height="220" fill="transparent"/><line class="xh" x1="560" y1="40" x2="560" y2="260" stroke="var(--line-2)"/><circle cx="560" cy="74.7" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="560" cy="64.3" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="572" y="81" fill="var(--ink)">casia-webface</text>
+<text x="572" y="66" fill="var(--ink)">vggface2</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>vggface2</span><span><i style="background:var(--s2)"></i>casia-webface</span></div>
+            <figcaption>The second image is the one that matters. It adds 5.3 points for vggface2 and every draw agrees on the sign, the third adds 1.1, and the fourth and fifth add 0.2 each, inside the draw spread. Which single image gets enrolled moves the hit rate by several points on its own, and the medoid of a person's embeddings beats a random pick by 3.8 points. The extra images of a public figure span years and photographers, so I treat the per-image gain as an upper bound.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>images per identity, m</th><th>casia-webface hit@1 (sd over draws)</th><th>identity bootstrap</th><th>vggface2 hit@1 (sd over draws)</th><th>identity bootstrap</th></tr></thead><tbody><tr><td>1</td><td>87.8 (1.6)</td><td>83.7 to 91.4</td><td>92.1 (1.5)</td><td>88.7 to 94.9</td></tr><tr><td>2</td><td>95.0 (1.1)</td><td>91.7 to 97.8</td><td>97.4 (0.9)</td><td>95.0 to 99.2</td></tr><tr><td>3</td><td>96.9 (0.9)</td><td>93.8 to 99.2</td><td>98.5 (0.5)</td><td>96.3 to 100.0</td></tr><tr><td>4</td><td>97.6 (0.7)</td><td>94.7 to 99.7</td><td>98.7 (0.4)</td><td>96.6 to 100.0</td></tr><tr><td>5</td><td>98.0 (0.4)</td><td>95.3 to 100.0</td><td>98.9 (0.4)</td><td>96.7 to 100.0</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 316" role="img" aria-labelledby="enrTitle enrDesc">
+<title id="enrTitle">Genuine people accepted as the gallery takes more images each</title>
+<desc id="enrDesc">Two lines over four enrolment rules. People with three or more images rise from 70.4 to 85.2 percent accepted. Everyone else falls from 71.0 to 63.2 as the threshold climbs from 0.726 to 0.759.</desc>
+<line x1="48" y1="236.9" x2="540" y2="236.9" stroke="var(--line)"/>
+<text x="40" y="240.9" text-anchor="end">60</text>
+<line x1="48" y1="171.2" x2="540" y2="171.2" stroke="var(--line)"/>
+<text x="40" y="175.2" text-anchor="end">70</text>
+<line x1="48" y1="105.6" x2="540" y2="105.6" stroke="var(--line)"/>
+<text x="40" y="109.6" text-anchor="end">80</text>
+<line x1="48" y1="40" x2="540" y2="40" stroke="var(--line)"/>
+<text x="40" y="44" text-anchor="end">90</text>
+<text x="48" y="26" fill="var(--ink)">genuine probes accepted at 1% false accept (%)</text>
+<text x="109.5" y="268" text-anchor="middle">1 each</text>
+<text x="232.5" y="268" text-anchor="middle">up to 2</text>
+<text x="355.5" y="268" text-anchor="middle">up to 3</text>
+<text x="478.5" y="268" text-anchor="middle">all</text>
+<path d="M109.5 168.6 L232.5 87.9 L355.5 75.4 L478.5 71.5" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M109.5 164.7 L232.5 164 L355.5 183.7 L478.5 215.9" fill="none" stroke="var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>1 each at threshold 0.726: 3+ images 70.4, the rest 71.0</title><rect x="48" y="40" width="123" height="210" fill="transparent"/><line class="xh" x1="109.5" y1="40" x2="109.5" y2="250" stroke="var(--line-2)"/><circle cx="109.5" cy="168.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="109.5" cy="164.7" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>up to 2 at threshold 0.731: 3+ images 82.7, the rest 71.1</title><rect x="171" y="40" width="123" height="210" fill="transparent"/><line class="xh" x1="232.5" y1="40" x2="232.5" y2="250" stroke="var(--line-2)"/><circle cx="232.5" cy="87.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="232.5" cy="164" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>up to 3 at threshold 0.741: 3+ images 84.6, the rest 68.1</title><rect x="294" y="40" width="123" height="210" fill="transparent"/><line class="xh" x1="355.5" y1="40" x2="355.5" y2="250" stroke="var(--line-2)"/><circle cx="355.5" cy="75.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="355.5" cy="183.7" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>all at threshold 0.759: 3+ images 85.2, the rest 63.2</title><rect x="417" y="40" width="123" height="210" fill="transparent"/><line class="xh" x1="478.5" y1="40" x2="478.5" y2="250" stroke="var(--line-2)"/><circle cx="478.5" cy="71.5" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="478.5" cy="215.9" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="490.5" y="75.5" fill="var(--ink)">3+ images</text>
+<text x="490.5" y="219.9" fill="var(--ink)">the rest</text>
+<text x="109.5" y="286" text-anchor="middle" fill="var(--ink)">0.726</text>
+<text x="232.5" y="286" text-anchor="middle" fill="var(--ink)">0.731</text>
+<text x="355.5" y="286" text-anchor="middle" fill="var(--ink)">0.741</text>
+<text x="478.5" y="286" text-anchor="middle" fill="var(--ink)">0.759</text>
+<text x="294" y="308" text-anchor="middle">images enrolled per person, and the threshold that follows</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>people with 3 or more images</span><span><i style="background:var(--s3)"></i>the rest</span></div>
+            <figcaption>The acceptance rule told a second story. Enrolling everyone's images lifted true accept from 70 to 85 percent for the people with three or more, but every added image gives an impostor one more chance at a near miss. The threshold rose from 0.726 to 0.759 and the people still at one or two images fell from 71 to 63 percent. Enrolment has to be uniform before the threshold is reset.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>enrolment (vggface2)</th><th>gallery vectors</th><th>threshold at 1% false accept</th><th>true accept</th><th>true accept, 3+ images</th><th>true accept, the rest</th><th>median genuine similarity</th><th>median impostor similarity</th></tr></thead><tbody><tr><td>m=1, random image</td><td>1,000</td><td>0.726</td><td>70.8</td><td>70.4</td><td>71.0</td><td>0.805</td><td>0.540</td></tr><tr><td>m=1, medoid image</td><td>1,000</td><td>0.721</td><td>75.3</td><td>83.9</td><td>72.4</td><td>0.811</td><td>0.539</td></tr><tr><td>m=2</td><td>1,371</td><td>0.731</td><td>74.0</td><td>82.7</td><td>71.1</td><td>0.817</td><td>0.549</td></tr><tr><td>m=3</td><td>1,624</td><td>0.741</td><td>72.3</td><td>84.6</td><td>68.1</td><td>0.821</td><td>0.553</td></tr><tr><td>all images</td><td>2,265</td><td>0.759</td><td>68.8</td><td>85.2</td><td>63.2</td><td>0.825</td><td>0.561</td></tr></tbody></table></div>
             </details>
           </figure>
@@ -256,7 +668,7 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="/assets/js/site.js?v=13"></script>
+  <script src="/assets/js/site.js?v=14"></script>
   <script src="/assets/js/cloud.js?v=16"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ac6ab22aec3742cb8ddcc6eb8bf73f12"}'></script>
 </body>

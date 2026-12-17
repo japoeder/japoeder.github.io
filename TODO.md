@@ -11,6 +11,7 @@ Nothing open.
 
 ## Done
 
+- 🤖 2026-12-17: IronClad, TextWave, MovieMate and SecureBank pages rebuilt with 41 inline SVG charts in place of 27 PNGs (theme colors, hover and keyboard tooltips, a table under each). New card covers, each with its own scene and color. Chart color tokens `--s0` to `--s4` in `fabric.css`, also used by TechTrack and model selection. The model selection page's precision and recall curves were drawn from too few points and are now the full curves. The generator is in the private course repo, `case_studies/notes/site_charts/`.
 - 🤖 2026-12-17: SecureBank case study page (`projects/case-studies/securebank/`, six figures from the report) and its card beside MovieMate; thumbnail `projects/Images/securebank.svg`.
 - 🤖 2026-12-17: Light theme declares `color-scheme: light only`, because Safari 27.3's Adaptive Dark Mode repainted it and left the hero and contact text dark on dark (it skips text over a canvas; a plain `light` does not opt out). `--muted-2` raised above 4.5:1 in both themes, and the lower hero cards now always clear the title.
 - 🤖 2026-12-14: MovieMate case study page (`projects/case-studies/moviemate/`, six figures from the report) and its card beside TextWave; thumbnail `projects/Images/moviemate.svg`.

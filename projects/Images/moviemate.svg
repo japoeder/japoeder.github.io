@@ -1,69 +1,61 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="t">
-  <title id="t">Stylized recommender pipeline with a card of one user's star ratings on the left, a ranked stack of movie rows with the top two outlined in cyan, an arrow to a top ten list whose rows carry genre dots in mixed colors</title>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1f26"/><stop offset="1" stop-color="#101216"/></linearGradient>
-    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262c35"/><stop offset="1" stop-color="#1a1e25"/></linearGradient>
-    <symbol id="star" viewBox="0 0 24 24"><path d="M12 2 l3 6.6 7.2 .8 -5.4 4.9 1.5 7.1 -6.3 -3.6 -6.3 3.6 1.5 -7.1 -5.4 -4.9 7.2 -.8 z"/></symbol>
-  </defs>
-  <rect width="1280" height="720" fill="url(#bg)"/>
-  <g stroke="#2c323c" stroke-width="2">
-    <line x1="0" y1="640" x2="1280" y2="640"/><line x1="0" y1="680" x2="1280" y2="680"/>
-  </g>
-  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b919a" letter-spacing="2">
-    <text x="50" y="80">MOVIEMATE</text>
-    <text x="1230" y="80" text-anchor="end">SVD / FOLD-IN / KS TEST</text>
-  </g>
-  <!-- one user's ratings -->
-  <rect x="70" y="230" width="300" height="230" rx="14" fill="url(#card)" stroke="#3a414c" stroke-width="3"/>
-  <text x="95" y="270" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b919a" letter-spacing="2">RATINGS</text>
-  <g fill="#c7cad1"><rect x="95" y="298" width="110" height="12" rx="6"/><rect x="95" y="348" width="90" height="12" rx="6"/><rect x="95" y="398" width="120" height="12" rx="6"/></g>
-  <g fill="#38e6e0">
-    <use href="#star" x="228" y="292" width="22" height="22"/><use href="#star" x="252" y="292" width="22" height="22"/><use href="#star" x="276" y="292" width="22" height="22"/><use href="#star" x="300" y="292" width="22" height="22"/><use href="#star" x="324" y="292" width="22" height="22"/>
-    <use href="#star" x="228" y="342" width="22" height="22"/><use href="#star" x="252" y="342" width="22" height="22"/>
-    <use href="#star" x="228" y="392" width="22" height="22"/><use href="#star" x="252" y="392" width="22" height="22"/><use href="#star" x="276" y="392" width="22" height="22"/><use href="#star" x="300" y="392" width="22" height="22"/>
-  </g>
-  <g fill="#3a414c">
-    <use href="#star" x="276" y="342" width="22" height="22"/><use href="#star" x="300" y="342" width="22" height="22"/><use href="#star" x="324" y="342" width="22" height="22"/>
-    <use href="#star" x="324" y="392" width="22" height="22"/>
-  </g>
-  <!-- arrow to the ranked catalog -->
-  <g stroke="#38e6e0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="400" y1="345" x2="470" y2="345" stroke-dasharray="10 12"/><path d="M452 327 l24 18 l-24 18"/>
-  </g>
-  <text x="436" y="315" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#8b919a" letter-spacing="2">FOLD-IN</text>
-  <!-- ranked movie rows -->
-  <g>
-    <rect x="510" y="120" width="300" height="78" rx="10" fill="#2a3039" stroke="#38e6e0" stroke-width="4"/>
-    <rect x="510" y="214" width="300" height="78" rx="10" fill="#2a3039" stroke="#38e6e0" stroke-width="4"/>
-    <rect x="510" y="308" width="300" height="78" rx="10" fill="#2a3039" stroke="#3a414c" stroke-width="2"/>
-    <rect x="510" y="402" width="300" height="78" rx="10" fill="#2a3039" stroke="#3a414c" stroke-width="2"/>
-    <rect x="510" y="496" width="300" height="78" rx="10" fill="#2a3039" stroke="#3a414c" stroke-width="2"/>
-    <g fill="#3a414c">
-      <rect x="526" y="132" width="40" height="54" rx="4"/><rect x="526" y="226" width="40" height="54" rx="4"/><rect x="526" y="320" width="40" height="54" rx="4"/><rect x="526" y="414" width="40" height="54" rx="4"/><rect x="526" y="508" width="40" height="54" rx="4"/>
-    </g>
-    <g fill="#c7cad1">
-      <rect x="584" y="142" width="200" height="10" rx="5"/><rect x="584" y="162" width="140" height="10" rx="5"/>
-      <rect x="584" y="236" width="200" height="10" rx="5"/><rect x="584" y="256" width="160" height="10" rx="5"/>
-    </g>
-    <g fill="#5a616c">
-      <rect x="584" y="330" width="200" height="10" rx="5"/><rect x="584" y="350" width="130" height="10" rx="5"/>
-      <rect x="584" y="424" width="200" height="10" rx="5"/><rect x="584" y="444" width="150" height="10" rx="5"/>
-      <rect x="584" y="518" width="200" height="10" rx="5"/><rect x="584" y="538" width="120" height="10" rx="5"/>
-    </g>
-  </g>
-  <text x="510" y="615" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b919a" letter-spacing="2">99,684 RATINGS, SPLIT BY TIME</text>
-  <!-- arrow to the list -->
-  <g stroke="#38e6e0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="840" y1="345" x2="910" y2="345" stroke-dasharray="10 12"/><path d="M892 327 l24 18 l-24 18"/>
-  </g>
-  <text x="876" y="315" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#8b919a" letter-spacing="2">ALPHA 0.9</text>
-  <!-- the list a subscriber sees -->
-  <rect x="950" y="200" width="260" height="290" rx="14" fill="url(#card)" stroke="#38e6e0" stroke-width="3"/>
-  <text x="975" y="240" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b919a" letter-spacing="2">TOP 10</text>
-  <g fill="#c7cad1">
-    <rect x="1003" y="264" width="150" height="12" rx="6"/><rect x="1003" y="298" width="120" height="12" rx="6"/><rect x="1003" y="332" width="160" height="12" rx="6"/><rect x="1003" y="366" width="110" height="12" rx="6"/><rect x="1003" y="400" width="140" height="12" rx="6"/>
-  </g>
-  <circle cx="983" cy="270" r="7" fill="#38e6e0"/><circle cx="983" cy="304" r="7" fill="#3f7fcc"/><circle cx="983" cy="338" r="7" fill="#c7cad1"/><circle cx="983" cy="372" r="7" fill="#38e6e0"/><circle cx="983" cy="406" r="7" fill="#8b919a"/>
-  <line x1="975" y1="432" x2="1185" y2="432" stroke="#3a414c" stroke-width="2"/>
-  <text x="975" y="464" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#38e6e0" letter-spacing="1">retrain: every 2 weeks</text>
+<title id="t">A cinema seen from the back row, with five film posters and star ratings on the screen and one viewer in a lit seat</title>
+<defs><linearGradient id="cur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d2038"/><stop offset="1" stop-color="#4a0f20"/></linearGradient><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdf9e" stop-opacity=".5"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0"/></linearGradient></defs>
+<rect width="1280" height="720" fill="#1c0b14"/><rect x="0" y="0" width="118" height="720" fill="url(#cur)"/><rect x="1162" y="0" width="118" height="720" fill="url(#cur)"/>
+<rect x="22" y="0" width="10" height="720" fill="#4e1022" opacity=".7"/><rect x="56" y="0" width="10" height="720" fill="#4e1022" opacity=".7"/><rect x="90" y="0" width="10" height="720" fill="#4e1022" opacity=".7"/><rect x="1180" y="0" width="10" height="720" fill="#4e1022" opacity=".7"/><rect x="1214" y="0" width="10" height="720" fill="#4e1022" opacity=".7"/><rect x="1248" y="0" width="10" height="720" fill="#4e1022" opacity=".7"/>
+<path d="M190 54H1090L1180 720H100z" fill="url(#beam)"/><rect x="178" y="42" width="924" height="412" rx="10" fill="#fff3dc"/>
+<svg x="212" y="92" width="156" height="230" viewBox="0 0 156 230" preserveAspectRatio="none"><rect width="156" height="230" rx="8" fill="#12355b"/><circle cx="78" cy="62" r="34" fill="#f5c84c"/><path d="M0 172L52 96L92 142L118 112L156 172z" fill="#0b2138"/><rect x="20" y="186" width="116" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="42" y="204" width="72" height="8" rx="4" fill="#fff" opacity=".5"/></svg>
+<polygon points="234,360 237,367.9 245.4,368.3 238.8,373.6 241.1,381.7 234,377 226.9,381.7 229.2,373.6 222.6,368.3 231,367.9" fill="#c8452f"/><polygon points="262,360 265,367.9 273.4,368.3 266.8,373.6 269.1,381.7 262,377 254.9,381.7 257.2,373.6 250.6,368.3 259,367.9" fill="#c8452f"/><polygon points="290,360 293,367.9 301.4,368.3 294.8,373.6 297.1,381.7 290,377 282.9,381.7 285.2,373.6 278.6,368.3 287,367.9" fill="#c8452f"/><polygon points="318,360 321,367.9 329.4,368.3 322.8,373.6 325.1,381.7 318,377 310.9,381.7 313.2,373.6 306.6,368.3 315,367.9" fill="#e2d2b4"/><polygon points="346,360 349,367.9 357.4,368.3 350.8,373.6 353.1,381.7 346,377 338.9,381.7 341.2,373.6 334.6,368.3 343,367.9" fill="#e2d2b4"/>
+<svg x="387" y="70" width="156" height="253" viewBox="0 0 156 230" preserveAspectRatio="none"><rect width="156" height="230" rx="8" fill="#c8452f"/><path d="M78 132C20 92 34 44 78 70C122 44 136 92 78 132z" fill="#ffe1d6"/><rect x="20" y="186" width="116" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="42" y="204" width="72" height="8" rx="4" fill="#fff" opacity=".5"/></svg>
+<polygon points="409,360 412,367.9 420.4,368.3 413.8,373.6 416.1,381.7 409,377 401.9,381.7 404.2,373.6 397.6,368.3 406,367.9" fill="#c8452f"/><polygon points="437,360 440,367.9 448.4,368.3 441.8,373.6 444.1,381.7 437,377 429.9,381.7 432.2,373.6 425.6,368.3 434,367.9" fill="#c8452f"/><polygon points="465,360 468,367.9 476.4,368.3 469.8,373.6 472.1,381.7 465,377 457.9,381.7 460.2,373.6 453.6,368.3 462,367.9" fill="#c8452f"/><polygon points="493,360 496,367.9 504.4,368.3 497.8,373.6 500.1,381.7 493,377 485.9,381.7 488.2,373.6 481.6,368.3 490,367.9" fill="#c8452f"/><polygon points="521,360 524,367.9 532.4,368.3 525.8,373.6 528.1,381.7 521,377 513.9,381.7 516.2,373.6 509.6,368.3 518,367.9" fill="#c8452f"/>
+<svg x="562" y="92" width="156" height="230" viewBox="0 0 156 230" preserveAspectRatio="none"><rect width="156" height="230" rx="8" fill="#1f6f5c"/><rect x="66" y="40" width="24" height="132" fill="#0e3b31"/><circle cx="78" cy="58" r="40" fill="#8fd3a8"/><rect x="20" y="186" width="116" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="42" y="204" width="72" height="8" rx="4" fill="#fff" opacity=".5"/></svg>
+<polygon points="584,360 587,367.9 595.4,368.3 588.8,373.6 591.1,381.7 584,377 576.9,381.7 579.2,373.6 572.6,368.3 581,367.9" fill="#c8452f"/><polygon points="612,360 615,367.9 623.4,368.3 616.8,373.6 619.1,381.7 612,377 604.9,381.7 607.2,373.6 600.6,368.3 609,367.9" fill="#c8452f"/><polygon points="640,360 643,367.9 651.4,368.3 644.8,373.6 647.1,381.7 640,377 632.9,381.7 635.2,373.6 628.6,368.3 637,367.9" fill="#c8452f"/><polygon points="668,360 671,367.9 679.4,368.3 672.8,373.6 675.1,381.7 668,377 660.9,381.7 663.2,373.6 656.6,368.3 665,367.9" fill="#c8452f"/><polygon points="696,360 699,367.9 707.4,368.3 700.8,373.6 703.1,381.7 696,377 688.9,381.7 691.2,373.6 684.6,368.3 693,367.9" fill="#e2d2b4"/>
+<svg x="737" y="92" width="156" height="230" viewBox="0 0 156 230" preserveAspectRatio="none"><rect width="156" height="230" rx="8" fill="#e79a2d"/><circle cx="78" cy="96" r="50" fill="#fff3dc"/><circle cx="78" cy="96" r="30" fill="#e79a2d"/><circle cx="78" cy="96" r="12" fill="#5b2c06"/><rect x="20" y="186" width="116" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="42" y="204" width="72" height="8" rx="4" fill="#fff" opacity=".5"/></svg>
+<polygon points="759,360 762,367.9 770.4,368.3 763.8,373.6 766.1,381.7 759,377 751.9,381.7 754.2,373.6 747.6,368.3 756,367.9" fill="#c8452f"/><polygon points="787,360 790,367.9 798.4,368.3 791.8,373.6 794.1,381.7 787,377 779.9,381.7 782.2,373.6 775.6,368.3 784,367.9" fill="#c8452f"/><polygon points="815,360 818,367.9 826.4,368.3 819.8,373.6 822.1,381.7 815,377 807.9,381.7 810.2,373.6 803.6,368.3 812,367.9" fill="#e2d2b4"/><polygon points="843,360 846,367.9 854.4,368.3 847.8,373.6 850.1,381.7 843,377 835.9,381.7 838.2,373.6 831.6,368.3 840,367.9" fill="#e2d2b4"/><polygon points="871,360 874,367.9 882.4,368.3 875.8,373.6 878.1,381.7 871,377 863.9,381.7 866.2,373.6 859.6,368.3 868,367.9" fill="#e2d2b4"/>
+<svg x="912" y="92" width="156" height="230" viewBox="0 0 156 230" preserveAspectRatio="none"><rect width="156" height="230" rx="8" fill="#4b3a8c"/><ellipse cx="78" cy="78" rx="52" ry="16" fill="#cfc3ff"/><path d="M50 72a28 26 0 0 1 56 0z" fill="#8f7ee6"/><path d="M50 92L24 172H132L106 92z" fill="#f5e27a" opacity=".55"/><rect x="20" y="186" width="116" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="42" y="204" width="72" height="8" rx="4" fill="#fff" opacity=".5"/></svg>
+<polygon points="934,360 937,367.9 945.4,368.3 938.8,373.6 941.1,381.7 934,377 926.9,381.7 929.2,373.6 922.6,368.3 931,367.9" fill="#c8452f"/><polygon points="962,360 965,367.9 973.4,368.3 966.8,373.6 969.1,381.7 962,377 954.9,381.7 957.2,373.6 950.6,368.3 959,367.9" fill="#c8452f"/><polygon points="990,360 993,367.9 1001.4,368.3 994.8,373.6 997.1,381.7 990,377 982.9,381.7 985.2,373.6 978.6,368.3 987,367.9" fill="#c8452f"/><polygon points="1018,360 1021,367.9 1029.4,368.3 1022.8,373.6 1025.1,381.7 1018,377 1010.9,381.7 1013.2,373.6 1006.6,368.3 1015,367.9" fill="#c8452f"/><polygon points="1046,360 1049,367.9 1057.4,368.3 1050.8,373.6 1053.1,381.7 1046,377 1038.9,381.7 1041.2,373.6 1034.6,368.3 1043,367.9" fill="#e2d2b4"/>
+<path d="M-96 670V546q0 -26 26 -26H-39.2q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M-4 670V546q0 -26 26 -26H52.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M88 670V546q0 -26 26 -26H144.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M180 670V546q0 -26 26 -26H236.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M272 670V546q0 -26 26 -26H328.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M364 670V546q0 -26 26 -26H420.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M456 670V546q0 -26 26 -26H512.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M548 670V546q0 -26 26 -26H604.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M640 670V546q0 -26 26 -26H696.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M732 670V546q0 -26 26 -26H788.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M824 670V546q0 -26 26 -26H880.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M916 670V546q0 -26 26 -26H972.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M1008 670V546q0 -26 26 -26H1064.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M1100 670V546q0 -26 26 -26H1156.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M1192 670V546q0 -26 26 -26H1248.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M1284 670V546q0 -26 26 -26H1340.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M1376 670V546q0 -26 26 -26H1432.8q26 0 26 26V670z" fill="#5e1a30"/>
+<path d="M-32 740V616q0 -26 26 -26H42.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M80 740V616q0 -26 26 -26H154.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M192 740V616q0 -26 26 -26H266.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M304 740V616q0 -26 26 -26H378.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M416 740V616q0 -26 26 -26H490.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M528 740V616q0 -26 26 -26H602.8q26 0 26 26V740z" fill="#481325"/>
+<circle cx="690.4" cy="566" r="30" fill="#f5c84c"/>
+<path d="M640 740V616q0 -26 26 -26H714.8q26 0 26 26V740z" fill="#c8452f"/>
+<path d="M752 740V616q0 -26 26 -26H826.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M864 740V616q0 -26 26 -26H938.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M976 740V616q0 -26 26 -26H1050.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M1088 740V616q0 -26 26 -26H1162.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M1200 740V616q0 -26 26 -26H1274.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M1312 740V616q0 -26 26 -26H1386.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M1424 740V616q0 -26 26 -26H1498.8q26 0 26 26V740z" fill="#481325"/>
+<path d="M-97 818V694q0 -26 26 -26H-2.4q26 0 26 26V818z" fill="#32101c"/>
+<path d="M37 818V694q0 -26 26 -26H131.6q26 0 26 26V818z" fill="#32101c"/>
+<path d="M171 818V694q0 -26 26 -26H265.6q26 0 26 26V818z" fill="#32101c"/>
+<path d="M305 818V694q0 -26 26 -26H399.6q26 0 26 26V818z" fill="#32101c"/>
+<path d="M439 818V694q0 -26 26 -26H533.6q26 0 26 26V818z" fill="#32101c"/>
+<path d="M573 818V694q0 -26 26 -26H667.6q26 0 26 26V818z" fill="#32101c"/>
+<path d="M707 818V694q0 -26 26 -26H801.6q26 0 26 26V818z" fill="#32101c"/>
+<path d="M841 818V694q0 -26 26 -26H935.6q26 0 26 26V818z" fill="#32101c"/>
+<path d="M975 818V694q0 -26 26 -26H1069.6q26 0 26 26V818z" fill="#32101c"/>
+<path d="M1109 818V694q0 -26 26 -26H1203.6q26 0 26 26V818z" fill="#32101c"/>
+<path d="M1243 818V694q0 -26 26 -26H1337.6q26 0 26 26V818z" fill="#32101c"/>
+<path d="M1377 818V694q0 -26 26 -26H1471.6q26 0 26 26V818z" fill="#32101c"/>
 </svg>

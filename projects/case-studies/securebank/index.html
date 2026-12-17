@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter+Tight:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/fabric.css?v=25">
+  <link rel="stylesheet" href="/assets/css/fabric.css?v=26">
 </head>
 <body>
 
@@ -108,85 +108,653 @@
       <ol class="case-steps">
         <li><div>
           <h3>One feature library, two callers</h3>
-          <p>My system is three services behind one Flask interface in a single container. The feature service has an online caller and a batch caller over one library. In batch the same code walks the history in time order and only looks backward. I checked them against each other by rebuilding the store from the history before December and replaying 20,000 to 30,000 December transactions through the online caller, which gave zero mismatches on every feature. My first card state kept only the purchases of the last 24 hours per card, and that window broke under out-of-order requests. The store now holds each card's whole purchase history, about 30 MB for 1.65 million rows, and the counters cost about 14 microseconds per call.</p>
+          <p>My system is three services behind one Flask interface in a single container. The feature service has an online caller and a batch caller over one library. In batch the same code walks the history in time order and only looks backward.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="architecture.png" width="1950" height="1230" alt="Architecture diagram. The card authorization stream, the fraud analysts and the data owner sit at the top and connect to an interface service that lists its endpoints. Below it are the feature service, the model service and the training and monitoring service, and under those the storages for the data sources, the card state, the datasets, the model registry and the logs and feedback." loading="lazy"></div>
-            <figcaption>The three services and five storages. The feature library is shared by the online and batch callers, and the card state store is the only stateful piece on the request path.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 440" role="img" aria-labelledby="archTitle archDesc">
+<title id="archTitle">The three services and five stores</title>
+<desc id="archDesc">The card stream, the fraud analysts and the data owner connect to one interface service. Below it sit the feature service, the model service and the training and monitoring service, and below those the data sources, the card state, the model registry, the datasets and the logs.</desc>
+<defs><marker id="archTip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--muted)"/></marker></defs>
+<path d="M126 78V115" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)" marker-start="url(#archTip)"/>
+<text x="135" y="101" font-size="11">transaction, decision</text>
+<path d="M350 78V115" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)" marker-start="url(#archTip)"/>
+<text x="359" y="101" font-size="11">alerts, outcomes</text>
+<path d="M574 78V115" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)"/>
+<text x="583" y="101" font-size="11">train, build</text>
+<path d="M126 178V217" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)"/>
+<text x="135" y="202" font-size="11">request</text>
+<path d="M350 217V179" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)"/>
+<text x="359" y="202" font-size="11">score</text>
+<path d="M574 178V217" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)"/>
+<text x="583" y="202" font-size="11">train, metrics</text>
+<path d="M232 260H242" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)"/>
+<path d="M82 350V303" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)"/>
+<text x="91" y="331" font-size="11">history</text>
+<path d="M204 303V349" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)" marker-start="url(#archTip)"/>
+<text x="195" y="331" text-anchor="end" font-size="11">state</text>
+<path d="M262 302V349" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)"/>
+<text x="271" y="331" font-size="11">update</text>
+<path d="M336 350V303" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)"/>
+<text x="345" y="331" font-size="11">loads</text>
+<path d="M490 302V326H392V349" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)"/>
+<text x="441" y="321" text-anchor="middle" font-size="11">registers</text>
+<path d="M522 302V349" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)"/>
+<text x="531" y="331" font-size="11">writes</text>
+<path d="M636 350V303" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#archTip)"/>
+<text x="627" y="331" text-anchor="end" font-size="11">reads</text>
+<g class="pt"><title>Card stream: sends one transaction as JSON and gets a decision back</title><rect x="20" y="14" width="212" height="62" rx="8" fill="var(--surface-2)" stroke="var(--line-2)" stroke-width="1.5"/></g>
+<text x="32" y="35" fill="var(--ink)" font-weight="700">Card stream</text>
+<text x="32" y="52" font-size="11">one transaction</text>
+<text x="32" y="67" font-size="11">per request</text>
+<g class="pt"><title>Fraud analysts: work the review queue and send each outcome back</title><rect x="244" y="14" width="212" height="62" rx="8" fill="var(--surface-2)" stroke="var(--line-2)" stroke-width="1.5"/></g>
+<text x="256" y="35" fill="var(--ink)" font-weight="700">Fraud analysts</text>
+<text x="256" y="52" font-size="11">confirm or clear</text>
+<text x="256" y="67" font-size="11">each alert</text>
+<g class="pt"><title>Data owner: supplies the data and signs off on thresholds and retrains</title><rect x="468" y="14" width="212" height="62" rx="8" fill="var(--surface-2)" stroke="var(--line-2)" stroke-width="1.5"/></g>
+<text x="480" y="35" fill="var(--ink)" font-weight="700">Data owner</text>
+<text x="480" y="52" font-size="11">monthly drops,</text>
+<text x="480" y="67" font-size="11">label feed, sign-off</text>
+<g class="pt"><title>Interface service: one Flask app in one container, and it writes every request and response to the log</title><rect x="20" y="118" width="660" height="58" rx="8" fill="var(--surface-2)" stroke="var(--s1)" stroke-width="1.5"/></g>
+<text x="32" y="139" fill="var(--ink)" font-weight="700">Interface service</text>
+<text x="32" y="156" font-size="11">/predict  /feedback  /metrics  /health  /create_dataset  /train_model</text>
+<g class="pt"><title>Feature service: computes the same 22 features for a live request and for a training history</title><rect x="20" y="220" width="212" height="80" rx="8" fill="var(--surface-2)" stroke="var(--s1)" stroke-width="1.5"/></g>
+<text x="32" y="241" fill="var(--ink)" font-weight="700">Feature service</text>
+<text x="32" y="258" font-size="11">one library with an</text>
+<text x="32" y="273" font-size="11">online and a batch</text>
+<text x="32" y="288" font-size="11">caller, 22 features</text>
+<g class="pt"><title>Model service: loads the registered model and its two thresholds at startup and returns a decision and a score</title><rect x="244" y="220" width="212" height="80" rx="8" fill="var(--surface-2)" stroke="var(--s1)" stroke-width="1.5"/></g>
+<text x="256" y="241" fill="var(--ink)" font-weight="700">Model service</text>
+<text x="256" y="258" font-size="11">scores a row, picks the</text>
+<text x="256" y="273" font-size="11">threshold, updates the</text>
+<text x="256" y="288" font-size="11">card state</text>
+<g class="pt"><title>Training, monitoring: builds datasets, trains and registers a model, and reports precision, alert and drift numbers</title><rect x="468" y="220" width="212" height="80" rx="8" fill="var(--surface-2)" stroke="var(--s1)" stroke-width="1.5"/></g>
+<text x="480" y="241" fill="var(--ink)" font-weight="700">Training, monitoring</text>
+<text x="480" y="258" font-size="11">time split, 28 s fit,</text>
+<text x="480" y="273" font-size="11">0.90 precision floor,</text>
+<text x="480" y="288" font-size="11">weekly drift checks</text>
+<g class="pt"><title>Data sources: read-only monthly drops</title><rect x="20" y="352" width="124" height="80" rx="8" fill="var(--surface-2)" stroke="var(--s3)" stroke-width="1.5"/></g>
+<text x="32" y="373" fill="var(--ink)" font-weight="700">Data sources</text>
+<text x="32" y="390" font-size="11">customers,</text>
+<text x="32" y="405" font-size="11">transactions,</text>
+<text x="32" y="420" font-size="11">labels</text>
+<g class="pt"><title>Card state: the only stateful piece on the request path, about 30 MB, rebuilt from history at start</title><rect x="154" y="352" width="124" height="80" rx="8" fill="var(--surface-2)" stroke="var(--s3)" stroke-width="1.5"/></g>
+<text x="166" y="373" fill="var(--ink)" font-weight="700">Card state</text>
+<text x="166" y="390" font-size="11">each card&#x27;s</text>
+<text x="166" y="405" font-size="11">purchase history</text>
+<g class="pt"><title>Registry: one folder per model and a pointer to the live one</title><rect x="288" y="352" width="124" height="80" rx="8" fill="var(--surface-2)" stroke="var(--s3)" stroke-width="1.5"/></g>
+<text x="300" y="373" fill="var(--ink)" font-weight="700">Registry</text>
+<text x="300" y="390" font-size="11">model, features,</text>
+<text x="300" y="405" font-size="11">thresholds</text>
+<g class="pt"><title>Datasets: each with the feature snapshot it was built from</title><rect x="422" y="352" width="124" height="80" rx="8" fill="var(--surface-2)" stroke="var(--s3)" stroke-width="1.5"/></g>
+<text x="434" y="373" fill="var(--ink)" font-weight="700">Datasets</text>
+<text x="434" y="390" font-size="11">train,</text>
+<text x="434" y="405" font-size="11">validation,</text>
+<text x="434" y="420" font-size="11">test</text>
+<g class="pt"><title>Logs: one JSON file per event, read back by /metrics</title><rect x="556" y="352" width="124" height="80" rx="8" fill="var(--surface-2)" stroke="var(--s3)" stroke-width="1.5"/></g>
+<text x="568" y="373" fill="var(--ink)" font-weight="700">Logs</text>
+<text x="568" y="390" font-size="11">requests and</text>
+<text x="568" y="405" font-size="11">outcomes</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="border:2px solid var(--s1)"></i>services</span><span><i style="border:2px solid var(--s3)"></i>stores</span></div>
+            <figcaption>I checked the two callers against each other by rebuilding the store from the history before December and replaying 20,000 to 30,000 December transactions through the online caller, which gave zero mismatches on every feature. My first card state kept only the purchases of the last 24 hours per card, and that window broke under out-of-order requests. The store now holds each card's whole purchase history, and the counters cost about 14 microseconds per call.</figcaption>
+            <details>
+              <summary>Show the components</summary>
+              <div class="tbl"><table><thead><tr><th>component</th><th>what it does</th></tr></thead><tbody><tr><td>Card stream</td><td>sends one transaction as JSON and gets a decision back</td></tr><tr><td>Fraud analysts</td><td>work the review queue and send each outcome back</td></tr><tr><td>Data owner</td><td>supplies the data and signs off on thresholds and retrains</td></tr><tr><td>Interface service</td><td>one Flask app in one container, and it writes every request and response to the log</td></tr><tr><td>Feature service</td><td>computes the same 22 features for a live request and for a training history</td></tr><tr><td>Model service</td><td>loads the registered model and its two thresholds at startup and returns a decision and a score</td></tr><tr><td>Training, monitoring</td><td>builds datasets, trains and registers a model, and reports precision, alert and drift numbers</td></tr><tr><td>Data sources</td><td>read-only monthly drops</td></tr><tr><td>Card state</td><td>the only stateful piece on the request path, about 30 MB, rebuilt from history at start</td></tr><tr><td>Registry</td><td>one folder per model and a pointer to the live one</td></tr><tr><td>Datasets</td><td>each with the feature snapshot it was built from</td></tr><tr><td>Logs</td><td>one JSON file per event, read back by /metrics</td></tr></tbody></table></div>
+            </details>
           </figure>
         </div></li>
         <li><div>
           <h3>Choosing the model</h3>
-          <p>The signal in this data is an interaction between the amount and the merchant category. On the training rows a $300 to $500 purchase is 100 percent fraud in the grocery category and 0 percent in travel. A scorecard that adds amount and category together scores 0.019 average precision on December, the one cross bin of amount by category scores 0.369, and gradient boosting reaches 0.828 with the same 17 features. I fit three models on the same split, a logistic regression as my floor, a weight-of-evidence scorecard of the kind retail banks deploy because a model risk group can audit it, and gradient boosting. With each threshold set where November precision was 70 percent, the boosted model caught 84.1 percent of December's fraud at 56.7 percent precision and the scorecard caught 57.9 percent at 49.6. I chose gradient boosting and kept the scorecard as my explainability fallback.</p>
-          <p>Both models that cleared 70 percent precision on November missed it on December. The boosted model's ROC AUC moved only from 0.999 to 0.998, so the ranking held. December has twice November's rows with about the same fraud count (195 against 202), and precision fell with the base rate.</p>
+          <p>The signal in this data is an interaction between the amount and the merchant category. On the training rows a $300 to $500 purchase is 100 percent fraud in the grocery category and 0 percent in travel. I fit a logistic regression as my floor, a weight-of-evidence scorecard of the kind retail banks deploy because a model risk group can audit it, and gradient boosting. I chose gradient boosting and kept the scorecard as my explainability fallback.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="pr_curves.png" width="980" height="700" alt="Precision against recall on December 2020 for three models. The gradient boosting curve sits well above the scorecard curve, which sits well above the logistic regression curve, with a dot on each curve at its operating point and dashed lines at 70 percent precision and 70 percent recall. All three dots sit under the 70 percent precision line." loading="lazy"></div>
-            <figcaption>December at each model's November operating point. ROC AUC barely separates the three models and average precision does.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 346" role="img" aria-labelledby="prcTitle prcDesc">
+<title id="prcTitle">Precision against recall on December 2020, three models</title>
+<desc id="prcDesc">Three precision-recall curves. Gradient boosting holds about 0.9 precision to a recall of 0.6 and then drops, the scorecard falls earlier, and logistic regression stays near or under 0.2 past the first few alerts. Each model&#x27;s November operating point sits under the 70 percent precision line.</desc>
+<line x1="48" y1="300" x2="560" y2="300" stroke="var(--line)"/>
+<text x="40" y="304" text-anchor="end">0</text>
+<line x1="48" y1="235" x2="560" y2="235" stroke="var(--line)"/>
+<text x="40" y="239" text-anchor="end">25</text>
+<line x1="48" y1="170" x2="560" y2="170" stroke="var(--line)"/>
+<text x="40" y="174" text-anchor="end">50</text>
+<line x1="48" y1="105" x2="560" y2="105" stroke="var(--line)"/>
+<text x="40" y="109" text-anchor="end">75</text>
+<line x1="48" y1="40" x2="560" y2="40" stroke="var(--line)"/>
+<text x="40" y="44" text-anchor="end">100</text>
+<text x="48" y="26" fill="var(--ink)">precision (%)</text>
+<text x="48" y="318" text-anchor="middle">0</text>
+<text x="176" y="318" text-anchor="middle">25</text>
+<text x="304" y="318" text-anchor="middle">50</text>
+<text x="432" y="318" text-anchor="middle">75</text>
+<text x="560" y="318" text-anchor="middle">100</text>
+<text x="304" y="338" text-anchor="middle">recall (%)</text>
+<line x1="48" y1="118" x2="560" y2="118" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="568" y="122">70% target</text>
+<path d="M560 299.5 L557.4 299.5 L554.9 299.2 L552.3 299.2 L549.8 299.2 L546.7 299 L544.1 298.7 L541.6 298.4 L539 298.2 L536.4 297.9 L533.9 297.9 L531.3 297.7 L528.3 297.7 L525.7 297.7 L523.1 297.7 L520.6 297.7 L518 297.7 L515.5 297.7 L512.9 297.7 L510.3 297.4 L507.3 297.4 L504.7 297.4 L502.1 297.1 L499.6 297.1 L497 297.1 L494.5 297.1 L491.9 297.1 L489.3 297.1 L486.3 297.1 L483.7 297.1 L481.2 296.9 L478.6 296.6 L476 296.6 L473.5 296.4 L470.9 296.4 L467.8 296.1 L465.3 295.8 L462.7 295.6 L460.2 295.6 L457.6 295.3 L455 295.3 L452.5 295.3 L449.9 295.3 L447.4 295.3 L444.3 295.1 L441.7 295.1 L439.2 295.1 L436.6 294.8 L434 293.5 L431.5 293.2 L428.9 293 L426.4 291.4 L423.3 289.6 L420.7 286.2 L418.2 286.2 L415.6 285.7 L413.1 285.2 L410.5 284.9 L407.9 281.5 L404.9 279.5 L402.3 278.7 L399.7 276.9 L397.2 276.6 L394.6 276.9 L392.1 273.7 L389.5 273 L386.4 272.4 L383.9 270.9 L381.3 270.1 L378.8 269.1 L376.2 268 L373.6 267 L371.1 266.2 L368.5 265.2 L366 263.6 L362.9 263.3 L360.3 263.6 L357.8 261.8 L355.2 261.5 L352.6 260.7 L350.1 258.9 L347.5 258.7 L345 258.7 L341.9 257.4 L339.3 257.1 L336.8 256.8 L334.2 257.1 L331.6 257.4 L329.1 254 L326.5 254.2 L323.5 254.5 L320.9 254 L318.3 254 L315.8 254.2 L313.2 254.5 L310.7 254.8 L308.1 253.7 L305.5 253.7 L302.5 252.9 L299.9 252.7 L297.3 252.9 L294.8 252.7 L292.2 252.9 L289.7 253.2 L287.1 252.4 L284.5 252.4 L281.5 252.4 L278.9 252.4 L276.4 252.7 L273.8 252.9 L271.2 252.4 L268.7 252.7 L266.1 253.2 L263 253.5 L260.5 251.9 L257.9 251.4 L255.4 251.9 L252.8 251.9 L250.2 252.4 L247.7 252.7 L245.1 252.4 L242.6 252.7 L239.5 252.9 L236.9 252.9 L234.4 253.2 L231.8 253.2 L229.2 252.2 L226.7 252.7 L224.1 252.2 L221.6 252.9 L218.5 252.7 L215.9 252.9 L213.4 253.5 L210.8 254 L208.3 254.2 L205.7 253.7 L203.1 253.2 L200.1 253.2 L197.5 253.5 L194.9 253.7 L192.4 254.5 L189.8 254.8 L187.3 255.3 L184.7 255.5 L182.1 255.5 L179.1 255.8 L176.5 256.3 L174 257.1 L171.4 257.9 L168.8 258.1 L166.3 258.9 L163.7 259.7 L161.2 260.5 L158.1 261 L155.5 261.8 L153 262.6 L150.4 262.6 L147.8 263.1 L145.3 263.1 L142.7 263.1 L139.6 263.9 L137.1 264.4 L134.5 264.9 L132 265.7 L129.4 266.5 L126.8 267.2 L124.3 267.2 L121.7 267.8 L119.2 268.5 L116.1 269.3 L113.5 270.4 L111 271.4 L108.4 271.1 L105.9 272.2 L103.3 273.2 L100.7 273.7 L97.7 274.5 L95.1 275.6 L92.5 276.6 L90 277.4 L87.4 278.7 L84.9 279.2 L82.3 280.2 L79.7 281.8 L76.7 283.1 L74.1 284.1 L71.6 285.4 L69 286.7 L66.4 288.3 L63.9 289.9 L61.3 291.4 L58.8 293 L55.7 294.8 L53.1 296.4 L50.6 297.7" fill="none" stroke="var(--s0)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M560 298.2 L557.4 298.2 L554.9 297.4 L552.3 297.1 L549.8 296.9 L546.7 296.6 L544.1 296.4 L541.6 295.8 L539 294.3 L536.4 294.3 L533.9 293 L531.3 292.2 L528.3 291.9 L525.7 290.6 L523.1 290.1 L520.6 290.1 L518 290.1 L515.5 289.1 L512.9 288.8 L510.3 288 L507.3 287.3 L504.7 287.3 L502.1 286.7 L499.6 286 L497 285.7 L494.5 285.4 L491.9 285.4 L489.3 285.4 L486.3 284.1 L483.7 283.9 L481.2 283.1 L478.6 283.1 L476 283.1 L473.5 281.8 L470.9 281 L467.8 280.8 L465.3 280.5 L462.7 280.5 L460.2 279.5 L457.6 279.5 L455 279.2 L452.5 278.9 L449.9 278.2 L447.4 277.6 L444.3 275.8 L441.7 275.6 L439.2 275 L436.6 275 L434 272.4 L431.5 266.7 L428.9 266.7 L426.4 263.1 L423.3 259.7 L420.7 250.9 L418.2 250.6 L415.6 250.6 L413.1 250.6 L410.5 250.6 L407.9 248.8 L404.9 248.3 L402.3 244.9 L399.7 237.3 L397.2 219.7 L394.6 217.3 L392.1 212.9 L389.5 212.9 L386.4 211.9 L383.9 204.6 L381.3 198.6 L378.8 197.6 L376.2 195.7 L373.6 191.1 L371.1 190 L368.5 190.3 L366 190.3 L362.9 189.5 L360.3 189.8 L357.8 185.1 L355.2 185.6 L352.6 177.5 L350.1 176 L347.5 175.5 L345 166.4 L341.9 160.6 L339.3 152.1 L336.8 151 L334.2 151.5 L331.6 149.7 L329.1 149.7 L326.5 137 L323.5 136.5 L320.9 133.1 L318.3 132.6 L315.8 131 L313.2 129.4 L310.7 125.5 L308.1 126.1 L305.5 125.5 L302.5 124.8 L299.9 120.3 L297.3 121.1 L294.8 117.5 L292.2 118.3 L289.7 117.5 L287.1 118 L284.5 112.8 L281.5 104 L278.9 102.7 L276.4 101.6 L273.8 102.1 L271.2 102.7 L268.7 99.5 L266.1 92.5 L263 91 L260.5 91.5 L257.9 87.8 L255.4 88.4 L252.8 88.9 L250.2 89.4 L247.7 89.9 L245.1 88.1 L242.6 86.3 L239.5 86.8 L236.9 87.3 L234.4 87.8 L231.8 88.4 L229.2 81.1 L226.7 79 L224.1 79.5 L221.6 80 L218.5 80.6 L215.9 81.1 L213.4 75.6 L210.8 76.1 L208.3 76.7 L205.7 77.2 L203.1 67.6 L200.1 68.1 L197.5 64.7 L194.9 65.2 L192.4 65.5 L189.8 66 L187.3 66.5 L184.7 62.9 L182.1 59 L179.1 54.8 L176.5 55.1 L171.4 55.6 L168.8 55.9 L166.3 56.1 L163.7 56.6 L161.2 56.9 L158.1 57.4 L155.5 57.7 L153 58.2 L150.4 58.5 L147.8 59 L145.3 59.5 L142.7 47 L139.6 47.3 L137.1 47.5 L134.5 47.5 L132 47.8 L129.4 48.1 L126.8 48.3 L124.3 40 L121.7 40 L119.2 40 L116.1 40 L113.5 40 L111 40 L108.4 40 L105.9 40 L103.3 40 L100.7 40 L97.7 40 L95.1 40 L92.5 40 L90 40 L87.4 40 L84.9 40 L82.3 40 L79.7 40 L76.7 40 L74.1 40 L71.6 40 L69 40 L66.4 40 L63.9 40 L61.3 40 L58.8 40 L55.7 40 L53.1 40 L50.6 40" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M560 296.1 L557.4 286.7 L554.9 280.2 L552.3 277.1 L549.8 275.3 L546.7 273.7 L544.1 266.5 L541.6 265.7 L539 265.7 L536.4 263.6 L533.9 249.6 L531.3 245.7 L528.3 245.1 L525.7 244.9 L523.1 241.5 L520.6 224.6 L518 222 L515.5 217.6 L512.9 217.1 L510.3 208.2 L507.3 201.2 L504.7 200.9 L502.1 185.1 L499.6 183.8 L497 183 L494.5 175.7 L491.9 170.3 L489.3 167.9 L486.3 166.4 L483.7 153.1 L481.2 153.1 L478.6 152.3 L476 150.8 L473.5 150.5 L470.9 146.6 L467.8 144.8 L465.3 135.4 L462.7 135.7 L460.2 134.6 L457.6 126.6 L455 117.7 L452.5 117.2 L449.9 116.7 L447.4 115.4 L444.3 108.4 L441.7 107.9 L439.2 107.3 L436.6 104.7 L434 105 L431.5 102.4 L428.9 98.5 L426.4 93 L423.3 91.2 L420.7 89.1 L418.2 88.1 L415.6 87.1 L413.1 85 L410.5 83.9 L407.9 84.2 L404.9 84.5 L402.3 83.4 L399.7 78 L397.2 75.4 L394.6 75.6 L392.1 74.3 L389.5 71.7 L386.4 71.7 L383.9 70.4 L381.3 69.1 L378.8 69.4 L376.2 67.8 L373.6 68.1 L371.1 68.3 L368.5 66.8 L366 67 L362.9 67.3 L360.3 67.3 L357.8 67.6 L355.2 60.5 L352.6 60.5 L350.1 56.9 L347.5 57.2 L345 57.2 L341.9 55.3 L339.3 55.3 L336.8 55.6 L334.2 55.6 L331.6 55.9 L329.1 53.8 L326.5 51.7 L323.5 49.6 L320.9 49.6 L318.3 49.6 L315.8 44.9 L313.2 44.9 L310.7 45.2 L308.1 45.2 L305.5 42.6 L302.5 42.6 L299.9 42.6 L297.3 42.6 L294.8 42.6 L292.2 42.9 L289.7 42.9 L287.1 42.9 L284.5 42.9 L281.5 42.9 L278.9 42.9 L276.4 42.9 L273.8 42.9 L271.2 43.1 L268.7 43.1 L266.1 40 L263 40 L260.5 40 L257.9 40 L255.4 40 L252.8 40 L250.2 40 L247.7 40 L245.1 40 L242.6 40 L239.5 40 L236.9 40 L234.4 40 L231.8 40 L229.2 40 L226.7 40 L224.1 40 L221.6 40 L218.5 40 L215.9 40 L213.4 40 L210.8 40 L208.3 40 L205.7 40 L203.1 40 L200.1 40 L197.5 40 L194.9 40 L192.4 40 L189.8 40 L187.3 40 L184.7 40 L182.1 40 L179.1 40 L176.5 40 L174 40 L171.4 40 L168.8 40 L166.3 40 L163.7 40 L161.2 40 L158.1 40 L155.5 40 L153 40 L150.4 40 L147.8 40 L145.3 40 L142.7 40 L139.6 40 L137.1 40 L134.5 40 L132 40 L129.4 40 L126.8 40 L124.3 40 L121.7 40 L119.2 40 L116.1 40 L113.5 40 L111 40 L108.4 40 L105.9 40 L103.3 40 L100.7 40 L97.7 40 L95.1 40 L92.5 40 L90 40 L87.4 40 L84.9 40 L82.3 40 L79.7 40 L76.7 40 L74.1 40 L71.6 40 L69 40 L66.4 40 L63.9 40 L61.3 40 L58.8 40 L55.7 40 L53.1 40 L50.6 40" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>
+<g class="pt"><title>logistic regression at its November threshold: recall 53.8%, precision 17.5%</title><circle cx="323.7" cy="254.5" r="14" fill="transparent"/><circle cx="323.7" cy="254.5" r="7" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="323.7" y="240.5" text-anchor="middle" fill="var(--ink)">logistic regression</text>
+<g class="pt"><title>scorecard at its November threshold: recall 57.9%, precision 49.6%</title><circle cx="344.7" cy="171.1" r="14" fill="transparent"/><circle cx="344.7" cy="171.1" r="7" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="358.7" y="169.1" fill="var(--ink)">scorecard</text>
+<g class="pt"><title>gradient boosting at its November threshold: recall 84.1%, precision 56.7%</title><circle cx="478.6" cy="152.5" r="14" fill="transparent"/><circle cx="478.6" cy="152.5" r="7" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="492.6" y="156.5" fill="var(--ink)">gradient boosting</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>gradient boosting</span><span><i style="background:var(--s2)"></i>scorecard</span><span><i style="background:var(--s0)"></i>logistic regression</span></div>
+            <figcaption>December, with a dot at each model's threshold, set where November precision was 70 percent. A scorecard that adds amount and category together scores 0.019 average precision, the one cross bin of amount by category scores 0.369, and gradient boosting reaches 0.828 with the same 17 features. All three missed 70 percent precision, and for the boosted model the ranking held, with ROC AUC moving only from 0.999 to 0.998, while precision fell because December has twice November's rows with about the same fraud count.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>model, December 2020</th><th>average precision</th><th>ROC AUC</th><th>precision (95% interval)</th><th>recall (95% interval)</th><th>alerts a day</th><th>dollar recall</th></tr></thead><tbody><tr><td>gradient boosting</td><td>0.828</td><td>0.998</td><td>56.7% (43.8 to 66.5)</td><td>84.1% (79.1 to 88.6)</td><td>9.3</td><td>93.6%</td></tr><tr><td>weight-of-evidence scorecard</td><td>0.563</td><td>0.987</td><td>49.6% (36.1 to 59.9)</td><td>57.9% (50.8 to 65.1)</td><td>7.4</td><td>76.7%</td></tr><tr><td>logistic regression</td><td>0.105</td><td>0.947</td><td>17.5% (10.7 to 24.2)</td><td>53.8% (44.7 to 61.9)</td><td>19.4</td><td>82.6%</td></tr></tbody></table></div>
             </details>
           </figure>
-          <p>That scorecard ran on its library's default bins, which held every bin at 5 percent of the rows or more when fraud is 0.4 percent of them. I went back and built the finest bins that keep the fraud rate monotonic, with one change of direction allowed for the amount inside each category, and dropped the features whose weight came out with the wrong sign. Over 18 months of walk-forward testing with the final features, recall went from 64.4 to 85.1 percent at 88.5 percent precision, and both metrics cleared 70 percent in all 18 months where the default bins managed 3. The boosted model still leads by 9.5 points of recall, so the choice held, and the fallback is now one I would use.</p>
+          <p>That scorecard ran on its library's default bins, which held every bin at 5 percent of the rows or more when fraud is 0.4 percent of them. I went back and built the finest bins that keep the fraud rate monotonic, with one change of direction allowed for the amount inside each category, and dropped the features whose weight came out with the wrong sign.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="binning_gain.png" width="1560" height="624" alt="Left, average precision for the scorecard at each step of the binning work, rising from 0.662 to 0.942 and settling at 0.932 once wrong-signed features are dropped, against 0.974 for the boosted model. Right, monthly recall for the default bins, the optimized bins and the boosted model over 18 months, with the optimized bins above the 70 percent line in every month." loading="lazy"></div>
-            <figcaption>What each binning step adds, and recall month by month on the same inputs. Table 8 in the labels is my report's first scorecard, on the library's default bins.</figcaption>
-          </figure>
-        </div></li>
-        <li><div>
-          <h3>Reading the misses</h3>
-          <p>I read December's errors with the model and threshold fixed. The model caught 164 of the 195 frauds, missed 31 worth $6,402 and raised 125 false alerts. Recall was 34.8 points lower in the daytime than at night, 34.9 lower when the category was missing than when it was known, and 39.3 lower at $200 or less than over $800, and all three intervals exclude zero. The finding that changed my design is in time. All 31 misses are on 18 cards that also had a caught fraud in December, 21 come after the card's first caught fraud, and $4,986 of the $6,402 landed after the bank already had an alert on that card. My model scored each transaction on its own while fraud on a compromised card comes in a burst.</p>
-          <p>I added five features that describe the card's last 24 hours, among them its large purchases, its night purchases and its spend against its running mean. Average precision on December rose from 0.83 to 0.96. The misses fell from 31 to 9 and the false alerts from 125 to 92 at the model's own November threshold, and daytime recall went from 55 to 84 percent.</p>
-          <figure class="case-figure reveal">
-            <div class="viz"><img src="recall_by_slice.png" width="1200" height="690" alt="Horizontal bars of December recall by slice for the first gradient boosting model, with interval whiskers and a dashed line at the 70 percent target. Night, the known categories and purchases over $800 sit at 89.6, 88.8 and 97.1 percent. The daytime, the missing category and purchases of $200 or less are in orange at 54.8, 53.8 and 57.8 percent." loading="lazy"></div>
-            <figcaption>Recall by slice for the first model, before the burst features. The ten biggest misses were $216 to $1,032 purchases at 4 to 20 times the card's prior mean amount, which is the pattern the five burst features describe.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 260" role="img" aria-labelledby="binsTitle binsDesc">
+<title id="binsTitle">Average precision of the scorecard at each step of the binning work</title>
+<desc id="binsDesc">Seven rows with December and the mean of 17 months. The scorecard climbs from 0.662 to 0.942 and settles at 0.932 once wrong-signed features are dropped, against 0.974 for gradient boosting.</desc>
+<text x="234" y="24" fill="var(--ink)">average precision</text>
+<line x1="234" y1="38" x2="234" y2="234" stroke="var(--line)"/>
+<text x="234" y="252" text-anchor="middle">0.5</text>
+<line x1="315.2" y1="38" x2="315.2" y2="234" stroke="var(--line)"/>
+<text x="315.2" y="252" text-anchor="middle">0.6</text>
+<line x1="396.4" y1="38" x2="396.4" y2="234" stroke="var(--line)"/>
+<text x="396.4" y="252" text-anchor="middle">0.7</text>
+<line x1="477.6" y1="38" x2="477.6" y2="234" stroke="var(--line)"/>
+<text x="477.6" y="252" text-anchor="middle">0.8</text>
+<line x1="558.8" y1="38" x2="558.8" y2="234" stroke="var(--line)"/>
+<text x="558.8" y="252" text-anchor="middle">0.9</text>
+<line x1="640" y1="38" x2="640" y2="234" stroke="var(--line)"/>
+<text x="640" y="252" text-anchor="middle">1.0</text>
+<text x="222" y="56" text-anchor="end" fill="var(--ink)">first scorecard, 17 features</text>
+<g class="pt"><title>first scorecard, 17 features: December 2020 0.565, mean of the other 17 months 0.662</title><rect x="234" y="38" width="406" height="28" fill="transparent"/><line x1="286.6" y1="52" x2="365.9" y2="52" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="286.6" cy="52" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="365.9" cy="52" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="376.9" y="56" fill="var(--ink)">0.662</text>
+<text x="222" y="84" text-anchor="end" fill="var(--ink)">+ five burst features</text>
+<g class="pt"><title>+ five burst features: December 2020 0.680, mean of the other 17 months 0.821</title><rect x="234" y="66" width="406" height="28" fill="transparent"/><line x1="380.4" y1="80" x2="494.5" y2="80" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="380.4" cy="80" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="494.5" cy="80" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="505.5" y="84" fill="var(--ink)">0.821</text>
+<text x="222" y="112" text-anchor="end" fill="var(--ink)">+ finest monotonic bins</text>
+<g class="pt"><title>+ finest monotonic bins: December 2020 0.808, mean of the other 17 months 0.881</title><rect x="234" y="94" width="406" height="28" fill="transparent"/><line x1="484.4" y1="108" x2="543.7" y2="108" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="484.4" cy="108" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="543.7" cy="108" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="554.7" y="112" fill="var(--ink)">0.881</text>
+<text x="222" y="140" text-anchor="end" fill="var(--ink)">+ amount bins per category</text>
+<g class="pt"><title>+ amount bins per category: December 2020 0.847, mean of the other 17 months 0.931</title><rect x="234" y="122" width="406" height="28" fill="transparent"/><line x1="516" y1="136" x2="583.8" y2="136" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="516" cy="136" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="583.8" cy="136" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="594.8" y="140" fill="var(--ink)">0.931</text>
+<text x="222" y="168" text-anchor="end" fill="var(--ink)">+ one turn allowed</text>
+<g class="pt"><title>+ one turn allowed: December 2020 0.875, mean of the other 17 months 0.942</title><rect x="234" y="150" width="406" height="28" fill="transparent"/><line x1="538.6" y1="164" x2="592.6" y2="164" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="538.6" cy="164" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="592.6" cy="164" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="603.6" y="168" fill="var(--ink)">0.942</text>
+<text x="222" y="196" text-anchor="end" fill="var(--ink)">+ wrong signs dropped</text>
+<g class="pt"><title>+ wrong signs dropped: December 2020 0.858, mean of the other 17 months 0.932</title><rect x="234" y="178" width="406" height="28" fill="transparent"/><line x1="525.1" y1="192" x2="585.1" y2="192" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="525.1" cy="192" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="585.1" cy="192" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="596.1" y="196" fill="var(--ink)">0.932</text>
+<text x="222" y="224" text-anchor="end" fill="var(--ink)">gradient boosting</text>
+<g class="pt"><title>gradient boosting: December 2020 0.954, mean of the other 17 months 0.974</title><rect x="234" y="206" width="406" height="28" fill="transparent"/><line x1="602.3" y1="220" x2="618.6" y2="220" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="602.3" cy="220" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="618.6" cy="220" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="629.6" y="224" fill="var(--ink)">0.974</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s2)"></i>mean of the other 17 months</span><span><i style="background:var(--s0)"></i>December 2020</span></div>
+            <figcaption>What each step adds. Finer bins on the numeric features and then on the amount inside each category do most of the work. Dropping the wrong-signed features costs a point of average precision and buys a scorecard a risk group can read.</figcaption>
             <details>
               <summary>Show the numbers</summary>
-              <div class="tbl"><table><thead><tr><th>model, December 2020</th><th>threshold</th><th>average precision</th><th>caught / missed / false alerts</th><th>precision</th><th>recall</th><th>alerts a day</th><th>missed dollars</th><th>day recall</th></tr></thead><tbody><tr><td>selection model</td><td>0.877</td><td>0.828</td><td>164 / 31 / 125</td><td>57%</td><td>84%</td><td>9.3</td><td>$6,402</td><td>55%</td></tr><tr><td>plus the card burst features</td><td>0.349</td><td>0.956</td><td>186 / 9 / 92</td><td>67%</td><td>95%</td><td>9.0</td><td>$1,511</td><td>84%</td></tr><tr><td>retrained through November at a validation floor of 0.90</td><td>0.812</td><td>0.958</td><td>179 / 16 / 31</td><td>85%</td><td>92%</td><td>6.8</td><td>$4,099</td><td>77%</td></tr><tr><td>registered model, trained in the container</td><td>0.827</td><td>0.954</td><td>181 / 14 / 36</td><td>83.4%</td><td>92.8%</td><td>7.0</td><td>$3,084</td><td>77%</td></tr></tbody></table></div>
+              <div class="tbl"><table><thead><tr><th>scorecard</th><th>AP, December</th><th>AP, other 17 months</th><th>recall, 18 months</th><th>months with both at 70% or more</th></tr></thead><tbody><tr><td>first scorecard, 17 features</td><td>0.565</td><td>0.662</td><td>43.4</td><td>0 of 18</td></tr><tr><td>five burst features</td><td>0.680</td><td>0.821</td><td>64.4</td><td>3 of 18</td></tr><tr><td>finest monotonic bins</td><td>0.808</td><td>0.881</td><td>76.3</td><td>14 of 18</td></tr><tr><td>amount bins per category</td><td>0.847</td><td>0.931</td><td>84.0</td><td>17 of 18</td></tr><tr><td>one turn allowed</td><td>0.875</td><td>0.942</td><td>86.6</td><td>17 of 18</td></tr><tr><td>wrong signs dropped</td><td>0.858</td><td>0.932</td><td>85.1</td><td>18 of 18</td></tr><tr><td>gradient boosting</td><td>0.954</td><td>0.974</td><td>94.6</td><td>18 of 18</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 266" role="img" aria-labelledby="binmTitle binmDesc">
+<title id="binmTitle">Monthly recall of the scorecard before and after the binning work</title>
+<desc id="binmDesc">Three lines over 18 months from July 2019 to December 2020. The default bins stay under 70 percent in most months, the optimized bins stay above it in every month, and gradient boosting runs near 95.</desc>
+<line x1="48" y1="212.2" x2="556" y2="212.2" stroke="var(--line)"/>
+<text x="40" y="216.2" text-anchor="end">40</text>
+<line x1="48" y1="156.7" x2="556" y2="156.7" stroke="var(--line)"/>
+<text x="40" y="160.7" text-anchor="end">60</text>
+<line x1="48" y1="101.1" x2="556" y2="101.1" stroke="var(--line)"/>
+<text x="40" y="105.1" text-anchor="end">80</text>
+<line x1="48" y1="45.6" x2="556" y2="45.6" stroke="var(--line)"/>
+<text x="40" y="49.6" text-anchor="end">100</text>
+<text x="48" y="26" fill="var(--ink)">recall in the target month (%), 70% target dashed</text>
+<text x="62.1" y="258" text-anchor="middle">Jul 19</text>
+<text x="146.8" y="258" text-anchor="middle">Oct 19</text>
+<text x="231.4" y="258" text-anchor="middle">Jan 20</text>
+<text x="316.1" y="258" text-anchor="middle">Apr 20</text>
+<text x="400.8" y="258" text-anchor="middle">Jul 20</text>
+<text x="485.4" y="258" text-anchor="middle">Oct 20</text>
+<path d="M62.1 143.7 L90.3 153.2 L118.6 145.8 L146.8 124.4 L175 121.8 L203.2 125.7 L231.4 196.2 L259.7 119.4 L287.9 136.9 L316.1 152.3 L344.3 149.2 L372.6 143.9 L400.8 142.8 L429 170 L457.2 129.8 L485.4 164.6 L513.7 151.4 L541.9 142.4" fill="none" stroke="var(--s0)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M62.1 108.4 L90.3 86.2 L118.6 102.1 L146.8 83.1 L175 72.9 L203.2 81.4 L231.4 100.6 L259.7 71.8 L287.9 73.1 L316.1 104 L344.3 70.5 L372.6 90.4 L400.8 94.9 L429 93 L457.2 74.5 L485.4 90.7 L513.7 77.2 L541.9 106.8" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M62.1 74.2 L90.3 67.5 L118.6 73.3 L146.8 59.3 L175 52.4 L203.2 58.9 L231.4 62.6 L259.7 54.3 L287.9 60.8 L316.1 61.6 L344.3 51.6 L372.6 58.5 L400.8 62.5 L429 62.5 L457.2 54.4 L485.4 58.8 L513.7 53.8 L541.9 65.5" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>Jul 2019: default bins 64.7%, optimized bins 77.4%, boosting 89.7%</title><rect x="48" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="62.1" y1="40" x2="62.1" y2="240" stroke="var(--line-2)"/><circle cx="62.1" cy="143.7" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="62.1" cy="108.4" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="62.1" cy="74.2" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Aug 2019: default bins 61.3%, optimized bins 85.4%, boosting 92.1%</title><rect x="76.2" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="90.3" y1="40" x2="90.3" y2="240" stroke="var(--line-2)"/><circle cx="90.3" cy="153.2" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="90.3" cy="86.2" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="90.3" cy="67.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Sep 2019: default bins 63.9%, optimized bins 79.6%, boosting 90.0%</title><rect x="104.4" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="118.6" y1="40" x2="118.6" y2="240" stroke="var(--line-2)"/><circle cx="118.6" cy="145.8" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="118.6" cy="102.1" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="118.6" cy="73.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Oct 2019: default bins 71.6%, optimized bins 86.5%, boosting 95.0%</title><rect x="132.7" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="146.8" y1="40" x2="146.8" y2="240" stroke="var(--line-2)"/><circle cx="146.8" cy="124.4" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="146.8" cy="83.1" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="146.8" cy="59.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Nov 2019: default bins 72.5%, optimized bins 90.1%, boosting 97.5%</title><rect x="160.9" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="175" y1="40" x2="175" y2="240" stroke="var(--line-2)"/><circle cx="175" cy="121.8" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="175" cy="72.9" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="175" cy="52.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Dec 2019: default bins 71.1%, optimized bins 87.1%, boosting 95.2%</title><rect x="189.1" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="203.2" y1="40" x2="203.2" y2="240" stroke="var(--line-2)"/><circle cx="203.2" cy="125.7" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="203.2" cy="81.4" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="203.2" cy="58.9" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Jan 2020: default bins 45.8%, optimized bins 80.2%, boosting 93.9%</title><rect x="217.3" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="231.4" y1="40" x2="231.4" y2="240" stroke="var(--line-2)"/><circle cx="231.4" cy="196.2" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="231.4" cy="100.6" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="231.4" cy="62.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Feb 2020: default bins 73.4%, optimized bins 90.5%, boosting 96.8%</title><rect x="245.6" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="259.7" y1="40" x2="259.7" y2="240" stroke="var(--line-2)"/><circle cx="259.7" cy="119.4" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="259.7" cy="71.8" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="259.7" cy="54.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Mar 2020: default bins 67.1%, optimized bins 90.1%, boosting 94.5%</title><rect x="273.8" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="287.9" y1="40" x2="287.9" y2="240" stroke="var(--line-2)"/><circle cx="287.9" cy="136.9" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="287.9" cy="73.1" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="287.9" cy="60.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Apr 2020: default bins 61.6%, optimized bins 78.9%, boosting 94.2%</title><rect x="302" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="316.1" y1="40" x2="316.1" y2="240" stroke="var(--line-2)"/><circle cx="316.1" cy="152.3" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="316.1" cy="104" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="316.1" cy="61.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>May 2020: default bins 62.7%, optimized bins 91.0%, boosting 97.8%</title><rect x="330.2" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="344.3" y1="40" x2="344.3" y2="240" stroke="var(--line-2)"/><circle cx="344.3" cy="149.2" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="344.3" cy="70.5" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="344.3" cy="51.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Jun 2020: default bins 64.6%, optimized bins 83.9%, boosting 95.3%</title><rect x="358.4" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="372.6" y1="40" x2="372.6" y2="240" stroke="var(--line-2)"/><circle cx="372.6" cy="143.9" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="372.6" cy="90.4" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="372.6" cy="58.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Jul 2020: default bins 65.0%, optimized bins 82.2%, boosting 93.9%</title><rect x="386.7" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="400.8" y1="40" x2="400.8" y2="240" stroke="var(--line-2)"/><circle cx="400.8" cy="142.8" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="400.8" cy="94.9" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="400.8" cy="62.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Aug 2020: default bins 55.2%, optimized bins 82.9%, boosting 93.9%</title><rect x="414.9" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="429" y1="40" x2="429" y2="240" stroke="var(--line-2)"/><circle cx="429" cy="170" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="429" cy="93" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="429" cy="62.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Sep 2020: default bins 69.7%, optimized bins 89.6%, boosting 96.8%</title><rect x="443.1" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="457.2" y1="40" x2="457.2" y2="240" stroke="var(--line-2)"/><circle cx="457.2" cy="129.8" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="457.2" cy="74.5" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="457.2" cy="54.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Oct 2020: default bins 57.1%, optimized bins 83.7%, boosting 95.2%</title><rect x="471.3" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="485.4" y1="40" x2="485.4" y2="240" stroke="var(--line-2)"/><circle cx="485.4" cy="164.6" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="485.4" cy="90.7" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="485.4" cy="58.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Nov 2020: default bins 61.9%, optimized bins 88.6%, boosting 97.0%</title><rect x="499.6" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="513.7" y1="40" x2="513.7" y2="240" stroke="var(--line-2)"/><circle cx="513.7" cy="151.4" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="513.7" cy="77.2" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="513.7" cy="53.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Dec 2020: default bins 65.1%, optimized bins 77.9%, boosting 92.8%</title><rect x="527.8" y="40" width="28.2" height="200" fill="transparent"/><line class="xh" x1="541.9" y1="40" x2="541.9" y2="240" stroke="var(--line-2)"/><circle cx="541.9" cy="142.4" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="541.9" cy="106.8" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="541.9" cy="65.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="553.9" y="146.4" fill="var(--ink)">default bins</text>
+<text x="553.9" y="110.8" fill="var(--ink)">optimized bins</text>
+<text x="553.9" y="69.5" fill="var(--ink)">boosting</text>
+<line x1="48" y1="128.9" x2="556" y2="128.9" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>gradient boosting</span><span><i style="background:var(--s2)"></i>optimized bins</span><span><i style="background:var(--s0)"></i>default bins</span></div>
+            <figcaption>The same inputs at the 0.90 validation floor, month by month. Recall went from 64.4 to 85.1 percent at 88.5 percent precision, and both metrics cleared 70 percent in all 18 months where the default bins managed 3. The boosted model still leads by 9.5 points of recall, so the choice held, and the fallback is now one I would use.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>target month</th><th>default bins</th><th>optimized bins</th><th>gradient boosting</th></tr></thead><tbody><tr><td>2019-07</td><td>64.7</td><td>77.4</td><td>89.7</td></tr><tr><td>2019-08</td><td>61.3</td><td>85.4</td><td>92.1</td></tr><tr><td>2019-09</td><td>63.9</td><td>79.6</td><td>90.0</td></tr><tr><td>2019-10</td><td>71.6</td><td>86.5</td><td>95.0</td></tr><tr><td>2019-11</td><td>72.5</td><td>90.1</td><td>97.5</td></tr><tr><td>2019-12</td><td>71.1</td><td>87.1</td><td>95.2</td></tr><tr><td>2020-01</td><td>45.8</td><td>80.2</td><td>93.9</td></tr><tr><td>2020-02</td><td>73.4</td><td>90.5</td><td>96.8</td></tr><tr><td>2020-03</td><td>67.1</td><td>90.1</td><td>94.5</td></tr><tr><td>2020-04</td><td>61.6</td><td>78.9</td><td>94.2</td></tr><tr><td>2020-05</td><td>62.7</td><td>91.0</td><td>97.8</td></tr><tr><td>2020-06</td><td>64.6</td><td>83.9</td><td>95.3</td></tr><tr><td>2020-07</td><td>65.0</td><td>82.2</td><td>93.9</td></tr><tr><td>2020-08</td><td>55.2</td><td>82.9</td><td>93.9</td></tr><tr><td>2020-09</td><td>69.7</td><td>89.6</td><td>96.8</td></tr><tr><td>2020-10</td><td>57.1</td><td>83.7</td><td>95.2</td></tr><tr><td>2020-11</td><td>61.9</td><td>88.6</td><td>97.0</td></tr><tr><td>2020-12</td><td>65.1</td><td>77.9</td><td>92.8</td></tr></tbody></table></div>
             </details>
           </figure>
         </div></li>
         <li><div>
-          <h3>The threshold rule and its backtest</h3>
-          <p>My first rule set the threshold where validation precision was 70 percent, the requirement. My second rule kept the 0.70 target and moved the floor for each month by how that month's fraud odds had compared with the validation month's a year earlier. On December 2020 it worked, 73 percent precision against 67 unadjusted. It rested on one seasonal transition, so I set its test in advance, precision within five points of its target in fifteen of eighteen months of a walk-forward backtest.</p>
-          <p>The backtest covers the 18 target months from July 2019 to December 2020. For each one a model trained on the months before the validation month sets the threshold on the validation month, and a model refit through the validation month scores the target month once. At the 0.70 floor the target month's precision ran from 52 to 81 percent, and both metrics cleared 70 percent in 9 of the 18 months. A threshold that sits at 70 percent on one month has about even odds of landing under it on the next. The seasonal adjustment cleared 11 of 18 and landed within five points of its target in 3 of the 11 months it could be scored on, so I retired it. No fixed budget from 5 to 15 alerts a day clears all 18 months either.</p>
-          <p>What does hold is margin. Every floor on the grid from 0.85 up clears all 18 months overall, and I chose 0.90, where the lowest month sits at 79 percent precision with its recall still at 90. Pooled over the 18 months the rule holds 88.8 percent precision and 94.6 percent recall at 9.3 alerts a day. Against the 0.70 floor it removes 1,637 of 2,207 false alerts and misses 123 more of the 4,767 frauds.</p>
+          <h3>Reading the misses</h3>
+          <p>I read December's errors with the model and threshold fixed. The model caught 164 of the 195 frauds, missed 31 worth $6,402 and raised 125 false alerts.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="backtest.png" width="1320" height="770" alt="Two line charts over the 18 target months from July 2019 to December 2020, precision above and recall below, for three threshold policies with a dotted line at the 70 percent requirement. Precision under the 0.70 floor and under the seasonal adjustment crosses under the dotted line in many months, and precision under the 0.90 floor stays over it in every month. Recall stays high under every policy." loading="lazy"></div>
-            <figcaption>The registered model is the last point of the top line, 83.4 percent precision and 92.8 percent recall on December at 7.0 alerts a day. The 18 of 18 is in-sample for the floor, since I picked 0.90 from a grid of nine on these same months, and the bootstrap interval on the lowest month's precision runs from 66.5 to 82.2 percent.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 335" role="img" aria-labelledby="slcTitle slcDesc">
+<title id="slcTitle">December recall by slice for the first gradient boosting model</title>
+<desc id="slcDesc">Nine slices with 95 percent intervals. Daytime sits at 54.8 percent, the missing category at 53.8 and purchases of $200 or less at 57.8, all under the 70 percent target. Night, known categories and purchases over $200 sit between 87.7 and 97.1.</desc>
+<text x="140" y="24" fill="var(--ink)">recall (%), 95% interval, 70% target dashed</text>
+<line x1="205.7" y1="36" x2="205.7" y2="309" stroke="var(--line)"/>
+<text x="205.7" y="327" text-anchor="middle">40</text>
+<line x1="337.1" y1="36" x2="337.1" y2="309" stroke="var(--line)"/>
+<text x="337.1" y="327" text-anchor="middle">60</text>
+<line x1="468.6" y1="36" x2="468.6" y2="309" stroke="var(--line)"/>
+<text x="468.6" y="327" text-anchor="middle">80</text>
+<line x1="600" y1="36" x2="600" y2="309" stroke="var(--line)"/>
+<text x="600" y="327" text-anchor="middle">100</text>
+<line x1="402.9" y1="36" x2="402.9" y2="309" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="128" y="53" text-anchor="end" fill="var(--ink)">night</text>
+<g class="pt"><title>night: 89.6, 95% interval 85.7 to 93.6</title><rect x="140" y="36" width="460" height="26" fill="transparent"/><circle cx="531.9" cy="49" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="506.1" y1="49" x2="558.1" y2="49" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="53" text-anchor="end" fill="var(--ink)">164 frauds</text>
+<text x="128" y="79" text-anchor="end" fill="var(--ink)">day</text>
+<g class="pt"><title>day: 54.8, 95% interval 36.4 to 71.0</title><rect x="140" y="62" width="460" height="26" fill="transparent"/><circle cx="303.2" cy="75" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><line x1="181.8" y1="75" x2="409.2" y2="75" stroke="var(--s3)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="79" text-anchor="end" fill="var(--ink)">31 frauds</text>
+<text x="128" y="118" text-anchor="end" fill="var(--ink)">category known</text>
+<g class="pt"><title>category known: 88.8, 95% interval 83.2 to 93.6</title><rect x="140" y="101" width="460" height="26" fill="transparent"/><circle cx="526.1" cy="114" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="489.6" y1="114" x2="557.7" y2="114" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="118" text-anchor="end" fill="var(--ink)">169 frauds</text>
+<text x="128" y="144" text-anchor="end" fill="var(--ink)">category missing</text>
+<g class="pt"><title>category missing: 53.8, 95% interval 35.0 to 72.7</title><rect x="140" y="127" width="460" height="26" fill="transparent"/><circle cx="296.7" cy="140" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><line x1="172.9" y1="140" x2="420.8" y2="140" stroke="var(--s3)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="144" text-anchor="end" fill="var(--ink)">26 frauds</text>
+<text x="128" y="183" text-anchor="end" fill="var(--ink)">over $800</text>
+<g class="pt"><title>over $800: 97.1, 95% interval 92.5 to 100.0</title><rect x="140" y="166" width="460" height="26" fill="transparent"/><circle cx="581" cy="179" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="550.4" y1="179" x2="600" y2="179" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="183" text-anchor="end" fill="var(--ink)">69 frauds</text>
+<text x="128" y="209" text-anchor="end" fill="var(--ink)">$200 to $800</text>
+<g class="pt"><title>$200 to $800: 87.7, 95% interval 80.9 to 94.6</title><rect x="140" y="192" width="460" height="26" fill="transparent"/><circle cx="518.9" cy="205" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="474.5" y1="205" x2="564.5" y2="205" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="209" text-anchor="end" fill="var(--ink)">81 frauds</text>
+<text x="128" y="235" text-anchor="end" fill="var(--ink)">$200 or less</text>
+<g class="pt"><title>$200 or less: 57.8, 95% interval 43.5 to 72.7</title><rect x="140" y="218" width="460" height="26" fill="transparent"/><circle cx="322.5" cy="231" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><line x1="228.6" y1="231" x2="420.8" y2="231" stroke="var(--s3)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="235" text-anchor="end" fill="var(--ink)">45 frauds</text>
+<text x="128" y="274" text-anchor="end" fill="var(--ink)">weekday</text>
+<g class="pt"><title>weekday: 84.8, 95% interval 78.6 to 91.0</title><rect x="140" y="257" width="460" height="26" fill="transparent"/><circle cx="500.4" cy="270" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="459.2" y1="270" x2="540.8" y2="270" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="274" text-anchor="end" fill="var(--ink)">132 frauds</text>
+<text x="128" y="300" text-anchor="end" fill="var(--ink)">weekend</text>
+<g class="pt"><title>weekend: 82.5, 95% interval 70.7 to 91.4</title><rect x="140" y="283" width="460" height="26" fill="transparent"/><circle cx="485.3" cy="296" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="407.7" y1="296" x2="543.7" y2="296" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="300" text-anchor="end" fill="var(--ink)">63 frauds</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>at or over the target</span><span><i style="background:var(--s3)"></i>under the target</span></div>
+            <figcaption>The first model, before the burst features. Recall was 34.8 points lower in the daytime than at night, 34.9 lower when the category was missing than when it was known, and 39.3 lower at $200 or less than over $800, and all three intervals exclude zero.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>slice, first model</th><th>frauds</th><th>recall (95% interval)</th></tr></thead><tbody><tr><td>night 22:00 to 03:59</td><td>164</td><td>89.6 (85.7 to 93.6)</td></tr><tr><td>day 04:00 to 21:59</td><td>31</td><td>54.8 (36.4 to 71.0)</td></tr><tr><td>category known</td><td>169</td><td>88.8 (83.2 to 93.6)</td></tr><tr><td>category missing (unknown)</td><td>26</td><td>53.8 (35.0 to 72.7)</td></tr><tr><td>$200 or less</td><td>45</td><td>57.8 (43.5 to 72.7)</td></tr><tr><td>over $200 to $800</td><td>81</td><td>87.7 (80.9 to 94.6)</td></tr><tr><td>over $800</td><td>69</td><td>97.1 (92.5 to 100.0)</td></tr><tr><td>weekday</td><td>132</td><td>84.8 (78.6 to 91.0)</td></tr><tr><td>weekend</td><td>63</td><td>82.5 (70.7 to 91.4)</td></tr><tr><td>all</td><td>195</td><td>84.1 (79.1 to 88.6)</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <p>The finding that changed my design is in time. All 31 misses are on 18 cards that also had a caught fraud in December, 21 come after the card's first caught fraud, and $4,986 of the $6,402 landed after the bank already had an alert on that card. My model scored each transaction on its own while fraud on a compromised card comes in a burst.</p>
+          <p>I added five features that describe the card's last 24 hours, among them its large purchases, its night purchases and its spend against its running mean. Average precision on December rose from 0.83 to 0.96, the misses fell from 31 to 9, and daytime recall went from 55 to 84 percent.</p>
+          <figure class="case-figure reveal">
+            <figcaption style="margin-top:0">The four December models side by side, from the first selection to the one that ships.</figcaption>
+            <div class="tbl"><table><thead><tr><th>model, December 2020</th><th>threshold</th><th>average precision</th><th>caught / missed / false alerts</th><th>precision</th><th>recall</th><th>alerts a day</th><th>missed dollars</th><th>day recall</th></tr></thead><tbody><tr><td>selection model</td><td>0.877</td><td>0.828</td><td>164 / 31 / 125</td><td>57%</td><td>84%</td><td>9.3</td><td>$6,402</td><td>55%</td></tr><tr><td>plus the card burst features</td><td>0.349</td><td>0.956</td><td>186 / 9 / 92</td><td>67%</td><td>95%</td><td>9.0</td><td>$1,511</td><td>84%</td></tr><tr><td>retrained through November at a validation floor of 0.90</td><td>0.812</td><td>0.958</td><td>179 / 16 / 31</td><td>85%</td><td>92%</td><td>6.8</td><td>$4,099</td><td>77%</td></tr><tr><td>registered model, trained in the container</td><td>0.827</td><td>0.954</td><td>181 / 14 / 36</td><td>83.4%</td><td>92.8%</td><td>7.0</td><td>$3,084</td><td>77%</td></tr></tbody></table></div>
+          </figure>
+        </div></li>
+        <li><div>
+          <h3>The threshold rule and its backtest</h3>
+          <p>My first rule set the threshold where validation precision was 70 percent, the requirement. My second moved that floor for each month by how that month's fraud odds had compared with the validation month's a year earlier, and it worked on December 2020. It rested on one seasonal transition, so I ran a walk-forward backtest over the 18 target months from July 2019 to December 2020.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 286" role="img" aria-labelledby="btTitle btDesc">
+<title id="btTitle">Precision in each target month under three threshold rules</title>
+<desc id="btDesc">Three lines over 18 months. Precision under the 0.70 floor and under its seasonal adjustment crosses below the 70 percent target in many months, down to 52 and 50 percent. Precision under the 0.90 floor never falls below 79.</desc>
+<line x1="48" y1="240" x2="556" y2="240" stroke="var(--line)"/>
+<text x="40" y="244" text-anchor="end">50</text>
+<line x1="48" y1="200" x2="556" y2="200" stroke="var(--line)"/>
+<text x="40" y="204" text-anchor="end">60</text>
+<line x1="48" y1="160" x2="556" y2="160" stroke="var(--line)"/>
+<text x="40" y="164" text-anchor="end">70</text>
+<line x1="48" y1="120" x2="556" y2="120" stroke="var(--line)"/>
+<text x="40" y="124" text-anchor="end">80</text>
+<line x1="48" y1="80" x2="556" y2="80" stroke="var(--line)"/>
+<text x="40" y="84" text-anchor="end">90</text>
+<line x1="48" y1="40" x2="556" y2="40" stroke="var(--line)"/>
+<text x="40" y="44" text-anchor="end">100</text>
+<text x="48" y="26" fill="var(--ink)">precision in the target month (%), 70% target dashed</text>
+<text x="62.1" y="278" text-anchor="middle">Jul 19</text>
+<text x="146.8" y="278" text-anchor="middle">Oct 19</text>
+<text x="231.4" y="278" text-anchor="middle">Jan 20</text>
+<text x="316.1" y="278" text-anchor="middle">Apr 20</text>
+<text x="400.8" y="278" text-anchor="middle">Jul 20</text>
+<text x="485.4" y="278" text-anchor="middle">Oct 20</text>
+<path d="M62.1 146.2 L90.3 179.4 L118.6 159.5 L146.8 159.4 L175 178 L203.2 196.5 L231.4 159.6 L259.7 136.2 L287.9 156 L316.1 204.9 L344.3 116.4 L372.6 167.8 L400.8 232.4 L429 114.7 L457.2 203.7 L485.4 139.4 L513.7 195.8 L541.9 191.2" fill="none" stroke="var(--s0)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M62.1 146.2 L90.3 179.4 L118.6 159.5 L146.8 159.4 L175 178 L203.2 196.5 L231.4 159.6 L259.7 140.3 L287.9 118.6 L316.1 189.7 L344.3 126.2 L372.6 122.7 L400.8 239.5 L429 114.7 L457.2 219.9 L485.4 144.8 L513.7 181.6 L541.9 152.7" fill="none" stroke="var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M62.1 85.5 L90.3 81.5 L118.6 82.6 L146.8 78.9 L175 83.7 L203.2 88.6 L231.4 78.2 L259.7 64.5 L287.9 90.6 L316.1 82 L344.3 75.5 L372.6 76.7 L400.8 122.4 L429 57.4 L457.2 118.2 L485.4 67.9 L513.7 103.5 L541.9 106.4" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>Jul 2019: 0.70 floor 73.4%, 0.70, seasonal 73.4%, 0.90 floor 88.6%</title><rect x="48" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="62.1" y1="40" x2="62.1" y2="260" stroke="var(--line-2)"/><circle cx="62.1" cy="146.2" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="62.1" cy="146.2" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="62.1" cy="85.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Aug 2019: 0.70 floor 65.2%, 0.70, seasonal 65.2%, 0.90 floor 89.6%</title><rect x="76.2" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="90.3" y1="40" x2="90.3" y2="260" stroke="var(--line-2)"/><circle cx="90.3" cy="179.4" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="90.3" cy="179.4" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="90.3" cy="81.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Sep 2019: 0.70 floor 70.1%, 0.70, seasonal 70.1%, 0.90 floor 89.4%</title><rect x="104.4" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="118.6" y1="40" x2="118.6" y2="260" stroke="var(--line-2)"/><circle cx="118.6" cy="159.5" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="118.6" cy="159.5" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="118.6" cy="82.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Oct 2019: 0.70 floor 70.1%, 0.70, seasonal 70.1%, 0.90 floor 90.3%</title><rect x="132.7" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="146.8" y1="40" x2="146.8" y2="260" stroke="var(--line-2)"/><circle cx="146.8" cy="159.4" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="146.8" cy="159.4" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="146.8" cy="78.9" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Nov 2019: 0.70 floor 65.5%, 0.70, seasonal 65.5%, 0.90 floor 89.1%</title><rect x="160.9" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="175" y1="40" x2="175" y2="260" stroke="var(--line-2)"/><circle cx="175" cy="178" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="175" cy="178" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="175" cy="83.7" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Dec 2019: 0.70 floor 60.9%, 0.70, seasonal 60.9%, 0.90 floor 87.9%</title><rect x="189.1" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="203.2" y1="40" x2="203.2" y2="260" stroke="var(--line-2)"/><circle cx="203.2" cy="196.5" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="203.2" cy="196.5" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="203.2" cy="88.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Jan 2020: 0.70 floor 70.1%, 0.70, seasonal 70.1%, 0.90 floor 90.5%</title><rect x="217.3" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="231.4" y1="40" x2="231.4" y2="260" stroke="var(--line-2)"/><circle cx="231.4" cy="159.6" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="231.4" cy="159.6" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="231.4" cy="78.2" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Feb 2020: 0.70 floor 75.9%, 0.70, seasonal 74.9%, 0.90 floor 93.9%</title><rect x="245.6" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="259.7" y1="40" x2="259.7" y2="260" stroke="var(--line-2)"/><circle cx="259.7" cy="136.2" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="259.7" cy="140.3" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="259.7" cy="64.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Mar 2020: 0.70 floor 71.0%, 0.70, seasonal 80.3%, 0.90 floor 87.3%</title><rect x="273.8" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="287.9" y1="40" x2="287.9" y2="260" stroke="var(--line-2)"/><circle cx="287.9" cy="156" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="287.9" cy="118.6" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="287.9" cy="90.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Apr 2020: 0.70 floor 58.8%, 0.70, seasonal 62.6%, 0.90 floor 89.5%</title><rect x="302" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="316.1" y1="40" x2="316.1" y2="260" stroke="var(--line-2)"/><circle cx="316.1" cy="204.9" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="316.1" cy="189.7" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="316.1" cy="82" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>May 2020: 0.70 floor 80.9%, 0.70, seasonal 78.4%, 0.90 floor 91.1%</title><rect x="330.2" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="344.3" y1="40" x2="344.3" y2="260" stroke="var(--line-2)"/><circle cx="344.3" cy="116.4" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="344.3" cy="126.2" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="344.3" cy="75.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Jun 2020: 0.70 floor 68.0%, 0.70, seasonal 79.3%, 0.90 floor 90.8%</title><rect x="358.4" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="372.6" y1="40" x2="372.6" y2="260" stroke="var(--line-2)"/><circle cx="372.6" cy="167.8" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="372.6" cy="122.7" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="372.6" cy="76.7" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Jul 2020: 0.70 floor 51.9%, 0.70, seasonal 50.1%, 0.90 floor 79.4%</title><rect x="386.7" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="400.8" y1="40" x2="400.8" y2="260" stroke="var(--line-2)"/><circle cx="400.8" cy="232.4" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="400.8" cy="239.5" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="400.8" cy="122.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Aug 2020: 0.70 floor 81.3%, 0.70, seasonal 81.3%, 0.90 floor 95.7%</title><rect x="414.9" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="429" y1="40" x2="429" y2="260" stroke="var(--line-2)"/><circle cx="429" cy="114.7" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="429" cy="114.7" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="429" cy="57.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Sep 2020: 0.70 floor 59.1%, 0.70, seasonal 55.0%, 0.90 floor 80.5%</title><rect x="443.1" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="457.2" y1="40" x2="457.2" y2="260" stroke="var(--line-2)"/><circle cx="457.2" cy="203.7" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="457.2" cy="219.9" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="457.2" cy="118.2" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Oct 2020: 0.70 floor 75.2%, 0.70, seasonal 73.8%, 0.90 floor 93.0%</title><rect x="471.3" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="485.4" y1="40" x2="485.4" y2="260" stroke="var(--line-2)"/><circle cx="485.4" cy="139.4" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="485.4" cy="144.8" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="485.4" cy="67.9" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Nov 2020: 0.70 floor 61.0%, 0.70, seasonal 64.6%, 0.90 floor 84.1%</title><rect x="499.6" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="513.7" y1="40" x2="513.7" y2="260" stroke="var(--line-2)"/><circle cx="513.7" cy="195.8" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="513.7" cy="181.6" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="513.7" cy="103.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>Dec 2020: 0.70 floor 62.2%, 0.70, seasonal 71.8%, 0.90 floor 83.4%</title><rect x="527.8" y="40" width="28.2" height="220" fill="transparent"/><line class="xh" x1="541.9" y1="40" x2="541.9" y2="260" stroke="var(--line-2)"/><circle cx="541.9" cy="191.2" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="541.9" cy="152.7" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="541.9" cy="106.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="553.9" y="195.2" fill="var(--ink)">0.70 floor</text>
+<text x="553.9" y="156.7" fill="var(--ink)">0.70, seasonal</text>
+<text x="553.9" y="110.4" fill="var(--ink)">0.90 floor</text>
+<line x1="48" y1="160" x2="556" y2="160" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>0.90 floor</span><span><i style="background:var(--s3)"></i>0.70, seasonal</span><span><i style="background:var(--s0)"></i>0.70 floor</span></div>
+            <figcaption>Each month is scored once by a model refit through the month before it, at the threshold that month gave. At the 0.70 floor the target month's precision ran from 52 to 81 percent. A threshold that sits at 70 percent on one month has about even odds of landing under it on the next.</figcaption>
+            <details>
+              <summary>Show precision / recall by month</summary>
+              <div class="tbl"><table><thead><tr><th>target month</th><th>0.70 floor</th><th>0.70, seasonal</th><th>0.90 floor</th><th>9 alerts a day</th></tr></thead><tbody><tr><td>2019-07</td><td>73.4 / 93.3</td><td>73.4 / 93.3</td><td>88.6 / 89.7</td><td>80.2 / 91.7</td></tr><tr><td>2019-08</td><td>65.2 / 96.8</td><td>65.2 / 96.8</td><td>89.6 / 92.1</td><td>81.0 / 94.5</td></tr><tr><td>2019-09</td><td>70.1 / 93.9</td><td>70.1 / 93.9</td><td>89.4 / 90.0</td><td>86.1 / 90.7</td></tr><tr><td>2019-10</td><td>70.1 / 97.7</td><td>70.1 / 97.7</td><td>90.3 / 95.0</td><td>91.9 / 94.1</td></tr><tr><td>2019-11</td><td>65.5 / 98.2</td><td>65.5 / 98.2</td><td>89.1 / 97.5</td><td>97.0 / 91.9</td></tr><tr><td>2019-12</td><td>60.9 / 97.7</td><td>60.9 / 97.7</td><td>87.9 / 95.2</td><td>96.3 / 91.1</td></tr><tr><td>2020-01</td><td>70.1 / 96.2</td><td>70.1 / 96.2</td><td>90.5 / 93.9</td><td>100.0 / 71.7</td></tr><tr><td>2020-02</td><td>75.9 / 99.5</td><td>74.9 / 99.5</td><td>93.9 / 96.8</td><td>77.5 / 99.1</td></tr><tr><td>2020-03</td><td>71.0 / 97.3</td><td>80.3 / 95.2</td><td>87.3 / 94.5</td><td>84.7 / 94.9</td></tr><tr><td>2020-04</td><td>58.8 / 96.8</td><td>62.6 / 96.8</td><td>89.5 / 94.2</td><td>97.2 / 92.6</td></tr><tr><td>2020-05</td><td>80.9 / 99.2</td><td>78.4 / 99.2</td><td>91.1 / 97.8</td><td>79.0 / 99.2</td></tr><tr><td>2020-06</td><td>68.0 / 97.2</td><td>79.3 / 96.6</td><td>90.8 / 95.3</td><td>100.0 / 67.4</td></tr><tr><td>2020-07</td><td>51.9 / 97.0</td><td>50.1 / 97.0</td><td>79.4 / 93.9</td><td>99.4 / 86.3</td></tr><tr><td>2020-08</td><td>81.3 / 97.0</td><td>81.3 / 97.0</td><td>95.7 / 93.9</td><td>78.4 / 97.3</td></tr><tr><td>2020-09</td><td>59.1 / 98.6</td><td>55.0 / 99.1</td><td>80.5 / 96.8</td><td>100.0 / 87.3</td></tr><tr><td>2020-10</td><td>75.2 / 98.4</td><td>73.8 / 98.4</td><td>93.0 / 95.2</td><td>87.8 / 97.2</td></tr><tr><td>2020-11</td><td>61.0 / 98.5</td><td>64.6 / 98.5</td><td>84.1 / 97.0</td><td>81.7 / 97.0</td></tr><tr><td>2020-12</td><td>62.2 / 95.4</td><td>71.8 / 95.4</td><td>83.4 / 92.8</td><td>66.7 / 95.4</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 151" role="img" aria-labelledby="clrTitle clrDesc">
+<title id="clrTitle">Months that cleared 70 percent on both precision and recall, by threshold rule</title>
+<desc id="clrDesc">A grid of four rules by 18 months, filled where both metrics reached 70 percent. The 0.70 floor clears 9 of 18, the seasonal adjustment 11, nine alerts a day 16 and the 0.90 floor all 18.</desc>
+<text x="154" y="24" text-anchor="middle">Jul 19</text>
+<text x="235" y="24" text-anchor="middle">Oct 19</text>
+<text x="316" y="24" text-anchor="middle">Jan 20</text>
+<text x="397" y="24" text-anchor="middle">Apr 20</text>
+<text x="478" y="24" text-anchor="middle">Jul 20</text>
+<text x="559" y="24" text-anchor="middle">Oct 20</text>
+<text x="130" y="53" text-anchor="end" fill="var(--ink)">0.70 floor</text>
+<g class="pt"><title>0.70 floor, Jul 2019: precision 73.4%, recall 93.3%</title><rect x="142" y="36" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70 floor, Aug 2019: precision 65.2%, recall 96.8%</title><rect x="169" y="36" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="177" y1="44.5" x2="185" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="185" y1="44.5" x2="177" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70 floor, Sep 2019: precision 70.1%, recall 93.9%</title><rect x="196" y="36" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70 floor, Oct 2019: precision 70.1%, recall 97.7%</title><rect x="223" y="36" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70 floor, Nov 2019: precision 65.5%, recall 98.2%</title><rect x="250" y="36" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="258" y1="44.5" x2="266" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="266" y1="44.5" x2="258" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70 floor, Dec 2019: precision 60.9%, recall 97.7%</title><rect x="277" y="36" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="285" y1="44.5" x2="293" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="293" y1="44.5" x2="285" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70 floor, Jan 2020: precision 70.1%, recall 96.2%</title><rect x="304" y="36" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70 floor, Feb 2020: precision 75.9%, recall 99.5%</title><rect x="331" y="36" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70 floor, Mar 2020: precision 71.0%, recall 97.3%</title><rect x="358" y="36" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70 floor, Apr 2020: precision 58.8%, recall 96.8%</title><rect x="385" y="36" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="393" y1="44.5" x2="401" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="401" y1="44.5" x2="393" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70 floor, May 2020: precision 80.9%, recall 99.2%</title><rect x="412" y="36" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70 floor, Jun 2020: precision 68.0%, recall 97.2%</title><rect x="439" y="36" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="447" y1="44.5" x2="455" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="455" y1="44.5" x2="447" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70 floor, Jul 2020: precision 51.9%, recall 97.0%</title><rect x="466" y="36" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="474" y1="44.5" x2="482" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="482" y1="44.5" x2="474" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70 floor, Aug 2020: precision 81.3%, recall 97.0%</title><rect x="493" y="36" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70 floor, Sep 2020: precision 59.1%, recall 98.6%</title><rect x="520" y="36" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="528" y1="44.5" x2="536" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="536" y1="44.5" x2="528" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70 floor, Oct 2020: precision 75.2%, recall 98.4%</title><rect x="547" y="36" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70 floor, Nov 2020: precision 61.0%, recall 98.5%</title><rect x="574" y="36" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="582" y1="44.5" x2="590" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="590" y1="44.5" x2="582" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70 floor, Dec 2020: precision 62.2%, recall 95.4%</title><rect x="601" y="36" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="609" y1="44.5" x2="617" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="617" y1="44.5" x2="609" y2="52.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<text x="636" y="53" fill="var(--ink)">9/18</text>
+<text x="130" y="83" text-anchor="end" fill="var(--ink)">0.70, seasonal</text>
+<g class="pt"><title>0.70, seasonal, Jul 2019: precision 73.4%, recall 93.3%</title><rect x="142" y="66" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70, seasonal, Aug 2019: precision 65.2%, recall 96.8%</title><rect x="169" y="66" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="177" y1="74.5" x2="185" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="185" y1="74.5" x2="177" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70, seasonal, Sep 2019: precision 70.1%, recall 93.9%</title><rect x="196" y="66" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70, seasonal, Oct 2019: precision 70.1%, recall 97.7%</title><rect x="223" y="66" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70, seasonal, Nov 2019: precision 65.5%, recall 98.2%</title><rect x="250" y="66" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="258" y1="74.5" x2="266" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="266" y1="74.5" x2="258" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70, seasonal, Dec 2019: precision 60.9%, recall 97.7%</title><rect x="277" y="66" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="285" y1="74.5" x2="293" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="293" y1="74.5" x2="285" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70, seasonal, Jan 2020: precision 70.1%, recall 96.2%</title><rect x="304" y="66" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70, seasonal, Feb 2020: precision 74.9%, recall 99.5%</title><rect x="331" y="66" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70, seasonal, Mar 2020: precision 80.3%, recall 95.2%</title><rect x="358" y="66" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70, seasonal, Apr 2020: precision 62.6%, recall 96.8%</title><rect x="385" y="66" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="393" y1="74.5" x2="401" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="401" y1="74.5" x2="393" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70, seasonal, May 2020: precision 78.4%, recall 99.2%</title><rect x="412" y="66" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70, seasonal, Jun 2020: precision 79.3%, recall 96.6%</title><rect x="439" y="66" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70, seasonal, Jul 2020: precision 50.1%, recall 97.0%</title><rect x="466" y="66" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="474" y1="74.5" x2="482" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="482" y1="74.5" x2="474" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70, seasonal, Aug 2020: precision 81.3%, recall 97.0%</title><rect x="493" y="66" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70, seasonal, Sep 2020: precision 55.0%, recall 99.1%</title><rect x="520" y="66" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="528" y1="74.5" x2="536" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="536" y1="74.5" x2="528" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70, seasonal, Oct 2020: precision 73.8%, recall 98.4%</title><rect x="547" y="66" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.70, seasonal, Nov 2020: precision 64.6%, recall 98.5%</title><rect x="574" y="66" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="582" y1="74.5" x2="590" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="590" y1="74.5" x2="582" y2="82.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>0.70, seasonal, Dec 2020: precision 71.8%, recall 95.4%</title><rect x="601" y="66" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<text x="636" y="83" fill="var(--ink)">11/18</text>
+<text x="130" y="113" text-anchor="end" fill="var(--ink)">9 alerts a day</text>
+<g class="pt"><title>9 alerts a day, Jul 2019: precision 80.2%, recall 91.7%</title><rect x="142" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Aug 2019: precision 81.0%, recall 94.5%</title><rect x="169" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Sep 2019: precision 86.1%, recall 90.7%</title><rect x="196" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Oct 2019: precision 91.9%, recall 94.1%</title><rect x="223" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Nov 2019: precision 97.0%, recall 91.9%</title><rect x="250" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Dec 2019: precision 96.3%, recall 91.1%</title><rect x="277" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Jan 2020: precision 100.0%, recall 71.7%</title><rect x="304" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Feb 2020: precision 77.5%, recall 99.1%</title><rect x="331" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Mar 2020: precision 84.7%, recall 94.9%</title><rect x="358" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Apr 2020: precision 97.2%, recall 92.6%</title><rect x="385" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, May 2020: precision 79.0%, recall 99.2%</title><rect x="412" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Jun 2020: precision 100.0%, recall 67.4%</title><rect x="439" y="96" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="447" y1="104.5" x2="455" y2="112.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="455" y1="104.5" x2="447" y2="112.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<g class="pt"><title>9 alerts a day, Jul 2020: precision 99.4%, recall 86.3%</title><rect x="466" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Aug 2020: precision 78.4%, recall 97.3%</title><rect x="493" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Sep 2020: precision 100.0%, recall 87.3%</title><rect x="520" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Oct 2020: precision 87.8%, recall 97.2%</title><rect x="547" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Nov 2020: precision 81.7%, recall 97.0%</title><rect x="574" y="96" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>9 alerts a day, Dec 2020: precision 66.7%, recall 95.4%</title><rect x="601" y="96" width="24" height="25" rx="4" fill="none" stroke="var(--s3)" stroke-width="1.5"/><line x1="609" y1="104.5" x2="617" y2="112.5" stroke="var(--s3)" stroke-width="1.5"/><line x1="617" y1="104.5" x2="609" y2="112.5" stroke="var(--s3)" stroke-width="1.5"/></g>
+<text x="636" y="113" fill="var(--ink)">16/18</text>
+<text x="130" y="143" text-anchor="end" fill="var(--ink)">0.90 floor</text>
+<g class="pt"><title>0.90 floor, Jul 2019: precision 88.6%, recall 89.7%</title><rect x="142" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Aug 2019: precision 89.6%, recall 92.1%</title><rect x="169" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Sep 2019: precision 89.4%, recall 90.0%</title><rect x="196" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Oct 2019: precision 90.3%, recall 95.0%</title><rect x="223" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Nov 2019: precision 89.1%, recall 97.5%</title><rect x="250" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Dec 2019: precision 87.9%, recall 95.2%</title><rect x="277" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Jan 2020: precision 90.5%, recall 93.9%</title><rect x="304" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Feb 2020: precision 93.9%, recall 96.8%</title><rect x="331" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Mar 2020: precision 87.3%, recall 94.5%</title><rect x="358" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Apr 2020: precision 89.5%, recall 94.2%</title><rect x="385" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, May 2020: precision 91.1%, recall 97.8%</title><rect x="412" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Jun 2020: precision 90.8%, recall 95.3%</title><rect x="439" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Jul 2020: precision 79.4%, recall 93.9%</title><rect x="466" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Aug 2020: precision 95.7%, recall 93.9%</title><rect x="493" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Sep 2020: precision 80.5%, recall 96.8%</title><rect x="520" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Oct 2020: precision 93.0%, recall 95.2%</title><rect x="547" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Nov 2020: precision 84.1%, recall 97.0%</title><rect x="574" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<g class="pt"><title>0.90 floor, Dec 2020: precision 83.4%, recall 92.8%</title><rect x="601" y="126" width="24" height="25" rx="4" fill="var(--s1)"/></g>
+<text x="636" y="143" fill="var(--ink)">18/18</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>both at 70% or more</span><span><i style="border:2px solid var(--s3)"></i>one or both under</span></div>
+            <figcaption>Filled where precision and recall both reached 70 percent. The seasonal adjustment cleared 11 of 18 and landed within five points of its target in 3 of the 11 months it could be scored on, so I retired it. What does hold is margin. Pooled over the 18 months the 0.90 floor holds 88.8 percent precision and 94.6 percent recall at 9.3 alerts a day, and against the 0.70 floor it removes 1,637 of 2,207 false alerts and misses 123 more of the 4,767 frauds.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>threshold policy, 18 target months pooled</th><th>caught / missed / false alerts</th><th>precision (95% interval)</th><th>recall (95% interval)</th><th>months with both at 70% or more</th><th>lowest month precision</th><th>alerts a day</th><th>missed dollars</th></tr></thead><tbody><tr><td>validation floor 0.70</td><td>4,634 / 133 / 2,207</td><td>67.7% (66.0 to 69.6)</td><td>97.2% (96.6 to 97.7)</td><td>9 of 18</td><td>51.9%</td><td>12.5</td><td>$27,927</td></tr><tr><td>0.70 with the seasonal adjustment</td><td>4,627 / 140 / 2,081</td><td>69.0% (67.2 to 70.8)</td><td>97.1% (96.5 to 97.6)</td><td>11 of 18</td><td>50.1%</td><td>12.2</td><td>$29,258</td></tr><tr><td>9 alerts a day</td><td>4,345 / 422 / 677</td><td>86.5% (85.2 to 87.7)</td><td>91.1% (90.0 to 92.3)</td><td>16 of 18</td><td>66.7%</td><td>9.1</td><td>$140,835</td></tr><tr><td>validation floor 0.90 (chosen)</td><td>4,511 / 256 / 570</td><td>88.8% (87.6 to 89.8)</td><td>94.6% (93.8 to 95.4)</td><td>18 of 18</td><td>79.4%</td><td>9.3</td><td>$72,721</td></tr></tbody></table></div>
             </details>
           </figure>
+          <p>The 18 of 18 is in-sample for the floor, since I picked 0.90 from a grid of nine on these same months. Every floor on the grid from 0.85 up clears all 18, and the bootstrap interval on the lowest month's precision runs from 66.5 to 82.2 percent.</p>
         </div></li>
         <li><div>
           <h3>Seven wins that did not hold</h3>
-          <p>Five groups of settings were fixed before any experiment and never varied, among them the 24-hour burst window, the booster's four hyperparameters and the night hours. I changed one setting at a time from the deployed configuration, 30 alternatives in all, and ran the full procedure for each on December. Seven alternatives beat the default with intervals that exclude zero. Six gain precision, by 5.5 points for 600 iterations and by 3.8 to 6.5 for three of the night definitions, and 20 rows per leaf gains 2.1 points of recall.</p>
-          <p>A win on one month at one seed is the same kind of evidence that misled me on the seasonal threshold, so I tested the seven the way I tested the threshold. None of the seven holds. Over the 18 months every candidate's precision and recall difference from the default has an interval that includes zero, except one night definition, which loses half a point of recall. Refitting the deployed settings under five other seeds showed where the December wins came from. The seed only moves the 200,000-row subsample the booster bins on, and it moves December precision between 84.8 and 88.6 percent, which is the size of the gains the alternatives showed. I kept the deployed configuration and its seed, because picking the best of six seeds on December would be tuning on the test month.</p>
-          <p>The burst window is the one setting whose result holds. Over the 18 months the 6-hour window loses 4.0 points of recall and the 7-day window 3.2.</p>
+          <p>Five groups of settings were fixed before any experiment and never varied, among them the 24-hour burst window, the booster's four hyperparameters and the night hours. I changed one setting at a time from the deployed configuration, 30 alternatives in all, and seven beat the default on December with intervals that exclude zero. A win on one month at one seed is the same kind of evidence that misled me on the seasonal threshold, so I tested the seven the way I tested the threshold.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="sensitivity.png" width="1320" height="1155" alt="Two dot plots with interval whiskers for 30 alternative settings in five groups, December recall on the left and December precision on the right, as points from the default. Five orange points sit left of zero on recall, all of them burst windows, and seven orange points sit right of zero across the two panels. Most of the other points have whiskers that cross the centre line." loading="lazy"></div>
-            <figcaption>One alternative collapses, the 30-day sentinel, whose December average precision is 0.642. Under seeds 1 to 3 the same setting scores 0.955 to 0.958, so the collapse is one unlucky binning draw. The table reruns the backtest for the seven winners and two of the windows in my experiment environment, whose scikit-learn version differs from the container's.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 329" role="img" aria-labelledby="winTitle winDesc">
+<title id="winTitle">Seven settings that won on December and two burst windows, December against 18 months</title>
+<desc id="winDesc">Two panels of differences from the deployed configuration with 95 percent intervals. On December seven settings gain 1.8 to 6.5 points with intervals above zero. Over 18 months all seven sit on zero. The two shorter and longer burst windows lose recall in both panels.</desc>
+<text x="166" y="24" fill="var(--ink)" font-weight="700">December 2020</text>
+<line x1="188.6" y1="36" x2="188.6" y2="283" stroke="var(--line)"/>
+<text x="188.6" y="301" text-anchor="middle">-8</text>
+<line x1="233.7" y1="36" x2="233.7" y2="283" stroke="var(--line)"/>
+<text x="233.7" y="301" text-anchor="middle">-4</text>
+<line x1="278.9" y1="36" x2="278.9" y2="283" stroke="var(--line)"/>
+<text x="278.9" y="301" text-anchor="middle">0</text>
+<line x1="324" y1="36" x2="324" y2="283" stroke="var(--line)"/>
+<text x="324" y="301" text-anchor="middle">+4</text>
+<line x1="369.2" y1="36" x2="369.2" y2="283" stroke="var(--line)"/>
+<text x="369.2" y="301" text-anchor="middle">+8</text>
+<line x1="414.4" y1="36" x2="414.4" y2="283" stroke="var(--line)"/>
+<text x="414.4" y="301" text-anchor="middle">+12</text>
+<line x1="278.9" y1="36" x2="278.9" y2="283" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="154" y="53" text-anchor="end" fill="var(--ink)">night 23:00 to 02:59</text>
+<g class="pt"><title>night 23:00 to 02:59: +6.5, 95% interval +3.1 to +11.6</title><rect x="166" y="36" width="254" height="26" fill="transparent"/><circle cx="352.4" cy="49" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="313.6" y1="49" x2="410.1" y2="49" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="154" y="79" text-anchor="end" fill="var(--ink)">600 iterations</text>
+<g class="pt"><title>600 iterations: +5.5, 95% interval +2.7 to +9.7</title><rect x="166" y="62" width="254" height="26" fill="transparent"/><circle cx="341.3" cy="75" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="309.9" y1="75" x2="388.7" y2="75" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="154" y="105" text-anchor="end" fill="var(--ink)">night 21:00 to 02:59</text>
+<g class="pt"><title>night 21:00 to 02:59: +5.1, 95% interval +1.7 to +9.8</title><rect x="166" y="88" width="254" height="26" fill="transparent"/><circle cx="336.1" cy="101" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="298.5" y1="101" x2="389.6" y2="101" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="154" y="131" text-anchor="end" fill="var(--ink)">night 23:00 to 04:59</text>
+<g class="pt"><title>night 23:00 to 04:59: +3.8, 95% interval +0.4 to +8.0</title><rect x="166" y="114" width="254" height="26" fill="transparent"/><circle cx="321.4" cy="127" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="283.2" y1="127" x2="368.9" y2="127" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="154" y="157" text-anchor="end" fill="var(--ink)">no-history gap 1 day</text>
+<g class="pt"><title>no-history gap 1 day: +2.6, 95% interval +0.5 to +5.5</title><rect x="166" y="140" width="254" height="26" fill="transparent"/><circle cx="307.9" cy="153" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="284.6" y1="153" x2="341.2" y2="153" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="154" y="183" text-anchor="end" fill="var(--ink)">no-history gap 100 d</text>
+<g class="pt"><title>no-history gap 100 d: +1.8, 95% interval +0.1 to +4.5</title><rect x="166" y="166" width="254" height="26" fill="transparent"/><circle cx="299" cy="179" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="279.9" y1="179" x2="330" y2="179" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="154" y="209" text-anchor="end" fill="var(--ink)">20 rows per leaf</text>
+<g class="pt"><title>20 rows per leaf: +2.1, 95% interval +0.5 to +4.0</title><rect x="166" y="192" width="254" height="26" fill="transparent"/><circle cx="302" cy="205" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="284" y1="205" x2="324" y2="205" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="154" y="248" text-anchor="end" fill="var(--ink)">6-hour window</text>
+<g class="pt"><title>6-hour window: -4.6, 95% interval -8.4 to -0.8</title><rect x="166" y="231" width="254" height="26" fill="transparent"/><circle cx="226.8" cy="244" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><line x1="184.3" y1="244" x2="270.2" y2="244" stroke="var(--s3)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="154" y="274" text-anchor="end" fill="var(--ink)">7-day window</text>
+<g class="pt"><title>7-day window: -4.1, 95% interval -8.9 to -0.9</title><rect x="166" y="257" width="254" height="26" fill="transparent"/><circle cx="232.6" cy="270" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><line x1="178.1" y1="270" x2="269.3" y2="270" stroke="var(--s3)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="440" y="24" fill="var(--ink)" font-weight="700">18 months</text>
+<line x1="462.4" y1="36" x2="462.4" y2="283" stroke="var(--line)"/>
+<text x="462.4" y="301" text-anchor="middle">-8</text>
+<line x1="507.2" y1="36" x2="507.2" y2="283" stroke="var(--line)"/>
+<text x="507.2" y="301" text-anchor="middle">-4</text>
+<line x1="552" y1="36" x2="552" y2="283" stroke="var(--line)"/>
+<text x="552" y="301" text-anchor="middle">0</text>
+<line x1="596.8" y1="36" x2="596.8" y2="283" stroke="var(--line)"/>
+<text x="596.8" y="301" text-anchor="middle">+4</text>
+<line x1="641.6" y1="36" x2="641.6" y2="283" stroke="var(--line)"/>
+<text x="641.6" y="301" text-anchor="middle">+8</text>
+<line x1="686.4" y1="36" x2="686.4" y2="283" stroke="var(--line)"/>
+<text x="686.4" y="301" text-anchor="middle">+12</text>
+<line x1="552" y1="36" x2="552" y2="283" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<g class="pt"><title>night 23:00 to 02:59: -0.4, 95% interval -1.0 to +0.2</title><rect x="440" y="36" width="252" height="26" fill="transparent"/><circle cx="547.9" cy="49" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="541.1" y1="49" x2="554.5" y2="49" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>600 iterations: -0.1, 95% interval -0.6 to +0.4</title><rect x="440" y="62" width="252" height="26" fill="transparent"/><circle cx="550.3" cy="75" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="545.1" y1="75" x2="556" y2="75" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>night 21:00 to 02:59: -0.1, 95% interval -0.8 to +0.6</title><rect x="440" y="88" width="252" height="26" fill="transparent"/><circle cx="551.3" cy="101" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="543.4" y1="101" x2="558.7" y2="101" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>night 23:00 to 04:59: -0.1, 95% interval -0.9 to +0.6</title><rect x="440" y="114" width="252" height="26" fill="transparent"/><circle cx="550.4" cy="127" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="541.9" y1="127" x2="558.6" y2="127" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>no-history gap 1 day: +0.1, 95% interval -0.4 to +0.6</title><rect x="440" y="140" width="252" height="26" fill="transparent"/><circle cx="553" cy="153" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="547" y1="153" x2="558.7" y2="153" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>no-history gap 100 d: +0.2, 95% interval -0.2 to +0.6</title><rect x="440" y="166" width="252" height="26" fill="transparent"/><circle cx="554.7" cy="179" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="550.1" y1="179" x2="558.9" y2="179" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>20 rows per leaf: +0.1, 95% interval -0.2 to +0.4</title><rect x="440" y="192" width="252" height="26" fill="transparent"/><circle cx="552.9" cy="205" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="549.3" y1="205" x2="556.5" y2="205" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>6-hour window: -4.0, 95% interval -4.8 to -3.2</title><rect x="440" y="231" width="252" height="26" fill="transparent"/><circle cx="507.4" cy="244" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><line x1="498.4" y1="244" x2="516" y2="244" stroke="var(--s3)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>7-day window: -3.2, 95% interval -4.0 to -2.5</title><rect x="440" y="257" width="252" height="26" fill="transparent"/><circle cx="515.8" cy="270" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><line x1="506.8" y1="270" x2="523.7" y2="270" stroke="var(--s3)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="429" y="321" text-anchor="middle">points of precision, or of recall for the last three rows</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>better, interval excludes zero</span><span><i style="background:var(--s3)"></i>worse, interval excludes zero</span><span><i style="background:var(--s0)"></i>crosses zero</span></div>
+            <figcaption>None of the seven holds. Over the 18 months their differences sit on zero, and one night definition loses half a point of recall. The burst window is the one setting whose result holds, with the 6-hour window losing 4.0 points of recall and the 7-day window 3.2.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>setting, 18 target months at the 0.90 floor</th><th>caught / missed / false alerts</th><th>precision</th><th>recall</th><th>months with both at 70% or more</th><th>precision difference (95% interval)</th><th>recall difference (95% interval)</th></tr></thead><tbody><tr><td>default</td><td>4,525 / 242 / 529</td><td>89.5%</td><td>94.9%</td><td>18 of 18</td><td></td><td></td></tr><tr><td>600 iterations</td><td>4,530 / 237 / 538</td><td>89.4%</td><td>95.0%</td><td>18 of 18</td><td>-0.6 to +0.4</td><td>-0.1 to +0.4</td></tr><tr><td>20 rows per leaf</td><td>4,529 / 238 / 536</td><td>89.4%</td><td>95.0%</td><td>18 of 18</td><td>-0.7 to +0.4</td><td>-0.2 to +0.4</td></tr><tr><td>night 23:00 to 02:59</td><td>4,518 / 249 / 549</td><td>89.2%</td><td>94.8%</td><td>18 of 18</td><td>-1.0 to +0.2</td><td>-0.6 to +0.3</td></tr><tr><td>night 23:00 to 04:59</td><td>4,514 / 253 / 536</td><td>89.4%</td><td>94.7%</td><td>18 of 18</td><td>-0.9 to +0.6</td><td>-0.7 to +0.2</td></tr><tr><td>night 21:00 to 02:59</td><td>4,503 / 264 / 530</td><td>89.5%</td><td>94.5%</td><td>18 of 18</td><td>-0.8 to +0.6</td><td>-0.9 to -0.1</td></tr><tr><td>sentinel 1 day</td><td>4,532 / 235 / 525</td><td>89.6%</td><td>95.1%</td><td>18 of 18</td><td>-0.4 to +0.6</td><td>-0.2 to +0.4</td></tr><tr><td>sentinel 100 days</td><td>4,529 / 238 / 516</td><td>89.8%</td><td>95.0%</td><td>18 of 18</td><td>-0.2 to +0.6</td><td>-0.2 to +0.3</td></tr><tr><td>window 6 h</td><td>4,335 / 432 / 556</td><td>88.6%</td><td>90.9%</td><td>18 of 18</td><td>-1.8 to -0.1</td><td>-4.8 to -3.2</td></tr><tr><td>window 168 h</td><td>4,371 / 396 / 545</td><td>88.9%</td><td>91.7%</td><td>18 of 18</td><td>-1.6 to +0.3</td><td>-4.0 to -2.5</td></tr></tbody></table></div>
             </details>
           </figure>
+          <p>Refitting the deployed settings under five other seeds showed where the December wins came from. The seed only moves the 200,000-row subsample the booster bins on, and it moves December precision between 84.8 and 88.6 percent, which is the size of the gains the alternatives showed. I kept the deployed configuration and its seed, because picking the best of six seeds on December would be tuning on the test month.</p>
         </div></li>
         <li><div>
           <h3>Cards the model never trained on</h3>
-          <p>Every month in the backtest is unseen in time only, since all 750 cards in the data appear in training. I split the cards into five folds and reran the 18-month walk-forward with each fold's cards removed from every training set and from every validation month, then scored the held-out cards at the threshold the remaining cards set. A card the model never trained on costs 1.2 points of recall and no precision. The held-out cards run at 88.5 percent precision and 93.4 percent recall, and both metrics clear 70 percent in all 18 months. The model learned how fraud behaves on a card and not which cards had fraud.</p>
-          <p>The harder case is a customer who is new to the bank, whose card state starts empty. With the history starting on the first of the month the held-out cards run at 86.9 percent precision and 91.6 percent recall, again in 18 of 18 months. The cost sits in the first week, where the daytime runs at 69 percent on both metrics, under the requirement.</p>
+          <p>Every month in the backtest is unseen in time only, since all 750 cards in the data appear in training. I split the cards into five folds and reran the 18-month walk-forward with each fold's cards removed from every training set and from every validation month.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 202" role="img" aria-labelledby="holdTitle holdDesc">
+<title id="holdTitle">Precision and recall on cards the model never trained on</title>
+<desc id="holdDesc">Two panels with 95 percent intervals over five conditions. Precision stays between 86.7 and 88.8 percent. Recall falls from 94.6 for cards seen in training to 93.4 for held-out cards, 91.6 for new customers and 87.6 in a new customer&#x27;s first week.</desc>
+<text x="206" y="24" fill="var(--ink)">precision (%)</text>
+<line x1="252.8" y1="36" x2="252.8" y2="176" stroke="var(--line)"/>
+<text x="252.8" y="194" text-anchor="middle">85</text>
+<line x1="330.8" y1="36" x2="330.8" y2="176" stroke="var(--line)"/>
+<text x="330.8" y="194" text-anchor="middle">90</text>
+<line x1="408.8" y1="36" x2="408.8" y2="176" stroke="var(--line)"/>
+<text x="408.8" y="194" text-anchor="middle">95</text>
+<text x="194" y="54" text-anchor="end" fill="var(--ink)">cards seen in training</text>
+<g class="pt"><title>cards seen in training: 88.8, 95% interval 87.6 to 89.8</title><rect x="206" y="36" width="234" height="28" fill="transparent"/><circle cx="311.8" cy="50" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="293.6" y1="50" x2="328.3" y2="50" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="194" y="82" text-anchor="end" fill="var(--ink)">card held out</text>
+<g class="pt"><title>card held out: 88.5, 95% interval 87.3 to 89.5</title><rect x="206" y="64" width="234" height="28" fill="transparent"/><circle cx="306.8" cy="78" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="289.1" y1="78" x2="323.7" y2="78" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="194" y="110" text-anchor="end" fill="var(--ink)">held out, no customer row</text>
+<g class="pt"><title>held out, no customer row: 88.7, 95% interval 87.4 to 89.8</title><rect x="206" y="92" width="234" height="28" fill="transparent"/><circle cx="309.8" cy="106" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="290.9" y1="106" x2="327.6" y2="106" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="194" y="138" text-anchor="end" fill="var(--ink)">held out, new customer</text>
+<g class="pt"><title>held out, new customer: 86.9, 95% interval 85.6 to 88.1</title><rect x="206" y="120" width="234" height="28" fill="transparent"/><circle cx="281.7" cy="134" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="262.6" y1="134" x2="301.1" y2="134" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="194" y="166" text-anchor="end" fill="var(--ink)">new customer, first week</text>
+<g class="pt"><title>new customer, first week: 86.7, 95% interval 83.6 to 89.3</title><rect x="206" y="148" width="234" height="28" fill="transparent"/><circle cx="279.7" cy="162" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="231" y1="162" x2="320" y2="162" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="458" y="24" fill="var(--ink)">recall (%)</text>
+<line x1="504.8" y1="36" x2="504.8" y2="176" stroke="var(--line)"/>
+<text x="504.8" y="194" text-anchor="middle">85</text>
+<line x1="582.8" y1="36" x2="582.8" y2="176" stroke="var(--line)"/>
+<text x="582.8" y="194" text-anchor="middle">90</text>
+<line x1="660.8" y1="36" x2="660.8" y2="176" stroke="var(--line)"/>
+<text x="660.8" y="194" text-anchor="middle">95</text>
+<g class="pt"><title>cards seen in training: 94.6, 95% interval 93.8 to 95.4</title><rect x="458" y="36" width="234" height="28" fill="transparent"/><circle cx="655" cy="50" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="641.7" y1="50" x2="667.4" y2="50" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>card held out: 93.4, 95% interval 92.3 to 94.4</title><rect x="458" y="64" width="234" height="28" fill="transparent"/><circle cx="636" cy="78" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="618.1" y1="78" x2="651.8" y2="78" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>held out, no customer row: 90.0, 95% interval 88.9 to 91.0</title><rect x="458" y="92" width="234" height="28" fill="transparent"/><circle cx="582.7" cy="106" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="566.1" y1="106" x2="597.8" y2="106" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>held out, new customer: 91.6, 95% interval 90.4 to 92.7</title><rect x="458" y="120" width="234" height="28" fill="transparent"/><circle cx="607.9" cy="134" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="588.6" y1="134" x2="624.7" y2="134" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="pt"><title>new customer, first week: 87.6, 95% interval 84.4 to 90.0</title><rect x="458" y="148" width="234" height="28" fill="transparent"/><circle cx="545.3" cy="162" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="495.4" y1="162" x2="583.1" y2="162" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>held-out cards</span><span><i style="background:var(--s0)"></i>cards in training</span></div>
+            <figcaption>A card the model never trained on costs 1.2 points of recall and no precision, and both metrics clear 70 percent in all 18 months. The model learned how fraud behaves on a card and not which cards had fraud. The harder case is a customer who is new to the bank, whose card state starts empty. The cost sits in the first week, where the daytime runs at 69 percent on both metrics, under the requirement.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>condition</th><th>precision (95% interval)</th><th>recall (95% interval)</th><th>months with both at 70% or more</th></tr></thead><tbody><tr><td>cards seen in training</td><td>88.8 (87.6 to 89.8)</td><td>94.6 (93.8 to 95.4)</td><td>18 of 18</td></tr><tr><td>card held out</td><td>88.5 (87.3 to 89.5)</td><td>93.4 (92.3 to 94.4)</td><td>18 of 18</td></tr><tr><td>held out, no customer row</td><td>88.7 (87.4 to 89.8)</td><td>90.0 (88.9 to 91.0)</td><td>18 of 18</td></tr><tr><td>held out, new customer</td><td>86.9 (85.6 to 88.1)</td><td>91.6 (90.4 to 92.7)</td><td>18 of 18</td></tr><tr><td>new customer, first week</td><td>86.7 (83.6 to 89.3)</td><td>87.6 (84.4 to 90.0)</td><td>16 of 18</td></tr></tbody></table></div>
+            </details>
+          </figure>
         </div></li>
         <li><div>
           <h3>Monitoring calibrated on one month</h3>
-          <p>I had calibrated the drift trigger on one month, the mistake the threshold backtest is about. The service reports a population stability index of the week's scores against the validation month's score histogram, on 14 bins spaced on a log scale. On December a population of new cards read 0.149, and I set the trigger at 0.10. Replayed over all 18 months, the 0.10 trigger never fires on a normal week and misses most of what it is there for. With every card treated as new it fires in the first week of 2 of the 18 months, and with no customer row in none. A two-sample Kolmogorov-Smirnov test on the scores at p under 0.05 fails the other way and fires on 71 of the 72 normal weeks. A week holds about 15,000 scores, and at that size any difference is significant.</p>
-          <p>The test works on the inputs. Eight inputs hold still, with a largest statistic of 0.020 in 72 weeks, and the seven card counters follow the month's volume, so I watch the eight. At a cutoff of 0.03 the input test has no false alarm in 72 normal weeks. It catches a missing customer row, a missing category and a card with no history in the first week of all 18 months once 5 percent of cards are affected. The case the stable inputs miss is a card whose history starts with the month.</p>
+          <p>I had calibrated the drift trigger on one month, the mistake the threshold backtest is about. The service reports a population stability index of the week's scores against the validation month's, and I had set the trigger at 0.10 from December alone. Replayed over all 18 months it never fires on a normal week and misses most of what it is there for.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 192" role="img" aria-labelledby="detTitle detDesc">
+<title id="detTitle">Months in which each detector caught an input failure in its first week</title>
+<desc id="detDesc">Four input failures. The score PSI, with every card affected, catches 0, 2, 10 and 1 of 18 months. The test on stable inputs, with only 5 percent of cards affected, catches 18 of 18 for the first three and none for a history that starts this month.</desc>
+<text x="206" y="24" fill="var(--ink)">months caught in the first week, of 18</text>
+<line x1="206" y1="38" x2="206" y2="166" stroke="var(--line)"/>
+<text x="206" y="184" text-anchor="middle">0</text>
+<line x1="357.3" y1="38" x2="357.3" y2="166" stroke="var(--line)"/>
+<text x="357.3" y="184" text-anchor="middle">6</text>
+<line x1="508.7" y1="38" x2="508.7" y2="166" stroke="var(--line)"/>
+<text x="508.7" y="184" text-anchor="middle">12</text>
+<line x1="660" y1="38" x2="660" y2="166" stroke="var(--line)"/>
+<text x="660" y="184" text-anchor="middle">18</text>
+<text x="194" y="58" text-anchor="end" fill="var(--ink)">no customer row</text>
+<g class="pt"><title>no customer row: score PSI, all cards affected 0, input test, 5% of cards affected 18</title><rect x="206" y="38" width="454" height="32" fill="transparent"/><line x1="206" y1="54" x2="660" y2="54" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="206" cy="54" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="660" cy="54" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="194" y="90" text-anchor="end" fill="var(--ink)">cards with no history</text>
+<g class="pt"><title>cards with no history: score PSI, all cards affected 2, input test, 5% of cards affected 18</title><rect x="206" y="70" width="454" height="32" fill="transparent"/><line x1="256.4" y1="86" x2="660" y2="86" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="256.4" cy="86" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="660" cy="86" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="194" y="122" text-anchor="end" fill="var(--ink)">category missing</text>
+<g class="pt"><title>category missing: score PSI, all cards affected 10, input test, 5% of cards affected 18</title><rect x="206" y="102" width="454" height="32" fill="transparent"/><line x1="458.2" y1="118" x2="660" y2="118" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="458.2" cy="118" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="660" cy="118" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="194" y="154" text-anchor="end" fill="var(--ink)">history starts this month</text>
+<g class="pt"><title>history starts this month: score PSI, all cards affected 1, input test, 5% of cards affected 0</title><rect x="206" y="134" width="454" height="32" fill="transparent"/><line x1="206" y1="150" x2="231.2" y2="150" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="231.2" cy="150" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="206" cy="150" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>test on stable inputs</span><span><i style="background:var(--s3)"></i>PSI on the scores</span></div>
+            <figcaption>The score PSI gets the easy version, with every card affected, and still misses. A test on the eight inputs that hold still, at a KS statistic of 0.03, catches three of the four failures in the first week of all 18 months once 5 percent of cards are affected, with no false alarm in 72 normal weeks. What it misses is a card whose history starts with the month.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>input failure</th><th>score PSI over 0.10, all cards affected</th><th>input KS over 0.03, 5% of cards affected</th></tr></thead><tbody><tr><td>no customer row</td><td>0 of 18</td><td>18 of 18</td></tr><tr><td>cards with no history</td><td>2 of 18</td><td>18 of 18</td></tr><tr><td>category missing</td><td>10 of 18</td><td>18 of 18</td></tr><tr><td>history starts this month</td><td>1 of 18</td><td>0 of 18</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <p>A two-sample Kolmogorov-Smirnov test on the scores at p under 0.05 fails the other way and fires on 71 of the 72 normal weeks, because a week holds about 15,000 scores and at that size any difference is significant.</p>
         </div></li>
         <li><div>
           <h3>Testing the service</h3>
-          <p>The load test replays December's transactions through the prediction endpoint in the container, at arrival rates from one to 4,000 times December's 3,600 a day. At ten times December's rate a request takes 28 milliseconds at the median and 46 at the 95th percentile. The service saturates at 36 requests a second, after which requests queue and none fails. A forced restart at ten times December's rate cost 2.6 requests on average.</p>
-          <p>I also ran seven metamorphic relations on 5,195 December requests. The five equalities hold exactly. Tripling the amount with everything else fixed should never lower a score, and it lowers the score on 72 rows, 42 of them fraud, and loses 22 fraud alerts. The booster learned the amount bands this data's fraud sits in and not that a larger purchase is riskier. A monotonic constraint on the amount features would enforce the relation, and I would judge it walk-forward before shipping it.</p>
+          <p>The load test replays December's transactions through the prediction endpoint in the container, at arrival rates from one to 4,000 times December's 3,600 a day.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 306" role="img" aria-labelledby="loadTitle loadDesc">
+<title id="loadTitle">Prediction latency against arrival rate</title>
+<desc id="loadDesc">Median and 95th percentile latency on a log axis. Both hold near 28 and 46 milliseconds from one to ten times December&#x27;s rate, reach 47 and 144 at 500 times, and jump to 6.9 and 13.2 seconds at 1,000 times, where arrivals pass the 36 requests a second the service can handle.</desc>
+<line x1="64" y1="260" x2="560" y2="260" stroke="var(--line)"/>
+<text x="56" y="264" text-anchor="end">10 ms</text>
+<line x1="64" y1="193.4" x2="560" y2="193.4" stroke="var(--line)"/>
+<text x="56" y="197.4" text-anchor="end">100 ms</text>
+<line x1="64" y1="126.7" x2="560" y2="126.7" stroke="var(--line)"/>
+<text x="56" y="130.7" text-anchor="end">1 s</text>
+<line x1="64" y1="60.1" x2="560" y2="60.1" stroke="var(--line)"/>
+<text x="56" y="64.1" text-anchor="end">10 s</text>
+<text x="64" y="26" fill="var(--ink)">time per prediction (log scale)</text>
+<text x="113.6" y="278" text-anchor="middle">1x</text>
+<text x="212.8" y="278" text-anchor="middle">10x</text>
+<text x="312" y="278" text-anchor="middle">100x</text>
+<text x="411.2" y="278" text-anchor="middle">500x</text>
+<text x="510.4" y="278" text-anchor="middle">1,000x</text>
+<text x="312" y="298" text-anchor="middle">arrival rate, as a multiple of December&#x27;s 3,600 a day</text>
+<path d="M113.6 215.4 L212.8 215.8 L312 209.3 L411.2 182.7 L510.4 52.1" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M113.6 230.5 L212.8 230.4 L312 230.4 L411.2 215.4 L510.4 71" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>1x December at 0.042 requests a second: 95th percentile 47 ms, median 28 ms</title><rect x="64" y="40" width="99.2" height="220" fill="transparent"/><line class="xh" x1="113.6" y1="40" x2="113.6" y2="260" stroke="var(--line-2)"/><circle cx="113.6" cy="215.4" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="113.6" cy="230.5" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>10x December at 0.42 requests a second: 95th percentile 46 ms, median 28 ms</title><rect x="163.2" y="40" width="99.2" height="220" fill="transparent"/><line class="xh" x1="212.8" y1="40" x2="212.8" y2="260" stroke="var(--line-2)"/><circle cx="212.8" cy="215.8" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="212.8" cy="230.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>100x December at 4.2 requests a second: 95th percentile 58 ms, median 28 ms</title><rect x="262.4" y="40" width="99.2" height="220" fill="transparent"/><line class="xh" x1="312" y1="40" x2="312" y2="260" stroke="var(--line-2)"/><circle cx="312" cy="209.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="312" cy="230.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>500x December at 21 requests a second: 95th percentile 144 ms, median 47 ms</title><rect x="361.6" y="40" width="99.2" height="220" fill="transparent"/><line class="xh" x1="411.2" y1="40" x2="411.2" y2="260" stroke="var(--line-2)"/><circle cx="411.2" cy="182.7" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="411.2" cy="215.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1,000x December at 42 requests a second: 95th percentile 13.2 s, median 6.9 s</title><rect x="460.8" y="40" width="99.2" height="220" fill="transparent"/><line class="xh" x1="510.4" y1="40" x2="510.4" y2="260" stroke="var(--line-2)"/><circle cx="510.4" cy="52.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="510.4" cy="71" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="522.4" y="56.1" fill="var(--ink)">95th percentile</text>
+<text x="522.4" y="75" fill="var(--ink)">median</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>median</span><span><i style="background:var(--s2)"></i>95th percentile</span></div>
+            <figcaption>At ten times December's rate a request takes 28 milliseconds at the median and 46 at the 95th percentile. The service saturates at 36 requests a second, after which requests queue and none fails. A forced restart at ten times December's rate cost 2.6 requests on average.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>arrival rate</th><th>requests a second</th><th>median</th><th>95th percentile</th></tr></thead><tbody><tr><td>1x</td><td>0.04</td><td>28 ms</td><td>47 ms</td></tr><tr><td>10x</td><td>0.42</td><td>28 ms</td><td>46 ms</td></tr><tr><td>100x</td><td>4.17</td><td>28 ms</td><td>58 ms</td></tr><tr><td>500x</td><td>20.83</td><td>47 ms</td><td>144 ms</td></tr><tr><td>1000x</td><td>41.66</td><td>6,855 ms</td><td>13,161 ms</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <p>I also ran seven metamorphic relations on 5,195 December requests. The five equalities hold exactly. Tripling the amount with everything else fixed should never lower a score, and it lowers the score on 72 rows, 42 of them fraud, and loses 22 fraud alerts. A monotonic constraint on the amount features would enforce the relation, and I would judge it walk-forward before shipping it.</p>
         </div></li>
       </ol>
     </div>
@@ -262,7 +830,7 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="/assets/js/site.js?v=13"></script>
+  <script src="/assets/js/site.js?v=14"></script>
   <script src="/assets/js/cloud.js?v=16"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ac6ab22aec3742cb8ddcc6eb8bf73f12"}'></script>
 </body>

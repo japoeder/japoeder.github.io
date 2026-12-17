@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter+Tight:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/fabric.css?v=25">
+  <link rel="stylesheet" href="/assets/css/fabric.css?v=26">
 </head>
 <body>
 
@@ -107,10 +107,161 @@
       <ol class="case-steps">
         <li><div>
           <h3>Splitting by time</h3>
-          <p>I looked at how ratings arrive before I chose a split. Of the 943 users, 52.8 percent gave every rating inside one hour and 67.7 percent inside one day, so this log is a stream of onboarding sessions. With the cut at 1 March 1998, 207 of the 327 users in the test window are new and they supply 82.7 percent of its ratings. The starting code splits 80/20 at random, and in that split 97.9 percent of the test ratings were made before some training rating by the same user. The random split puts collaborative filtering 0.112 RMSE ahead of the rules-based filter where the time split puts the gap at 0.034, so a decision made on it would overstate what personalization buys by a factor of three. From there on I used three views of the log. The first is a split by time with six monthly folds, the second replays each month's new users from their first rating, and the third holds out whole movies in five folds.</p>
+          <p>I looked at how ratings arrive before I chose a split. This log is a stream of onboarding sessions, and a random split hides that. I used three views of it from there on. The first is a split by time with six monthly folds, the second replays each month's new users from their first rating, and the third holds out whole movies in five folds.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="arrival.png" width="1632" height="553" alt="Two charts. Left, the cumulative share of users against the time between a user's first and last rating on a log axis, passing one half near one hour and two thirds near one day. Right, bars of the share of each week's ratings that come from users who joined that week, mostly between 0.6 and 0.9." loading="lazy"></div>
-            <figcaption>Half the users are finished within an hour, and in a typical week 60 to 90 percent of the ratings come from users who joined that week. An evaluation that scores only users seen in training would be reporting on a sixth of the traffic.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 318" role="img" aria-labelledby="arrTitle arrDesc">
+<title id="arrTitle">Share of users against the time between their first and last rating</title>
+<desc id="arrDesc">A cumulative line on a log time axis. It passes 52.8 percent at one hour and 67.7 percent at one day, then climbs slowly to the full 943 users.</desc>
+<line x1="48" y1="270" x2="682" y2="270" stroke="var(--line)"/>
+<text x="40" y="274" text-anchor="end">0%</text>
+<line x1="48" y1="212.5" x2="682" y2="212.5" stroke="var(--line)"/>
+<text x="40" y="216.5" text-anchor="end">25%</text>
+<line x1="48" y1="155" x2="682" y2="155" stroke="var(--line)"/>
+<text x="40" y="159" text-anchor="end">50%</text>
+<line x1="48" y1="97.5" x2="682" y2="97.5" stroke="var(--line)"/>
+<text x="40" y="101.5" text-anchor="end">75%</text>
+<line x1="48" y1="40" x2="682" y2="40" stroke="var(--line)"/>
+<text x="40" y="44" text-anchor="end">100%</text>
+<text x="48" y="26" fill="var(--ink)">users whose ratings all fall inside this span</text>
+<path d="M48 270 L69.4 269.8 L90.7 269.3 L112.1 266.8 L133.5 255.9 L154.9 236.3 L176.2 212.7 L197.6 184.9 L219 165.6 L240.3 148.5 L261.7 137.3 L283.1 131 L304.4 126.6 L325.8 123.9 L347.2 120.2 L368.6 118.8 L389.9 117.3 L411.3 112.2 L432.7 110.5 L454 107.6 L475.4 103.7 L496.8 100.7 L518.2 97.1 L539.5 93.4 L560.9 87.6 L582.3 82.9 L603.6 77.3 L625 69.8 L646.4 62.4 L667.8 49.3 L682 40" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>1 minutes: users done 0%</title><rect x="40" y="40" width="18.7" height="230" fill="transparent"/><line class="xh" x1="48" y1="40" x2="48" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="48" cy="270" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2 minutes: users done 0%</title><rect x="58.7" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="69.4" y1="40" x2="69.4" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="69.4" cy="269.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 minutes: users done 0%</title><rect x="80.1" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="90.7" y1="40" x2="90.7" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="90.7" cy="269.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 minutes: users done 1%</title><rect x="101.4" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="112.1" y1="40" x2="112.1" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="112.1" cy="266.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>8 minutes: users done 6%</title><rect x="122.8" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="133.5" y1="40" x2="133.5" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="133.5" cy="255.9" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>11 minutes: users done 15%</title><rect x="144.2" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="154.9" y1="40" x2="154.9" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="154.9" cy="236.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>17 minutes: users done 25%</title><rect x="165.5" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="176.2" y1="40" x2="176.2" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="176.2" cy="212.7" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>26 minutes: users done 37%</title><rect x="186.9" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="197.6" y1="40" x2="197.6" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="197.6" cy="184.9" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>40 minutes: users done 45%</title><rect x="208.3" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="219" y1="40" x2="219" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="219" cy="165.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1 hours: users done 53%</title><rect x="229.7" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="240.3" y1="40" x2="240.3" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="240.3" cy="148.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2 hours: users done 58%</title><rect x="251" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="261.7" y1="40" x2="261.7" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="261.7" cy="137.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2 hours: users done 60%</title><rect x="272.4" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="283.1" y1="40" x2="283.1" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="283.1" cy="131" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 hours: users done 62%</title><rect x="293.8" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="304.4" y1="40" x2="304.4" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="304.4" cy="126.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 hours: users done 64%</title><rect x="315.1" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="325.8" y1="40" x2="325.8" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="325.8" cy="123.9" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>8 hours: users done 65%</title><rect x="336.5" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="347.2" y1="40" x2="347.2" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="347.2" cy="120.2" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>12 hours: users done 66%</title><rect x="357.9" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="368.6" y1="40" x2="368.6" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="368.6" cy="118.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>18 hours: users done 66%</title><rect x="379.2" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="389.9" y1="40" x2="389.9" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="389.9" cy="117.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>28 hours: users done 69%</title><rect x="400.6" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="411.3" y1="40" x2="411.3" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="411.3" cy="112.2" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>42 hours: users done 69%</title><rect x="422" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="432.7" y1="40" x2="432.7" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="432.7" cy="110.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 days: users done 71%</title><rect x="443.4" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="454" y1="40" x2="454" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="454" cy="107.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>4 days: users done 72%</title><rect x="464.7" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="475.4" y1="40" x2="475.4" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="475.4" cy="103.7" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>6 days: users done 74%</title><rect x="486.1" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="496.8" y1="40" x2="496.8" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="496.8" cy="100.7" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>9 days: users done 75%</title><rect x="507.5" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="518.2" y1="40" x2="518.2" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="518.2" cy="97.1" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>14 days: users done 77%</title><rect x="528.8" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="539.5" y1="40" x2="539.5" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="539.5" cy="93.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>21 days: users done 79%</title><rect x="550.2" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="560.9" y1="40" x2="560.9" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="560.9" cy="87.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>32 days: users done 81%</title><rect x="571.6" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="582.3" y1="40" x2="582.3" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="582.3" cy="82.9" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>48 days: users done 84%</title><rect x="593" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="603.6" y1="40" x2="603.6" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="603.6" cy="77.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>73 days: users done 87%</title><rect x="614.3" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="625" y1="40" x2="625" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="625" cy="69.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>110 days: users done 90%</title><rect x="635.7" y="40" width="21.4" height="230" fill="transparent"/><line class="xh" x1="646.4" y1="40" x2="646.4" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="646.4" cy="62.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>167 days: users done 96%</title><rect x="657.1" y="40" width="17.8" height="230" fill="transparent"/><line class="xh" x1="667.8" y1="40" x2="667.8" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="667.8" cy="49.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>220 days: users done 100%</title><rect x="674.9" y="40" width="15.1" height="230" fill="transparent"/><line class="xh" x1="682" y1="40" x2="682" y2="270" stroke="var(--line-2)"/><circle class="xd" cx="682" cy="40" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<line x1="240.2" y1="270" x2="240.2" y2="148.5" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="240.2" cy="148.5" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/>
+<text x="230.2" y="138.5" text-anchor="end" fill="var(--ink)">1 hour, 52.8%</text>
+<line x1="404" y1="270" x2="404" y2="114.4" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="404" cy="114.4" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/>
+<text x="394" y="104.4" text-anchor="end" fill="var(--ink)">1 day, 67.7%</text>
+<text x="147.9" y="288" text-anchor="middle">10 min</text>
+<text x="240.2" y="288" text-anchor="middle">1 hour</text>
+<text x="404" y="288" text-anchor="middle">1 day</text>
+<text x="504.3" y="288" text-anchor="middle">1 week</text>
+<text x="615" y="288" text-anchor="middle">2 months</text>
+<text x="365" y="310" text-anchor="middle">time between a user&#x27;s first and last rating (log scale)</text>
+</svg></div>
+            <figcaption>Of the 943 users, 52.8 percent gave every rating inside one hour and 67.7 percent inside one day. Most of what a recommender learns about a user here, it learns in a single sitting.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>time between first and last rating</th><th>share of users</th></tr></thead><tbody><tr><td>under 1 hour</td><td>52.8</td></tr><tr><td>under 1 day</td><td>67.7</td></tr><tr><td>under 1 week</td><td>74.2</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 226" role="img" aria-labelledby="wkTitle wkDesc">
+<title id="wkTitle">Share of each week&#x27;s ratings from users who joined that week</title>
+<desc id="wkDesc">Thirty-one weekly bars from September 1997 to April 1998. Most sit between 60 and 93 percent and only two weeks fall under half.</desc>
+<line x1="48" y1="200" x2="682" y2="200" stroke="var(--line)"/>
+<text x="40" y="204" text-anchor="end">0%</text>
+<line x1="48" y1="160" x2="682" y2="160" stroke="var(--line)"/>
+<text x="40" y="164" text-anchor="end">25%</text>
+<line x1="48" y1="120" x2="682" y2="120" stroke="var(--line)"/>
+<text x="40" y="124" text-anchor="end">50%</text>
+<line x1="48" y1="80" x2="682" y2="80" stroke="var(--line)"/>
+<text x="40" y="84" text-anchor="end">75%</text>
+<line x1="48" y1="40" x2="682" y2="40" stroke="var(--line)"/>
+<text x="40" y="44" text-anchor="end">100%</text>
+<text x="48" y="26" fill="var(--ink)">ratings from users who joined that week</text>
+<g class="pt"><title>week of 20 Sep 1997: new users&#x27; share 100%</title><rect x="48" y="40" width="20.5" height="160" fill="transparent"/><path d="M50.7 200v-156a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v156z" fill="var(--s1)"/></g>
+<text x="58.2" y="218" text-anchor="middle">20 Sep</text>
+<g class="pt"><title>week of 27 Sep 1997: new users&#x27; share 67%</title><rect x="68.5" y="40" width="20.5" height="160" fill="transparent"/><path d="M71.2 200v-102.8a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v102.8z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 4 Oct 1997: new users&#x27; share 83%</title><rect x="88.9" y="40" width="20.5" height="160" fill="transparent"/><path d="M91.6 200v-128.7a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v128.7z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 11 Oct 1997: new users&#x27; share 91%</title><rect x="109.4" y="40" width="20.5" height="160" fill="transparent"/><path d="M112.1 200v-142.1a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v142.1z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 18 Oct 1997: new users&#x27; share 69%</title><rect x="129.8" y="40" width="20.5" height="160" fill="transparent"/><path d="M132.5 200v-106.4a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v106.4z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 25 Oct 1997: new users&#x27; share 61%</title><rect x="150.3" y="40" width="20.5" height="160" fill="transparent"/><path d="M153 200v-93.9a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v93.9z" fill="var(--s1)"/></g>
+<text x="160.5" y="218" text-anchor="middle">25 Oct</text>
+<g class="pt"><title>week of 1 Nov 1997: new users&#x27; share 82%</title><rect x="170.7" y="40" width="20.5" height="160" fill="transparent"/><path d="M173.4 200v-126.4a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v126.4z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 8 Nov 1997: new users&#x27; share 92%</title><rect x="191.2" y="40" width="20.5" height="160" fill="transparent"/><path d="M193.9 200v-142.6a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v142.6z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 15 Nov 1997: new users&#x27; share 88%</title><rect x="211.6" y="40" width="20.5" height="160" fill="transparent"/><path d="M214.3 200v-137.4a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v137.4z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 22 Nov 1997: new users&#x27; share 80%</title><rect x="232.1" y="40" width="20.5" height="160" fill="transparent"/><path d="M234.8 200v-123.7a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v123.7z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 29 Nov 1997: new users&#x27; share 70%</title><rect x="252.5" y="40" width="20.5" height="160" fill="transparent"/><path d="M255.2 200v-108.4a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v108.4z" fill="var(--s1)"/></g>
+<text x="262.7" y="218" text-anchor="middle">29 Nov</text>
+<g class="pt"><title>week of 6 Dec 1997: new users&#x27; share 73%</title><rect x="273" y="40" width="20.5" height="160" fill="transparent"/><path d="M275.7 200v-112.8a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v112.8z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 13 Dec 1997: new users&#x27; share 74%</title><rect x="293.4" y="40" width="20.5" height="160" fill="transparent"/><path d="M296.1 200v-114.9a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v114.9z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 20 Dec 1997: new users&#x27; share 88%</title><rect x="313.9" y="40" width="20.5" height="160" fill="transparent"/><path d="M316.6 200v-136.1a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v136.1z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 27 Dec 1997: new users&#x27; share 91%</title><rect x="334.3" y="40" width="20.5" height="160" fill="transparent"/><path d="M337 200v-142.2a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v142.2z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 3 Jan 1998: new users&#x27; share 81%</title><rect x="354.8" y="40" width="20.5" height="160" fill="transparent"/><path d="M357.5 200v-125.6a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v125.6z" fill="var(--s1)"/></g>
+<text x="365" y="218" text-anchor="middle">3 Jan</text>
+<g class="pt"><title>week of 10 Jan 1998: new users&#x27; share 71%</title><rect x="375.2" y="40" width="20.5" height="160" fill="transparent"/><path d="M378 200v-110a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v110z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 17 Jan 1998: new users&#x27; share 72%</title><rect x="395.7" y="40" width="20.5" height="160" fill="transparent"/><path d="M398.4 200v-111.8a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v111.8z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 24 Jan 1998: new users&#x27; share 87%</title><rect x="416.1" y="40" width="20.5" height="160" fill="transparent"/><path d="M418.9 200v-135.3a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v135.3z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 31 Jan 1998: new users&#x27; share 75%</title><rect x="436.6" y="40" width="20.5" height="160" fill="transparent"/><path d="M439.3 200v-116.4a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v116.4z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 7 Feb 1998: new users&#x27; share 84%</title><rect x="457" y="40" width="20.5" height="160" fill="transparent"/><path d="M459.8 200v-130.3a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v130.3z" fill="var(--s1)"/></g>
+<text x="467.3" y="218" text-anchor="middle">7 Feb</text>
+<g class="pt"><title>week of 14 Feb 1998: new users&#x27; share 93%</title><rect x="477.5" y="40" width="20.5" height="160" fill="transparent"/><path d="M480.2 200v-145.5a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v145.5z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 21 Feb 1998: new users&#x27; share 82%</title><rect x="497.9" y="40" width="20.5" height="160" fill="transparent"/><path d="M500.7 200v-127.5a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v127.5z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 28 Feb 1998: new users&#x27; share 64%</title><rect x="518.4" y="40" width="20.5" height="160" fill="transparent"/><path d="M521.1 200v-98.1a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v98.1z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 7 Mar 1998: new users&#x27; share 49%</title><rect x="538.8" y="40" width="20.5" height="160" fill="transparent"/><path d="M541.6 200v-73.8a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v73.8z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 14 Mar 1998: new users&#x27; share 83%</title><rect x="559.3" y="40" width="20.5" height="160" fill="transparent"/><path d="M562 200v-128.8a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v128.8z" fill="var(--s1)"/></g>
+<text x="569.5" y="218" text-anchor="middle">14 Mar</text>
+<g class="pt"><title>week of 21 Mar 1998: new users&#x27; share 91%</title><rect x="579.7" y="40" width="20.5" height="160" fill="transparent"/><path d="M582.5 200v-142.3a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v142.3z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 28 Mar 1998: new users&#x27; share 93%</title><rect x="600.2" y="40" width="20.5" height="160" fill="transparent"/><path d="M602.9 200v-144.6a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v144.6z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 4 Apr 1998: new users&#x27; share 66%</title><rect x="620.6" y="40" width="20.5" height="160" fill="transparent"/><path d="M623.4 200v-100.9a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v100.9z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 11 Apr 1998: new users&#x27; share 63%</title><rect x="641.1" y="40" width="20.5" height="160" fill="transparent"/><path d="M643.8 200v-96.5a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v96.5z" fill="var(--s1)"/></g>
+<g class="pt"><title>week of 18 Apr 1998: new users&#x27; share 34%</title><rect x="661.5" y="40" width="20.5" height="160" fill="transparent"/><path d="M664.3 200v-50.6a4 4 0 0 1 4 -4h7a4 4 0 0 1 4 4v50.6z" fill="var(--s1)"/></g>
+<text x="671.8" y="218" text-anchor="middle">18 Apr</text>
+</svg></div>
+            <figcaption>In a typical week 60 to 90 percent of the ratings come from users who joined that week. With the cut at 1 March 1998, 207 of the 327 users in the test window are new and they supply 82.7 percent of its ratings, so an evaluation that scores only users seen in training would be reporting on a sixth of the traffic.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>week of</th><th>ratings</th><th>share from users who joined that week</th></tr></thead><tbody><tr><td>1997-09-20</td><td>4,885</td><td>100.0</td></tr><tr><td>1997-09-27</td><td>3,143</td><td>66.7</td></tr><tr><td>1997-10-04</td><td>2,862</td><td>82.9</td></tr><tr><td>1997-10-11</td><td>2,488</td><td>91.3</td></tr><tr><td>1997-10-18</td><td>1,679</td><td>69.0</td></tr><tr><td>1997-10-25</td><td>1,900</td><td>61.2</td></tr><tr><td>1997-11-01</td><td>2,386</td><td>81.5</td></tr><tr><td>1997-11-08</td><td>9,080</td><td>91.6</td></tr><tr><td>1997-11-15</td><td>7,024</td><td>88.4</td></tr><tr><td>1997-11-22</td><td>4,078</td><td>79.8</td></tr><tr><td>1997-11-29</td><td>3,283</td><td>70.2</td></tr><tr><td>1997-12-06</td><td>1,887</td><td>73.0</td></tr><tr><td>1997-12-13</td><td>3,985</td><td>74.3</td></tr><tr><td>1997-12-20</td><td>2,054</td><td>87.6</td></tr><tr><td>1997-12-27</td><td>3,085</td><td>91.4</td></tr><tr><td>1998-01-03</td><td>4,681</td><td>81.0</td></tr><tr><td>1998-01-10</td><td>2,590</td><td>71.3</td></tr><tr><td>1998-01-17</td><td>2,263</td><td>72.4</td></tr><tr><td>1998-01-24</td><td>3,180</td><td>87.0</td></tr><tr><td>1998-01-31</td><td>2,605</td><td>75.3</td></tr><tr><td>1998-02-07</td><td>1,475</td><td>83.9</td></tr><tr><td>1998-02-14</td><td>2,869</td><td>93.4</td></tr><tr><td>1998-02-21</td><td>3,275</td><td>82.2</td></tr><tr><td>1998-02-28</td><td>2,953</td><td>63.8</td></tr><tr><td>1998-03-07</td><td>1,846</td><td>48.6</td></tr><tr><td>1998-03-14</td><td>1,148</td><td>83.0</td></tr><tr><td>1998-03-21</td><td>2,468</td><td>91.5</td></tr><tr><td>1998-03-28</td><td>8,707</td><td>92.8</td></tr><tr><td>1998-04-04</td><td>2,385</td><td>65.5</td></tr><tr><td>1998-04-11</td><td>2,236</td><td>62.8</td></tr><tr><td>1998-04-18</td><td>1,184</td><td>34.1</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 194" role="img" aria-labelledby="splitTitle splitDesc">
+<title id="splitTitle">RMSE of two filters under a random split and a time split</title>
+<desc id="splitDesc">Dots for the rules-based and collaborative filters. The random split puts collaborative filtering 0.112 ahead; the time split puts it 0.034 ahead overall, 0.065 for returning users and 0.027 for new ones.</desc>
+<text x="140" y="24" fill="var(--ink)">RMSE on the test ratings (lower is better)</text>
+<line x1="140" y1="40" x2="140" y2="168" stroke="var(--line)"/>
+<text x="140" y="186" text-anchor="middle">0.90</text>
+<line x1="293.3" y1="40" x2="293.3" y2="168" stroke="var(--line)"/>
+<text x="293.3" y="186" text-anchor="middle">0.95</text>
+<line x1="446.7" y1="40" x2="446.7" y2="168" stroke="var(--line)"/>
+<text x="446.7" y="186" text-anchor="middle">1.00</text>
+<line x1="600" y1="40" x2="600" y2="168" stroke="var(--line)"/>
+<text x="600" y="186" text-anchor="middle">1.05</text>
+<text x="128" y="60" text-anchor="end" fill="var(--ink)">random 80/20</text>
+<g class="pt"><title>random 80/20: collaborative 0.914, rules 1.026</title><rect x="140" y="40" width="460" height="32" fill="transparent"/><line x1="182.9" y1="56" x2="526.4" y2="56" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="182.9" cy="56" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="526.4" cy="56" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="537.4" y="60" fill="var(--ink)">0.112 gap</text>
+<text x="128" y="92" text-anchor="end" fill="var(--ink)">split by time</text>
+<g class="pt"><title>split by time: collaborative 0.994, rules 1.028</title><rect x="140" y="72" width="460" height="32" fill="transparent"/><line x1="428.3" y1="88" x2="532.5" y2="88" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="428.3" cy="88" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="532.5" cy="88" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="543.5" y="92" fill="var(--ink)">0.034 gap</text>
+<text x="128" y="124" text-anchor="end" fill="var(--ink)">time, returning</text>
+<g class="pt"><title>time, returning: collaborative 0.949, rules 1.014</title><rect x="140" y="104" width="460" height="32" fill="transparent"/><line x1="290.3" y1="120" x2="489.6" y2="120" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="290.3" cy="120" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="489.6" cy="120" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="500.6" y="124" fill="var(--ink)">0.065 gap</text>
+<text x="128" y="156" text-anchor="end" fill="var(--ink)">time, new users</text>
+<g class="pt"><title>time, new users: collaborative 1.004, rules 1.031</title><rect x="140" y="136" width="460" height="32" fill="transparent"/><line x1="458.9" y1="152" x2="541.7" y2="152" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="458.9" cy="152" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="541.7" cy="152" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="552.7" y="156" fill="var(--ink)">0.027 gap</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>collaborative</span><span><i style="background:var(--s0)"></i>rules</span></div>
+            <figcaption>The starting code splits 80/20 at random, and in that split 97.9 percent of the test ratings were made before some training rating by the same user. It puts collaborative filtering 0.112 RMSE ahead of the rules-based filter where the time split puts the gap at 0.034, so a decision made on it would overstate what personalization buys by a factor of three.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>filter, as nDCG@10 / MAP@10 / RMSE</th><th>random 80/20 (starting code)</th><th>time split, all users</th><th>time split, returning</th><th>time split, new</th></tr></thead><tbody><tr><td>rules</td><td>0.822 / 0.744 / 1.026</td><td>0.779 / 0.728 / 1.028</td><td>0.854 / 0.760 / 1.014</td><td>0.738 / 0.712 / 1.031</td></tr><tr><td>content</td><td>0.768 / 0.659 / 1.010</td><td>0.661 / 0.557 / 1.119</td><td>0.787 / 0.644 / 1.106</td><td>0.592 / 0.514 / 1.122</td></tr><tr><td>collaborative</td><td>0.839 / 0.770 / 0.914</td><td>0.787 / 0.739 / 0.994</td><td>0.871 / 0.779 / 0.949</td><td>0.741 / 0.719 / 1.004</td></tr></tbody></table></div>
@@ -119,10 +270,104 @@
         </div></li>
         <li><div>
           <h3>Choosing the filter</h3>
-          <p>On the test window collaborative filtering scores 0.787 nDCG@10, 0.739 MAP@10 and 0.994 RMSE, and the rules-based filter 0.779, 0.728 and 1.028. The paired difference is 0.008 nDCG@10 with an interval of 0.002 to 0.014. The gap is in the returning users, where collaborative filtering leads by 0.017 (0.005 to 0.029). For new users with ten ratings the two are tied on ranking (0.003, interval -0.004 to 0.010) and collaborative filtering is still ahead on RMSE by 0.027. Content-based filtering is 0.118 to 0.126 nDCG@10 behind both. A genre profile knows that a user likes thrillers and knows nothing about which thrillers are good. It still has one job. On movies the filters have no ratings for, the other two rank at the level of a random order (0.688 nDCG@10) and the content filter scores 0.762, because a genre vector exists the day a movie is added. The order of the filters does not change in any user segment with 25 or more users.</p>
+          <p>I chose collaborative filtering. On the test window it leads the rules-based filter by 0.008 nDCG@10 (interval 0.002 to 0.014), and the gap is in the returning users, 0.017 (0.005 to 0.029). For new users with ten ratings the two are tied on ranking and collaborative filtering is still ahead on RMSE by 0.027.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="segments.png" width="2389" height="1311" alt="Three bar charts of nDCG@10, MAP@10 and RMSE for the rules, content and collaborative filters across user segments by gender, age band, activity, zip-code region and occupation. Content is last on both ranking metrics in every segment and collaborative has the lowest RMSE in every segment, while RMSE differs more between segments than between filters." loading="lazy"></div>
-            <figcaption>Pooled over the six monthly folds, 836 users. The segments differ more from each other than the filters differ within them, and I checked the largest of those differences before believing it. RMSE for women is 1.087 against 0.980 for men under collaborative filtering, and the gap comes from one person, who rated 736 movies in 88 minutes and gave 485 of them one star. Without that user the pooled RMSE for collaborative filtering goes from 1.009 to 0.990, and the gap between women and men is 0.040 with an interval of -0.006 to 0.087. I would have a monitoring dashboard show RMSE as a mean over users next to the pooled figure.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 326" role="img" aria-labelledby="segTitle segDesc">
+<title id="segTitle">nDCG@10 of three filters by user segment</title>
+<desc id="segDesc">Ten user segments, three dots each. The rules-based and collaborative filters sit on top of each other in every row and the content filter is about 0.1 behind in all of them.</desc>
+<text x="150" y="24" fill="var(--ink)">nDCG@10</text>
+<line x1="193.3" y1="36" x2="193.3" y2="300" stroke="var(--line)"/>
+<text x="193.3" y="318" text-anchor="middle">0.60</text>
+<line x1="301.7" y1="36" x2="301.7" y2="300" stroke="var(--line)"/>
+<text x="301.7" y="318" text-anchor="middle">0.65</text>
+<line x1="410" y1="36" x2="410" y2="300" stroke="var(--line)"/>
+<text x="410" y="318" text-anchor="middle">0.70</text>
+<line x1="518.3" y1="36" x2="518.3" y2="300" stroke="var(--line)"/>
+<text x="518.3" y="318" text-anchor="middle">0.75</text>
+<line x1="626.7" y1="36" x2="626.7" y2="300" stroke="var(--line)"/>
+<text x="626.7" y="318" text-anchor="middle">0.80</text>
+<text x="138" y="52" text-anchor="end" fill="var(--ink)">all users</text>
+<g class="pt"><title>all users: rules 0.755, collaborative 0.757, content 0.636</title><rect x="150" y="36" width="520" height="24" fill="transparent"/><line x1="271.3" y1="48" x2="533.5" y2="48" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="529.2" cy="48" r="8" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="533.5" cy="48" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="271.3" cy="48" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="138" y="76" text-anchor="end" fill="var(--ink)">women</text>
+<g class="pt"><title>women: rules 0.751, collaborative 0.751, content 0.646</title><rect x="150" y="60" width="520" height="24" fill="transparent"/><line x1="293" y1="72" x2="520.5" y2="72" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="520.5" cy="72" r="8" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="520.5" cy="72" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="293" cy="72" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="138" y="100" text-anchor="end" fill="var(--ink)">men</text>
+<g class="pt"><title>men: rules 0.756, collaborative 0.760, content 0.632</title><rect x="150" y="84" width="520" height="24" fill="transparent"/><line x1="262.7" y1="96" x2="540" y2="96" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="531.3" cy="96" r="8" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="540" cy="96" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="262.7" cy="96" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="138" y="136" text-anchor="end" fill="var(--ink)">under 25</text>
+<g class="pt"><title>under 25: rules 0.741, collaborative 0.743, content 0.642</title><rect x="150" y="120" width="520" height="24" fill="transparent"/><line x1="284.3" y1="132" x2="503.2" y2="132" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="498.8" cy="132" r="8" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="503.2" cy="132" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="284.3" cy="132" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="138" y="160" text-anchor="end" fill="var(--ink)">25 to 34</text>
+<g class="pt"><title>25 to 34: rules 0.754, collaborative 0.757, content 0.619</title><rect x="150" y="144" width="520" height="24" fill="transparent"/><line x1="234.5" y1="156" x2="533.5" y2="156" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="527" cy="156" r="8" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="533.5" cy="156" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="234.5" cy="156" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="138" y="184" text-anchor="end" fill="var(--ink)">35 to 49</text>
+<g class="pt"><title>35 to 49: rules 0.767, collaborative 0.768, content 0.646</title><rect x="150" y="168" width="520" height="24" fill="transparent"/><line x1="293" y1="180" x2="557.3" y2="180" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="555.2" cy="180" r="8" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="557.3" cy="180" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="293" cy="180" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="138" y="208" text-anchor="end" fill="var(--ink)">50 and over</text>
+<g class="pt"><title>50 and over: rules 0.754, collaborative 0.761, content 0.646</title><rect x="150" y="192" width="520" height="24" fill="transparent"/><line x1="293" y1="204" x2="542.2" y2="204" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="527" cy="204" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="542.2" cy="204" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="293" cy="204" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="138" y="244" text-anchor="end" fill="var(--ink)">20 to 41 ratings</text>
+<g class="pt"><title>20 to 41 ratings: rules 0.796, collaborative 0.796, content 0.701</title><rect x="150" y="228" width="520" height="24" fill="transparent"/><line x1="412.2" y1="240" x2="618" y2="240" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="618" cy="240" r="8" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="618" cy="240" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="412.2" cy="240" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="138" y="268" text-anchor="end" fill="var(--ink)">42 to 113 ratings</text>
+<g class="pt"><title>42 to 113 ratings: rules 0.726, collaborative 0.729, content 0.604</title><rect x="150" y="252" width="520" height="24" fill="transparent"/><line x1="202" y1="264" x2="472.8" y2="264" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="466.3" cy="264" r="8" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="472.8" cy="264" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="202" cy="264" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="138" y="292" text-anchor="end" fill="var(--ink)">114 or more</text>
+<g class="pt"><title>114 or more: rules 0.742, collaborative 0.746, content 0.602</title><rect x="150" y="276" width="520" height="24" fill="transparent"/><line x1="197.7" y1="288" x2="509.7" y2="288" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="501" cy="288" r="8" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="509.7" cy="288" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="197.7" cy="288" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>collaborative</span><span><i style="background:var(--s0)"></i>rules</span><span><i style="background:var(--s2)"></i>content</span></div>
+            <figcaption>Pooled over the six monthly folds, 836 users. Content-based filtering is last in every segment, because a genre profile knows that a user likes thrillers and knows nothing about which thrillers are good. The order of the filters does not change in any segment with 25 or more users, and the segments differ more from each other than the two leaders do within them.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>segment</th><th>users</th><th>rules</th><th>content</th><th>collaborative</th></tr></thead><tbody><tr><td>all users</td><td>836</td><td>0.755</td><td>0.636</td><td>0.757</td></tr><tr><td>women</td><td>247</td><td>0.751</td><td>0.646</td><td>0.751</td></tr><tr><td>men</td><td>589</td><td>0.756</td><td>0.632</td><td>0.76</td></tr><tr><td>under 25</td><td>197</td><td>0.741</td><td>0.642</td><td>0.743</td></tr><tr><td>25 to 34</td><td>277</td><td>0.754</td><td>0.619</td><td>0.757</td></tr><tr><td>35 to 49</td><td>244</td><td>0.767</td><td>0.646</td><td>0.768</td></tr><tr><td>50 and over</td><td>118</td><td>0.754</td><td>0.646</td><td>0.761</td></tr><tr><td>20 to 41 ratings</td><td>281</td><td>0.796</td><td>0.701</td><td>0.796</td></tr><tr><td>42 to 113 ratings</td><td>268</td><td>0.726</td><td>0.604</td><td>0.729</td></tr><tr><td>114 or more</td><td>287</td><td>0.742</td><td>0.602</td><td>0.746</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 152" role="img" aria-labelledby="newmTitle newmDesc">
+<title id="newmTitle">nDCG@10 on movies the filters have no ratings for</title>
+<desc id="newmDesc">The rules-based and collaborative filters score 0.688, the level of a random order. The content filter scores 0.762 with an interval from 0.755 to 0.770.</desc>
+<text x="140" y="24" fill="var(--ink)">nDCG@10 on held-out movies, 95% interval</text>
+<line x1="140" y1="36" x2="140" y2="126" stroke="var(--line)"/>
+<text x="140" y="144" text-anchor="middle">0.66</text>
+<line x1="300" y1="36" x2="300" y2="126" stroke="var(--line)"/>
+<text x="300" y="144" text-anchor="middle">0.70</text>
+<line x1="460" y1="36" x2="460" y2="126" stroke="var(--line)"/>
+<text x="460" y="144" text-anchor="middle">0.74</text>
+<line x1="620" y1="36" x2="620" y2="126" stroke="var(--line)"/>
+<text x="620" y="144" text-anchor="middle">0.78</text>
+<text x="128" y="55" text-anchor="end" fill="var(--ink)">content</text>
+<g class="pt"><title>content: 0.762, 95% interval 0.755 to 0.770</title><rect x="140" y="36" width="520" height="30" fill="transparent"/><circle cx="548" cy="51" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="520" y1="51" x2="580" y2="51" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="590" y="55" fill="var(--ink)">0.762</text>
+<text x="128" y="85" text-anchor="end" fill="var(--ink)">collaborative</text>
+<g class="pt"><title>collaborative: 0.688, 95% interval 0.678 to 0.698</title><rect x="140" y="66" width="520" height="30" fill="transparent"/><circle cx="252" cy="81" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="212" y1="81" x2="292" y2="81" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="302" y="85" fill="var(--ink)">0.688</text>
+<text x="128" y="115" text-anchor="end" fill="var(--ink)">rules</text>
+<g class="pt"><title>rules: 0.688, 95% interval 0.678 to 0.698</title><rect x="140" y="96" width="520" height="30" fill="transparent"/><circle cx="252" cy="111" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="212" y1="111" x2="292" y2="111" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="302" y="115" fill="var(--ink)">0.688</text>
+</svg></div>
+            <figcaption>The content filter still has one job. On movies the filters have no ratings for, the other two rank at the level of a random order, 0.688, and the content filter scores 0.762, because a genre vector exists the day a movie is added. I route those movies to it.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>filter</th><th>nDCG@10 (95% interval)</th><th>MAP@10</th><th>RMSE</th></tr></thead><tbody><tr><td>rules</td><td>0.688 (0.678 to 0.698)</td><td>0.556 (0.540 to 0.570)</td><td>1.126 (1.098 to 1.158)</td></tr><tr><td>content</td><td>0.762 (0.755 to 0.770)</td><td>0.658 (0.647 to 0.670)</td><td>1.000 (0.986 to 1.015)</td></tr><tr><td>collaborative</td><td>0.688 (0.678 to 0.698)</td><td>0.556 (0.540 to 0.570)</td><td>1.056 (1.040 to 1.072)</td></tr><tr><td>content minus collaborative</td><td>0.074 (0.068 to 0.081)</td><td>0.102 (0.093 to 0.113)</td><td>-0.056 (-0.061 to -0.051)</td></tr><tr><td>content minus rules</td><td>0.074 (0.068 to 0.081)</td><td>0.102 (0.093 to 0.113)</td><td>-0.126 (-0.152 to -0.104)</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <p>I checked the largest segment gap before believing it. RMSE for women is 1.087 against 0.980 for men under collaborative filtering, and the gap comes from one person, who rated 736 movies in 88 minutes and gave 485 of them one star. Without that user the gap is 0.040 with an interval of -0.006 to 0.087. I would have a monitoring dashboard show RMSE as a mean over users next to the pooled figure.</p>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 184" role="img" aria-labelledby="outlTitle outlDesc">
+<title id="outlTitle">RMSE of collaborative filtering with and without one user</title>
+<desc id="outlDesc">Four segments. Leaving one user out moves RMSE for women from 1.087 to 1.019 and for under 25s from 1.080 to 1.008. Men, a segment that user is not in, stay at 0.980.</desc>
+<text x="120" y="24" fill="var(--ink)">RMSE, collaborative filtering (lower is better)</text>
+<line x1="120" y1="38" x2="120" y2="158" stroke="var(--line)"/>
+<text x="120" y="176" text-anchor="middle">0.96</text>
+<line x1="274.3" y1="38" x2="274.3" y2="158" stroke="var(--line)"/>
+<text x="274.3" y="176" text-anchor="middle">1.00</text>
+<line x1="428.6" y1="38" x2="428.6" y2="158" stroke="var(--line)"/>
+<text x="428.6" y="176" text-anchor="middle">1.04</text>
+<line x1="582.9" y1="38" x2="582.9" y2="158" stroke="var(--line)"/>
+<text x="582.9" y="176" text-anchor="middle">1.08</text>
+<text x="108" y="57" text-anchor="end" fill="var(--ink)">women</text>
+<g class="pt"><title>women: user left out 1.019, everyone 1.087</title><rect x="120" y="38" width="540" height="30" fill="transparent"/><line x1="347.6" y1="53" x2="609.9" y2="53" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="347.6" cy="53" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="609.9" cy="53" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="108" y="87" text-anchor="end" fill="var(--ink)">men</text>
+<g class="pt"><title>men: everyone 0.980</title><rect x="120" y="68" width="540" height="30" fill="transparent"/><line x1="197.1" y1="83" x2="197.1" y2="83" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="197.1" cy="83" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="108" y="117" text-anchor="end" fill="var(--ink)">under 25</text>
+<g class="pt"><title>under 25: user left out 1.008, everyone 1.080</title><rect x="120" y="98" width="540" height="30" fill="transparent"/><line x1="305.1" y1="113" x2="582.9" y2="113" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="305.1" cy="113" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="582.9" cy="113" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="108" y="147" text-anchor="end" fill="var(--ink)">all users</text>
+<g class="pt"><title>all users: user left out 0.990, everyone 1.009</title><rect x="120" y="128" width="540" height="30" fill="transparent"/><line x1="235.7" y1="143" x2="309" y2="143" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="235.7" cy="143" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="309" cy="143" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>that user left out</span><span><i style="background:var(--s0)"></i>everyone included</span></div>
+            <figcaption>The same model with and without that one user. Men are the one segment that user is not in, so their row has a single dot.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>segment</th><th>that user</th><th>users</th><th>rules</th><th>content</th><th>collaborative</th></tr></thead><tbody><tr><td>all users</td><td>included</td><td>836</td><td>0.755 / 0.709 / 1.041</td><td>0.636 / 0.547 / 1.118</td><td>0.757 / 0.715 / 1.009</td></tr><tr><td>all users</td><td>left out</td><td>835</td><td>0.755 / 0.710 / 1.025</td><td>0.636 / 0.547 / 1.096</td><td>0.758 / 0.716 / 0.990</td></tr><tr><td>women</td><td>included</td><td>247</td><td>0.751 / 0.685 / 1.114</td><td>0.646 / 0.552 / 1.193</td><td>0.751 / 0.697 / 1.087</td></tr><tr><td>women</td><td>left out</td><td>246</td><td>0.752 / 0.687 / 1.057</td><td>0.648 / 0.554 / 1.111</td><td>0.751 / 0.699 / 1.019</td></tr><tr><td>men</td><td>not in this segment</td><td>589</td><td>0.756 / 0.719 / 1.015</td><td>0.632 / 0.544 / 1.091</td><td>0.760 / 0.723 / 0.980</td></tr><tr><td>under 25</td><td>included</td><td>197</td><td>0.741 / 0.678 / 1.108</td><td>0.642 / 0.544 / 1.217</td><td>0.743 / 0.680 / 1.080</td></tr><tr><td>under 25</td><td>left out</td><td>196</td><td>0.743 / 0.680 / 1.048</td><td>0.644 / 0.547 / 1.134</td><td>0.744 / 0.682 / 1.008</td></tr></tbody></table></div>
@@ -131,42 +376,324 @@
         </div></li>
         <li><div>
           <h3>A user's first ratings</h3>
-          <p>I replayed 750 new users from their first rating, with the first k ratings as the profile and the last ten as the evaluation set at every k. The curves are flatter than I expected. At zero ratings the content filter ranks at the level of a random order, 0.831 nDCG@10, and the rules-based filter scores 0.880 with no knowledge of the user. Collaborative filtering with an empty profile reduces to the global mean plus the trained item bias, a top-rated list by another route, and scores 0.883. It never falls below the rules-based filter, and its lead becomes a supported 0.007 (0.001 to 0.013) at thirty ratings. I found that the update rule matters more than the choice of filter. Retraining the whole model with the user's first ratings added makes RMSE worse than doing nothing (1.134 at one rating against 1.090 with no update), and my fold-in with separate penalties on the bias and the factors is the only update I tested that is never worse than the no-update line on RMSE. For new users with twenty ratings, on movies the model has never seen, the content filter leads by 0.047 nDCG@10 (0.036 to 0.057).</p>
+          <p>I replayed 750 new users from their first rating, with the first k ratings as the profile and the last ten as the evaluation set at every k. The curves are flatter than I expected, and the update rule turned out to matter more than the choice of filter.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="cold_start.png" width="2383" height="1185" alt="Six charts of nDCG@10, MAP@10 and RMSE against the number of ratings a new user has given, for all 750 joiners up to ten ratings and for the 375 joiners with 60 or more ratings up to fifty, with 95 percent bands and a random order dotted. The rules and collaborative lines sit together near the top and barely move, and the content line starts on the random-order line and climbs slowly." loading="lazy"></div>
-            <figcaption>The first five movies a user rates have a median of 272 ratings each and the movies after the hundredth have 102. People start with the famous movies, where one user's opinion is close to everyone's. Given every rating before the last ten, collaborative filtering reaches 0.888 nDCG@10 against 0.880 for the rules-based filter and 0.831 for a random order, so the rules-based list already captures 86 percent of that distance. I could not find a method that makes a new user's list better quickly.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 306" role="img" aria-labelledby="coldTitle coldDesc">
+<title id="coldTitle">Ranking quality and rating error as a new user&#x27;s profile grows</title>
+<desc id="coldDesc">Two charts against the number of ratings a new user has given, 0 to 50. The rules and collaborative lines sit together near 0.88 nDCG and barely move while the content line climbs from 0.826 to about 0.85. On RMSE only the collaborative line improves steadily, from 1.088 to 1.040.</desc>
+<line x1="54" y1="260" x2="326" y2="260" stroke="var(--line)"/>
+<text x="46" y="264" text-anchor="end">0.82</text>
+<line x1="54" y1="198.9" x2="326" y2="198.9" stroke="var(--line)"/>
+<text x="46" y="202.9" text-anchor="end">0.84</text>
+<line x1="54" y1="137.8" x2="326" y2="137.8" stroke="var(--line)"/>
+<text x="46" y="141.8" text-anchor="end">0.86</text>
+<line x1="54" y1="76.7" x2="326" y2="76.7" stroke="var(--line)"/>
+<text x="46" y="80.7" text-anchor="end">0.88</text>
+<text x="54" y="26" fill="var(--ink)">nDCG@10 (higher is better)</text>
+<text x="54" y="278" text-anchor="middle">0</text>
+<text x="108.4" y="278" text-anchor="middle">10</text>
+<text x="162.8" y="278" text-anchor="middle">20</text>
+<text x="217.2" y="278" text-anchor="middle">30</text>
+<text x="271.6" y="278" text-anchor="middle">40</text>
+<text x="326" y="278" text-anchor="middle">50</text>
+<text x="190" y="298" text-anchor="middle">ratings given</text>
+<path d="M54 241.7 L59.4 214.2 L64.9 208.1 L70.3 208.1 L81.2 208.1 L108.4 183.6 L135.6 171.4 L162.8 186.7 L217.2 168.3 L271.6 165.3 L326 177.5" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 85.8 L59.4 85.8 L64.9 85.8 L70.3 85.8 L81.2 85.8 L108.4 85.8 L135.6 85.8 L162.8 85.8 L217.2 85.8 L271.6 85.8 L326 85.8" fill="none" stroke="var(--s0)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 73.6 L59.4 73.6 L64.9 76.7 L70.3 73.6 L81.2 73.6 L108.4 79.7 L135.6 79.7 L162.8 70.6 L217.2 64.4 L271.6 64.4 L326 58.3" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>0 ratings given: content 0.826, rules 0.877, collaborative 0.881</title><rect x="46" y="40" width="10.7" height="220" fill="transparent"/><line class="xh" x1="54" y1="40" x2="54" y2="260" stroke="var(--line-2)"/><circle cx="54" cy="241.7" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="54" cy="85.8" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="54" cy="73.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1 ratings given: content 0.835, rules 0.877, collaborative 0.881</title><rect x="56.7" y="40" width="5.4" height="220" fill="transparent"/><line class="xh" x1="59.4" y1="40" x2="59.4" y2="260" stroke="var(--line-2)"/><circle cx="59.4" cy="214.2" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="59.4" cy="85.8" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="59.4" cy="73.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2 ratings given: content 0.837, rules 0.877, collaborative 0.880</title><rect x="62.2" y="40" width="5.4" height="220" fill="transparent"/><line class="xh" x1="64.9" y1="40" x2="64.9" y2="260" stroke="var(--line-2)"/><circle cx="64.9" cy="208.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="64.9" cy="85.8" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="64.9" cy="76.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 ratings given: content 0.837, rules 0.877, collaborative 0.881</title><rect x="67.6" y="40" width="8.2" height="220" fill="transparent"/><line class="xh" x1="70.3" y1="40" x2="70.3" y2="260" stroke="var(--line-2)"/><circle cx="70.3" cy="208.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="70.3" cy="85.8" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="70.3" cy="73.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 ratings given: content 0.837, rules 0.877, collaborative 0.881</title><rect x="75.8" y="40" width="19" height="220" fill="transparent"/><line class="xh" x1="81.2" y1="40" x2="81.2" y2="260" stroke="var(--line-2)"/><circle cx="81.2" cy="208.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="81.2" cy="85.8" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="81.2" cy="73.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>10 ratings given: content 0.845, rules 0.877, collaborative 0.879</title><rect x="94.8" y="40" width="27.2" height="220" fill="transparent"/><line class="xh" x1="108.4" y1="40" x2="108.4" y2="260" stroke="var(--line-2)"/><circle cx="108.4" cy="183.6" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="108.4" cy="85.8" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="108.4" cy="79.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>15 ratings given: content 0.849, rules 0.877, collaborative 0.879</title><rect x="122" y="40" width="27.2" height="220" fill="transparent"/><line class="xh" x1="135.6" y1="40" x2="135.6" y2="260" stroke="var(--line-2)"/><circle cx="135.6" cy="171.4" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="135.6" cy="85.8" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="135.6" cy="79.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>20 ratings given: content 0.844, rules 0.877, collaborative 0.882</title><rect x="149.2" y="40" width="40.8" height="220" fill="transparent"/><line class="xh" x1="162.8" y1="40" x2="162.8" y2="260" stroke="var(--line-2)"/><circle cx="162.8" cy="186.7" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="162.8" cy="85.8" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="162.8" cy="70.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>30 ratings given: content 0.850, rules 0.877, collaborative 0.884</title><rect x="190" y="40" width="54.4" height="220" fill="transparent"/><line class="xh" x1="217.2" y1="40" x2="217.2" y2="260" stroke="var(--line-2)"/><circle cx="217.2" cy="168.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="217.2" cy="85.8" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="217.2" cy="64.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>40 ratings given: content 0.851, rules 0.877, collaborative 0.884</title><rect x="244.4" y="40" width="54.4" height="220" fill="transparent"/><line class="xh" x1="271.6" y1="40" x2="271.6" y2="260" stroke="var(--line-2)"/><circle cx="271.6" cy="165.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="271.6" cy="85.8" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="271.6" cy="64.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>50 ratings given: content 0.847, rules 0.877, collaborative 0.886</title><rect x="298.8" y="40" width="35.2" height="220" fill="transparent"/><line class="xh" x1="326" y1="40" x2="326" y2="260" stroke="var(--line-2)"/><circle cx="326" cy="177.5" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="326" cy="85.8" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="326" cy="58.3" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<line x1="410" y1="230" x2="682" y2="230" stroke="var(--line)"/>
+<text x="402" y="234" text-anchor="end">1.05</text>
+<line x1="410" y1="180" x2="682" y2="180" stroke="var(--line)"/>
+<text x="402" y="184" text-anchor="end">1.10</text>
+<line x1="410" y1="130" x2="682" y2="130" stroke="var(--line)"/>
+<text x="402" y="134" text-anchor="end">1.15</text>
+<line x1="410" y1="80" x2="682" y2="80" stroke="var(--line)"/>
+<text x="402" y="84" text-anchor="end">1.20</text>
+<text x="410" y="26" fill="var(--ink)">RMSE (lower is better)</text>
+<text x="410" y="278" text-anchor="middle">0</text>
+<text x="464.4" y="278" text-anchor="middle">10</text>
+<text x="518.8" y="278" text-anchor="middle">20</text>
+<text x="573.2" y="278" text-anchor="middle">30</text>
+<text x="627.6" y="278" text-anchor="middle">40</text>
+<text x="682" y="278" text-anchor="middle">50</text>
+<text x="546" y="298" text-anchor="middle">ratings given</text>
+<path d="M410 64 L415.4 64 L420.9 56 L426.3 53 L437.2 53 L464.4 61 L491.6 60 L518.8 69 L573.2 82 L627.6 86 L682 94" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 191 L415.4 191 L420.9 191 L426.3 191 L437.2 191 L464.4 191 L491.6 191 L518.8 191 L573.2 191 L627.6 191 L682 191" fill="none" stroke="var(--s0)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 192 L415.4 194 L420.9 193 L426.3 194 L437.2 195 L464.4 200 L491.6 203 L518.8 211 L573.2 225 L627.6 229 L682 240" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>0 ratings given: content 1.216, rules 1.089, collaborative 1.088</title><rect x="402" y="40" width="10.7" height="220" fill="transparent"/><line class="xh" x1="410" y1="40" x2="410" y2="260" stroke="var(--line-2)"/><circle cx="410" cy="64" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="410" cy="191" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="410" cy="192" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1 ratings given: content 1.216, rules 1.089, collaborative 1.086</title><rect x="412.7" y="40" width="5.4" height="220" fill="transparent"/><line class="xh" x1="415.4" y1="40" x2="415.4" y2="260" stroke="var(--line-2)"/><circle cx="415.4" cy="64" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="415.4" cy="191" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="415.4" cy="194" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2 ratings given: content 1.224, rules 1.089, collaborative 1.087</title><rect x="418.2" y="40" width="5.4" height="220" fill="transparent"/><line class="xh" x1="420.9" y1="40" x2="420.9" y2="260" stroke="var(--line-2)"/><circle cx="420.9" cy="56" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="420.9" cy="191" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="420.9" cy="193" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 ratings given: content 1.227, rules 1.089, collaborative 1.086</title><rect x="423.6" y="40" width="8.2" height="220" fill="transparent"/><line class="xh" x1="426.3" y1="40" x2="426.3" y2="260" stroke="var(--line-2)"/><circle cx="426.3" cy="53" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="426.3" cy="191" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="426.3" cy="194" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 ratings given: content 1.227, rules 1.089, collaborative 1.085</title><rect x="431.8" y="40" width="19" height="220" fill="transparent"/><line class="xh" x1="437.2" y1="40" x2="437.2" y2="260" stroke="var(--line-2)"/><circle cx="437.2" cy="53" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="437.2" cy="191" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="437.2" cy="195" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>10 ratings given: content 1.219, rules 1.089, collaborative 1.080</title><rect x="450.8" y="40" width="27.2" height="220" fill="transparent"/><line class="xh" x1="464.4" y1="40" x2="464.4" y2="260" stroke="var(--line-2)"/><circle cx="464.4" cy="61" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="464.4" cy="191" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="464.4" cy="200" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>15 ratings given: content 1.220, rules 1.089, collaborative 1.077</title><rect x="478" y="40" width="27.2" height="220" fill="transparent"/><line class="xh" x1="491.6" y1="40" x2="491.6" y2="260" stroke="var(--line-2)"/><circle cx="491.6" cy="60" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="491.6" cy="191" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="491.6" cy="203" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>20 ratings given: content 1.211, rules 1.089, collaborative 1.069</title><rect x="505.2" y="40" width="40.8" height="220" fill="transparent"/><line class="xh" x1="518.8" y1="40" x2="518.8" y2="260" stroke="var(--line-2)"/><circle cx="518.8" cy="69" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="518.8" cy="191" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="518.8" cy="211" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>30 ratings given: content 1.198, rules 1.089, collaborative 1.055</title><rect x="546" y="40" width="54.4" height="220" fill="transparent"/><line class="xh" x1="573.2" y1="40" x2="573.2" y2="260" stroke="var(--line-2)"/><circle cx="573.2" cy="82" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="573.2" cy="191" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="573.2" cy="225" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>40 ratings given: content 1.194, rules 1.089, collaborative 1.051</title><rect x="600.4" y="40" width="54.4" height="220" fill="transparent"/><line class="xh" x1="627.6" y1="40" x2="627.6" y2="260" stroke="var(--line-2)"/><circle cx="627.6" cy="86" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="627.6" cy="191" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="627.6" cy="229" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>50 ratings given: content 1.186, rules 1.089, collaborative 1.040</title><rect x="654.8" y="40" width="35.2" height="220" fill="transparent"/><line class="xh" x1="682" y1="40" x2="682" y2="260" stroke="var(--line-2)"/><circle cx="682" cy="94" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="682" cy="191" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="682" cy="240" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>collaborative</span><span><i style="background:var(--s0)"></i>rules</span><span><i style="background:var(--s2)"></i>content</span></div>
+            <figcaption>The 375 joiners with 60 or more ratings. The first five movies a user rates have a median of 272 ratings each and the movies after the hundredth have 102, so people start with the famous movies, where one user's opinion is close to everyone's. Collaborative filtering with an empty profile is a top-rated list by another route. Its lead on ranking becomes a supported 0.007 (0.001 to 0.013) at thirty ratings.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>ratings given (k), 375 joiners</th><th>rules</th><th>content</th><th>collaborative</th><th>collaborative minus rules, nDCG@10 (95% interval)</th></tr></thead><tbody><tr><td>0</td><td>0.877 / 0.750 / 1.089</td><td>0.826 / 0.643 / 1.216</td><td>0.881 / 0.755 / 1.088</td><td>0.004 (-0.000 to 0.007)</td></tr><tr><td>5</td><td>0.877 / 0.750 / 1.089</td><td>0.837 / 0.666 / 1.227</td><td>0.881 / 0.757 / 1.085</td><td>0.004 (-0.001 to 0.008)</td></tr><tr><td>10</td><td>0.877 / 0.750 / 1.089</td><td>0.845 / 0.676 / 1.219</td><td>0.879 / 0.753 / 1.080</td><td>0.002 (-0.003 to 0.007)</td></tr><tr><td>20</td><td>0.877 / 0.750 / 1.089</td><td>0.844 / 0.674 / 1.211</td><td>0.882 / 0.758 / 1.069</td><td>0.004 (-0.000 to 0.010)</td></tr><tr><td>30</td><td>0.877 / 0.750 / 1.089</td><td>0.850 / 0.687 / 1.198</td><td>0.884 / 0.764 / 1.055</td><td>0.007 (0.001 to 0.013)</td></tr><tr><td>50</td><td>0.877 / 0.750 / 1.089</td><td>0.847 / 0.681 / 1.186</td><td>0.886 / 0.765 / 1.040</td><td>0.009 (0.003 to 0.015)</td></tr></tbody></table></div>
             </details>
           </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 306" role="img" aria-labelledby="updTitle updDesc">
+<title id="updTitle">RMSE for a new user under four ways of updating the model</title>
+<desc id="updDesc">Four lines over the first ten ratings. With no update RMSE stays at 1.090. A full retrain jumps to 1.134 at one rating and 1.142 at three, the one-penalty fold-in reaches 1.119, and the two-penalty fold-in falls steadily to 1.079.</desc>
+<line x1="54" y1="232.5" x2="500" y2="232.5" stroke="var(--line)"/>
+<text x="46" y="236.5" text-anchor="end">1.08</text>
+<line x1="54" y1="177.5" x2="500" y2="177.5" stroke="var(--line)"/>
+<text x="46" y="181.5" text-anchor="end">1.10</text>
+<line x1="54" y1="122.5" x2="500" y2="122.5" stroke="var(--line)"/>
+<text x="46" y="126.5" text-anchor="end">1.12</text>
+<line x1="54" y1="67.5" x2="500" y2="67.5" stroke="var(--line)"/>
+<text x="46" y="71.5" text-anchor="end">1.14</text>
+<text x="54" y="26" fill="var(--ink)">RMSE on the user&#x27;s last ten ratings (lower is better)</text>
+<text x="54" y="278" text-anchor="middle">0</text>
+<text x="98.6" y="278" text-anchor="middle">1</text>
+<text x="187.8" y="278" text-anchor="middle">3</text>
+<text x="277" y="278" text-anchor="middle">5</text>
+<text x="500" y="278" text-anchor="middle">10</text>
+<text x="277" y="298" text-anchor="middle">ratings given</text>
+<path d="M54 205 L98.6 84 L187.8 62 L277 78.5 L500 150" fill="none" stroke="var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 205 L98.6 152.8 L187.8 128 L277 125.2 L500 166.5" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 205 L98.6 205 L187.8 205 L277 205 L500 205" fill="none" stroke="var(--s0)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 205 L98.6 210.5 L187.8 218.8 L277 218.8 L500 235.3" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>0 ratings given: full retrain 1.090, fold-in, one penalty 1.090, no update 1.090, fold-in, two penalties 1.090</title><rect x="46" y="40" width="30.3" height="220" fill="transparent"/><line class="xh" x1="54" y1="40" x2="54" y2="260" stroke="var(--line-2)"/><circle cx="54" cy="205" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="54" cy="205" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="54" cy="205" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="54" cy="205" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1 ratings given: full retrain 1.134, fold-in, one penalty 1.109, no update 1.090, fold-in, two penalties 1.088</title><rect x="76.3" y="40" width="66.9" height="220" fill="transparent"/><line class="xh" x1="98.6" y1="40" x2="98.6" y2="260" stroke="var(--line-2)"/><circle cx="98.6" cy="84" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="98.6" cy="152.8" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="98.6" cy="205" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="98.6" cy="210.5" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 ratings given: full retrain 1.142, fold-in, one penalty 1.118, no update 1.090, fold-in, two penalties 1.085</title><rect x="143.2" y="40" width="89.2" height="220" fill="transparent"/><line class="xh" x1="187.8" y1="40" x2="187.8" y2="260" stroke="var(--line-2)"/><circle cx="187.8" cy="62" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="187.8" cy="128" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="187.8" cy="205" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="187.8" cy="218.8" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 ratings given: full retrain 1.136, fold-in, one penalty 1.119, no update 1.090, fold-in, two penalties 1.085</title><rect x="232.4" y="40" width="156.1" height="220" fill="transparent"/><line class="xh" x1="277" y1="40" x2="277" y2="260" stroke="var(--line-2)"/><circle cx="277" cy="78.5" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="277" cy="125.2" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="277" cy="205" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="277" cy="218.8" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>10 ratings given: full retrain 1.110, fold-in, one penalty 1.104, no update 1.090, fold-in, two penalties 1.079</title><rect x="388.5" y="40" width="119.5" height="220" fill="transparent"/><line class="xh" x1="500" y1="40" x2="500" y2="260" stroke="var(--line-2)"/><circle cx="500" cy="150" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle cx="500" cy="166.5" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="500" cy="205" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="500" cy="235.3" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="512" y="154" fill="var(--ink)">full retrain</text>
+<text x="512" y="170.5" fill="var(--ink)">fold-in, one penalty</text>
+<text x="512" y="209" fill="var(--ink)">no update</text>
+<text x="512" y="239.3" fill="var(--ink)">fold-in, two penalties</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>fold-in, two penalties</span><span><i style="background:var(--s0)"></i>no update</span><span><i style="background:var(--s2)"></i>fold-in, one penalty</span><span><i style="background:var(--s3)"></i>full retrain</span></div>
+            <figcaption>All 750 joiners. Retraining the whole model with the user's first ratings added makes RMSE worse than doing nothing, 1.134 at one rating against 1.090. My fold-in with separate penalties on the bias and the factors is the only update I tested that is never worse than the no-update line.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>update, RMSE after k ratings</th><th>0</th><th>1</th><th>3</th><th>5</th><th>10</th></tr></thead><tbody><tr><td>no update</td><td>1.09</td><td>1.09</td><td>1.09</td><td>1.09</td><td>1.09</td></tr><tr><td>full retrain</td><td>1.09</td><td>1.134</td><td>1.142</td><td>1.136</td><td>1.11</td></tr><tr><td>fold-in, one penalty</td><td>1.09</td><td>1.109</td><td>1.118</td><td>1.119</td><td>1.104</td></tr><tr><td>fold-in, two penalties</td><td>1.09</td><td>1.088</td><td>1.085</td><td>1.085</td><td>1.079</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <p>Given every rating before the last ten, collaborative filtering reaches 0.888 nDCG@10 against 0.880 for the rules-based filter and 0.831 for a random order, so the rules-based list already captures 86 percent of that distance. I could not find a method that makes a new user's list better quickly.</p>
         </div></li>
         <li><div>
           <h3>The diversifier</h3>
-          <p>To measure the relevance a diversifier trades away I need a true rating for every candidate, so my candidates are the movies a test-window user went on to rate, for the 186 users with 20 or more scored ratings. Diversity is intra-list diversity (ILD@10), the mean of one minus the cosine similarity over all pairs of genre vectors in the list. The diversifier in the starting code walks the list once and gives each movie the diversity of the movies above it, a bonus that does not depend on the movie being scored. As alpha falls from 1 to 0.1 it loses as much relevance as my greedy version (nDCG@10 0.725 to 0.653) and its ILD does not rise, so I replaced it. The greedy rerank at alpha 0.9 raises ILD@10 by 0.027 (0.021 to 0.033) for a change in nDCG@10 of -0.003 with an interval of -0.007 to 0.000. At alpha 0.8 the cost is 0.007 and its interval excludes zero, against a lead of 0.008 for collaborative filtering over the rules-based filter. The 41 returning users pay 0.010 nDCG@10 at alpha 0.9 with an interval that excludes zero (-0.018 to -0.002), and the 145 new users pay 0.002 inside theirs.</p>
+          <p>To measure the relevance a diversifier trades away I need a true rating for every candidate, so my candidates are the movies a test-window user went on to rate, for the 186 users with 20 or more scored ratings. Diversity is the mean of one minus the cosine similarity over all pairs of genre vectors in the list.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="diversity_tradeoff.png" width="2468" height="675" alt="Three charts. Left and middle, nDCG@10 and the mean true rating of the top ten against ILD@10 as alpha falls from 1 to 0 for the rules, content and collaborative filters, nearly flat at first and falling away at high diversity. Right, the paired change in nDCG@10 and in ILD@10 for collaborative filtering against the diversity weight." loading="lazy"></div>
-            <figcaption>Below alpha 0.3 the frontier bends, and the last three steps cost 0.065 nDCG@10 for about 0.06 ILD. Run the way it is deployed, on the 50 highest-scored movies a user has not rated, the diversifier lifts collaborative filtering's ILD@10 from 0.587 to 0.711 at alpha 0.9 and leaves nDCG@10 for returning users unchanged (-0.001, interval -0.006 to 0.004). I keep alpha 0.9 for everyone, and the cost to returning users on rated candidates is the first number I would put on the dashboard.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 348" role="img" aria-labelledby="divTitle divDesc">
+<title id="divTitle">Relevance against diversity as the diversifier&#x27;s weight falls</title>
+<desc id="divDesc">nDCG@10 against intra-list diversity. The greedy rerank moves right along a frontier from 0.667 to 0.914 diversity while relevance falls from 0.725 to 0.651. The single-pass version drops straight down, losing the same relevance with no diversity gained.</desc>
+<path d="M152.5 64.6 L109.2 70.5 L93.5 88.1 L107.2 120.5 L121 173.5 L140.7 276.5" fill="none" stroke="var(--s3)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M152.5 64.6 L205.6 73.4 L321.7 99.9 L429.9 126.4 L546 170.5 L638.5 282.3" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>
+<line x1="60" y1="255.9" x2="670" y2="255.9" stroke="var(--line)"/>
+<text x="52" y="259.9" text-anchor="end">0.66</text>
+<line x1="60" y1="197" x2="670" y2="197" stroke="var(--line)"/>
+<text x="52" y="201" text-anchor="end">0.68</text>
+<line x1="60" y1="138.2" x2="670" y2="138.2" stroke="var(--line)"/>
+<text x="52" y="142.2" text-anchor="end">0.70</text>
+<line x1="60" y1="79.3" x2="670" y2="79.3" stroke="var(--line)"/>
+<text x="52" y="83.3" text-anchor="end">0.72</text>
+<text x="60" y="30" fill="var(--ink)">relevance (nDCG@10)</text>
+<line x1="119" y1="300" x2="119" y2="305" stroke="var(--line-2)"/>
+<text x="119" y="320" text-anchor="middle">0.65</text>
+<line x1="217.4" y1="300" x2="217.4" y2="305" stroke="var(--line-2)"/>
+<text x="217.4" y="320" text-anchor="middle">0.70</text>
+<line x1="315.8" y1="300" x2="315.8" y2="305" stroke="var(--line-2)"/>
+<text x="315.8" y="320" text-anchor="middle">0.75</text>
+<line x1="414.2" y1="300" x2="414.2" y2="305" stroke="var(--line-2)"/>
+<text x="414.2" y="320" text-anchor="middle">0.80</text>
+<line x1="512.6" y1="300" x2="512.6" y2="305" stroke="var(--line-2)"/>
+<text x="512.6" y="320" text-anchor="middle">0.85</text>
+<line x1="611" y1="300" x2="611" y2="305" stroke="var(--line-2)"/>
+<text x="611" y="320" text-anchor="middle">0.90</text>
+<text x="365" y="340" text-anchor="middle">diversity of the top ten (ILD@10)</text>
+<g class="pt"><title>single pass at alpha 0.9: ILD@10 0.645, nDCG@10 0.723</title><circle cx="109.2" cy="70.5" r="13" fill="transparent"/><circle cx="109.2" cy="70.5" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="97.2" y="74.5" text-anchor="end" fill="var(--ink)">0.9</text>
+<g class="pt"><title>single pass at alpha 0.7: ILD@10 0.637, nDCG@10 0.717</title><circle cx="93.5" cy="88.1" r="13" fill="transparent"/><circle cx="93.5" cy="88.1" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>single pass at alpha 0.5: ILD@10 0.644, nDCG@10 0.706</title><circle cx="107.2" cy="120.5" r="13" fill="transparent"/><circle cx="107.2" cy="120.5" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="95.2" y="124.5" text-anchor="end" fill="var(--ink)">0.5</text>
+<g class="pt"><title>single pass at alpha 0.3: ILD@10 0.651, nDCG@10 0.688</title><circle cx="121" cy="173.5" r="13" fill="transparent"/><circle cx="121" cy="173.5" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="109" y="177.5" text-anchor="end" fill="var(--ink)">0.3</text>
+<g class="pt"><title>single pass at alpha 0.1: ILD@10 0.661, nDCG@10 0.653</title><circle cx="140.7" cy="276.5" r="13" fill="transparent"/><circle cx="140.7" cy="276.5" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="128.7" y="280.5" text-anchor="end" fill="var(--ink)">0.1</text>
+<g class="pt"><title>no diversifier: ILD@10 0.667, nDCG@10 0.725</title><circle cx="152.5" cy="64.6" r="13" fill="transparent"/><circle cx="152.5" cy="64.6" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="152.5" y="50.6" text-anchor="middle" fill="var(--ink)">no diversifier</text>
+<g class="pt"><title>greedy at alpha 0.9: ILD@10 0.694, nDCG@10 0.722</title><circle cx="205.6" cy="73.4" r="13" fill="transparent"/><circle cx="205.6" cy="73.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="217.6" y="75.4" fill="var(--ink)">alpha 0.9, chosen</text>
+<g class="pt"><title>greedy at alpha 0.7: ILD@10 0.753, nDCG@10 0.713</title><circle cx="321.7" cy="99.9" r="13" fill="transparent"/><circle cx="321.7" cy="99.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>greedy at alpha 0.5: ILD@10 0.808, nDCG@10 0.704</title><circle cx="429.9" cy="126.4" r="13" fill="transparent"/><circle cx="429.9" cy="126.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="439.9" y="120.4" fill="var(--ink)">0.5</text>
+<g class="pt"><title>greedy at alpha 0.3: ILD@10 0.867, nDCG@10 0.689</title><circle cx="546" cy="170.5" r="13" fill="transparent"/><circle cx="546" cy="170.5" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="556" y="164.5" fill="var(--ink)">0.3</text>
+<g class="pt"><title>greedy at alpha 0.1: ILD@10 0.914, nDCG@10 0.651</title><circle cx="638.5" cy="282.3" r="13" fill="transparent"/><circle cx="638.5" cy="282.3" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="648.5" y="276.3" fill="var(--ink)">0.1</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>greedy rerank</span><span><i style="background:var(--s3)"></i>single pass, starting code</span></div>
+            <figcaption>Each line starts at the plain relevance order and follows alpha down from 1 to 0.1. The diversifier in the starting code walks the list once and gives each movie the diversity of the movies above it, a bonus that does not depend on the movie being scored, so it loses as much relevance as my greedy version and gains no diversity. I replaced it. The greedy rerank at alpha 0.9 raises ILD@10 by 0.027 (0.021 to 0.033) for a change in nDCG@10 of -0.003 (-0.007 to 0.000).</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>diversifier on collaborative filtering</th><th>alpha</th><th>nDCG@10</th><th>MAP@10</th><th>ILD@10</th><th>mean rating of the top 10</th><th>top 10 rated 1 or 2</th></tr></thead><tbody><tr><td>relevance order</td><td>1</td><td>0.725</td><td>0.725</td><td>0.667</td><td>4.140</td><td>0.070</td></tr><tr><td>greedy (chosen)</td><td>0.9</td><td>0.722</td><td>0.721</td><td>0.694</td><td>4.139</td><td>0.070</td></tr><tr><td>greedy</td><td>0.7</td><td>0.713</td><td>0.709</td><td>0.753</td><td>4.118</td><td>0.072</td></tr><tr><td>greedy</td><td>0.5</td><td>0.704</td><td>0.686</td><td>0.808</td><td>4.099</td><td>0.069</td></tr><tr><td>greedy</td><td>0.1</td><td>0.651</td><td>0.603</td><td>0.914</td><td>3.901</td><td>0.104</td></tr><tr><td>single pass (starting code)</td><td>0.9</td><td>0.723</td><td>0.721</td><td>0.645</td><td>4.134</td><td>0.069</td></tr><tr><td>single pass (starting code)</td><td>0.7</td><td>0.717</td><td>0.711</td><td>0.637</td><td>4.117</td><td>0.066</td></tr><tr><td>single pass (starting code)</td><td>0.5</td><td>0.706</td><td>0.687</td><td>0.644</td><td>4.082</td><td>0.068</td></tr><tr><td>single pass (starting code)</td><td>0.1</td><td>0.653</td><td>0.602</td><td>0.661</td><td>3.861</td><td>0.122</td></tr></tbody></table></div>
             </details>
           </figure>
+          <p>Run the way it is deployed, on the 50 highest-scored movies a user has not rated, the diversifier lifts collaborative filtering's ILD@10 from 0.587 to 0.711 at alpha 0.9 and leaves nDCG@10 for returning users unchanged. On rated candidates the 41 returning users pay 0.010 nDCG@10 with an interval that excludes zero, and that cost is the first number I would put on the dashboard.</p>
         </div></li>
         <li><div>
           <h3>Keeping the model current</h3>
-          <p>I replayed the log week by week from week 8 to week 30, with weekly retraining on all history as the reference. For collaborative filtering a model that is never retrained ends 0.018 nDCG@10 behind, monthly retraining is 0.003 behind with 5 retrains, and retraining every two weeks is tied with weekly (-0.001, interval -0.003 to 0.000) with 11 retrains against 22. A KS test on the live model's errors, used as the only update rule, asks for one retrain in 22 weeks and ends 0.007 behind. I then injected shifts into a control log with no drift, lowering every rating on four genres by 0.5, 1 or 2 stars from week 18 on. The trigger flags a drop of 1 or 2 stars at the first weekly test and then stops helping. After a one-star shift it retrains once on all history, of which one week is from after the shift, and finishes 0.034 behind weekly retraining. The policy I propose retrains every two weeks and runs the KS test on per-user RMSE every week at p below 0.05. An alarm starts four weeks of weekly retrains, and at every retrain the system trains on all history or on the last eight weeks, whichever had the lower RMSE on the previous two weeks.</p>
+          <p>I replayed the log week by week from week 8 to week 30, with weekly retraining on all history as the reference. The policy I propose retrains every two weeks and runs a KS test on per-user RMSE every week at p below 0.05. An alarm starts four weeks of weekly retrains, and at every retrain the system trains on all history or on the last eight weeks, whichever had the lower RMSE on the previous two weeks.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="update_policies.png" width="1933" height="1035" alt="Two charts of collaborative filtering on the real log by week under four update policies, as three-week means of nDCG@10 and of RMSE. Never retraining falls furthest behind on nDCG@10, the KS trigger sits between it and the monthly and weekly schedules, and RMSE jumps for every policy together for a few weeks midway through the replay." loading="lazy"></div>
-            <figcaption>The live model's error does not jump at any point on the real log. It drifts upward by small amounts that a weekly test on about 40 users cannot distinguish from its baseline. The spike in RMSE in mid January is not drift either. It is the user from the segment check, whose one session is a third of that week's ratings, and a retrain cannot fix it, as the figure shows by every policy rising together.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 214" role="img" aria-labelledby="realTitle realDesc">
+<title id="realTitle">nDCG@10 of each update policy minus weekly retraining, real log</title>
+<desc id="realDesc">Five policies with 95 percent intervals. Never retraining is 0.018 behind weekly, the KS trigger 0.007, every eight weeks 0.005, monthly 0.003, and every two weeks is tied at 0.001 behind.</desc>
+<text x="130" y="24" fill="var(--ink)">nDCG@10 minus weekly retraining (22 retrains), 95% interval</text>
+<line x1="196.2" y1="38" x2="196.2" y2="188" stroke="var(--line)"/>
+<text x="196.2" y="206" text-anchor="middle">-0.02</text>
+<line x1="361.5" y1="38" x2="361.5" y2="188" stroke="var(--line)"/>
+<text x="361.5" y="206" text-anchor="middle">-0.01</text>
+<line x1="526.9" y1="38" x2="526.9" y2="188" stroke="var(--line)"/>
+<text x="526.9" y="206" text-anchor="middle">0</text>
+<line x1="526.9" y1="38" x2="526.9" y2="188" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="118" y="57" text-anchor="end" fill="var(--ink)">never</text>
+<g class="pt"><title>never: -0.018, 95% interval -0.022 to -0.013</title><rect x="130" y="38" width="430" height="30" fill="transparent"/><circle cx="229.2" cy="53" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="163.1" y1="53" x2="311.9" y2="53" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="57" text-anchor="end" fill="var(--ink)">0 retrains</text>
+<text x="118" y="87" text-anchor="end" fill="var(--ink)">KS trigger</text>
+<g class="pt"><title>KS trigger: -0.007, 95% interval -0.010 to -0.004</title><rect x="130" y="68" width="430" height="30" fill="transparent"/><circle cx="411.2" cy="83" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="361.5" y1="83" x2="460.8" y2="83" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="87" text-anchor="end" fill="var(--ink)">1 retrain</text>
+<text x="118" y="117" text-anchor="end" fill="var(--ink)">every 8 weeks</text>
+<g class="pt"><title>every 8 weeks: -0.005, 95% interval -0.007 to -0.002</title><rect x="130" y="98" width="430" height="30" fill="transparent"/><circle cx="444.2" cy="113" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="411.2" y1="113" x2="493.8" y2="113" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="117" text-anchor="end" fill="var(--ink)">2 retrains</text>
+<text x="118" y="147" text-anchor="end" fill="var(--ink)">every 4 weeks</text>
+<g class="pt"><title>every 4 weeks: -0.003, 95% interval -0.005 to -0.001</title><rect x="130" y="128" width="430" height="30" fill="transparent"/><circle cx="477.3" cy="143" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="444.2" y1="143" x2="510.4" y2="143" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="147" text-anchor="end" fill="var(--ink)">5 retrains</text>
+<text x="118" y="177" text-anchor="end" fill="var(--ink)">every 2 weeks</text>
+<g class="pt"><title>every 2 weeks: -0.001, 95% interval -0.003 to +0.000</title><rect x="130" y="158" width="430" height="30" fill="transparent"/><circle cx="510.4" cy="173" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="477.3" y1="173" x2="526.9" y2="173" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="177" text-anchor="end" fill="var(--ink)">11 retrains</text>
+</svg></div>
+            <figcaption>The real log, collaborative filtering. Retraining every two weeks is tied with weekly at half the retrains, and a KS test used as the only update rule asks for one retrain in 22 weeks and ends 0.007 behind. The live model's error drifts upward by small amounts that a weekly test on about 40 users cannot distinguish from its baseline.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>policy, collaborative filtering, real log</th><th>nDCG@10</th><th>MAP@10</th><th>RMSE</th><th>retrains</th><th>nDCG@10 minus weekly (95% interval)</th></tr></thead><tbody><tr><td>never retrain</td><td>0.796</td><td>0.723</td><td>1.018</td><td>0</td><td>-0.018 (-0.022 to -0.013)</td></tr><tr><td>every 8 weeks</td><td>0.809</td><td>0.740</td><td>1.005</td><td>2</td><td>-0.005 (-0.007 to -0.002)</td></tr><tr><td>monthly (every 4 weeks)</td><td>0.811</td><td>0.741</td><td>1.002</td><td>5</td><td>-0.003 (-0.005 to -0.001)</td></tr><tr><td>every 2 weeks</td><td>0.813</td><td>0.744</td><td>1.001</td><td>11</td><td>-0.001 (-0.003 to 0.000)</td></tr><tr><td>weekly</td><td>0.814</td><td>0.745</td><td>1.000</td><td>22</td><td></td></tr><tr><td>KS trigger (per-user RMSE, p &lt; 0.05)</td><td>0.807</td><td>0.738</td><td>1.007</td><td>1</td><td>-0.007 (-0.010 to -0.004)</td></tr></tbody></table></div>
             </details>
           </figure>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="shift_recovery.png" width="2083" height="615" alt="Two charts of collaborative filtering by week after a one-star shift at week 18, as three-week means of nDCG@10 and of RMSE, for never retraining, monthly, weekly, the KS trigger and the proposed policy. The proposed policy recovers fastest and ends above weekly retraining on nDCG@10 and below it on RMSE, and the KS trigger stays well behind both." loading="lazy"></div>
-            <figcaption>After the one-star shift my policy is 0.006 nDCG@10 above weekly retraining on all history for collaborative filtering, with an interval that reaches zero, and 0.023 ahead for the rules-based filter. On the real log it is tied with weekly retraining (-0.001, interval -0.002 to 0.001) with 13 retrains against 22. The alarm is the less dependable half. Across four shift weeks and two filters it came within two weeks in seven of eight cases and was missed once. My policy still finished 0.005 above weekly retraining in that row (interval -0.001 to 0.011), because the backtest moves the training window without waiting for an alarm.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 306" role="img" aria-labelledby="recTitle recDesc">
+<title id="recTitle">RMSE minus weekly retraining after a one-star shift at week 18, three update policies</title>
+<desc id="recDesc">Three lines against a dashed zero line for weekly retraining, weeks 8 to 30. All three stay within 0.04 until week 18. After the shift the never-retrained model falls about 0.09 behind and the KS trigger about 0.05, while the proposed policy drops below zero and stays there.</desc>
+<line x1="54" y1="252.7" x2="560" y2="252.7" stroke="var(--line)"/>
+<text x="46" y="256.7" text-anchor="end">-0.04</text>
+<line x1="54" y1="194" x2="560" y2="194" stroke="var(--line)"/>
+<text x="46" y="198" text-anchor="end">0</text>
+<line x1="54" y1="135.3" x2="560" y2="135.3" stroke="var(--line)"/>
+<text x="46" y="139.3" text-anchor="end">+0.04</text>
+<line x1="54" y1="76.7" x2="560" y2="76.7" stroke="var(--line)"/>
+<text x="46" y="80.7" text-anchor="end">+0.08</text>
+<text x="54" y="26" fill="var(--ink)">RMSE minus weekly retraining, three-week mean (lower is better)</text>
+<text x="65" y="278" text-anchor="middle">8</text>
+<text x="109" y="278" text-anchor="middle">10</text>
+<text x="153" y="278" text-anchor="middle">12</text>
+<text x="197" y="278" text-anchor="middle">14</text>
+<text x="241" y="278" text-anchor="middle">16</text>
+<text x="285" y="278" text-anchor="middle">18</text>
+<text x="329" y="278" text-anchor="middle">20</text>
+<text x="373" y="278" text-anchor="middle">22</text>
+<text x="417" y="278" text-anchor="middle">24</text>
+<text x="461" y="278" text-anchor="middle">26</text>
+<text x="505" y="278" text-anchor="middle">28</text>
+<text x="549" y="278" text-anchor="middle">30</text>
+<text x="307" y="298" text-anchor="middle">week of the log</text>
+<path d="M65 187.6 L87 188 L109 184.4 L131 183.2 L153 178.5 L175 176 L197 178.2 L219 178.8 L241 172.8 L263 164.3 L285 149.1 L307 134.4 L329 121.5 L351 109.8 L373 112.3 L395 100.6 L417 97.7 L439 78.6 L461 66.8 L483 61.2 L505 65.8 L527 60 L549 54.9" fill="none" stroke="var(--s0)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M65 187.6 L87 188 L109 184.4 L131 183.2 L153 178.5 L175 176 L197 178.2 L219 178.8 L241 172.8 L263 164.3 L285 170.2 L307 177.3 L329 181.2 L351 171.6 L373 164.2 L395 151 L417 141.5 L439 131 L461 124.1 L483 113.8 L505 114.4 L527 108.4 L549 109.8" fill="none" stroke="var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M65 187.6 L87 189.7 L109 188.4 L131 192.6 L153 191.3 L175 192.7 L197 192.1 L219 193.4 L241 193.8 L263 194.4 L285 194.4 L307 194 L329 200 L351 211.5 L373 210.5 L395 217.3 L417 218.6 L439 243.1 L461 248.6 L483 247.3 L505 218.5 L527 215.1 L549 208.4" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>week 8: never +0.004, KS trigger +0.004, proposed +0.004</title><rect x="54" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="65" y1="40" x2="65" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="65" cy="187.6" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="65" cy="187.6" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="65" cy="187.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 9: never +0.004, KS trigger +0.004, proposed +0.003</title><rect x="76" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="87" y1="40" x2="87" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="87" cy="188" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="87" cy="188" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="87" cy="189.7" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 10: never +0.007, KS trigger +0.007, proposed +0.004</title><rect x="98" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="109" y1="40" x2="109" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="109" cy="184.4" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="109" cy="184.4" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="109" cy="188.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 11: never +0.007, KS trigger +0.007, proposed +0.001</title><rect x="120" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="131" y1="40" x2="131" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="131" cy="183.2" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="131" cy="183.2" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="131" cy="192.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 12: never +0.011, KS trigger +0.011, proposed +0.002</title><rect x="142" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="153" y1="40" x2="153" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="153" cy="178.5" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="153" cy="178.5" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="153" cy="191.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 13: never +0.012, KS trigger +0.012, proposed +0.001</title><rect x="164" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="175" y1="40" x2="175" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="175" cy="176" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="175" cy="176" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="175" cy="192.7" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 14: never +0.011, KS trigger +0.011, proposed +0.001</title><rect x="186" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="197" y1="40" x2="197" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="197" cy="178.2" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="197" cy="178.2" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="197" cy="192.1" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 15: never +0.010, KS trigger +0.010, proposed +0.000</title><rect x="208" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="219" y1="40" x2="219" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="219" cy="178.8" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="219" cy="178.8" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="219" cy="193.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 16: never +0.014, KS trigger +0.014, proposed +0.000</title><rect x="230" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="241" y1="40" x2="241" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="241" cy="172.8" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="241" cy="172.8" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="241" cy="193.8" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 17: never +0.020, KS trigger +0.020, proposed -0.000</title><rect x="252" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="263" y1="40" x2="263" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="263" cy="164.3" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="263" cy="164.3" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="263" cy="194.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 18: never +0.031, KS trigger +0.016, proposed -0.000</title><rect x="274" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="285" y1="40" x2="285" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="285" cy="149.1" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="285" cy="170.2" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="285" cy="194.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 19: never +0.041, KS trigger +0.011, proposed +0.000</title><rect x="296" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="307" y1="40" x2="307" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="307" cy="134.4" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="307" cy="177.3" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="307" cy="194" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 20: never +0.049, KS trigger +0.009, proposed -0.004</title><rect x="318" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="329" y1="40" x2="329" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="329" cy="121.5" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="329" cy="181.2" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="329" cy="200" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 21: never +0.057, KS trigger +0.015, proposed -0.012</title><rect x="340" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="351" y1="40" x2="351" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="351" cy="109.8" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="351" cy="171.6" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="351" cy="211.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 22: never +0.056, KS trigger +0.020, proposed -0.011</title><rect x="362" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="373" y1="40" x2="373" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="373" cy="112.3" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="373" cy="164.2" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="373" cy="210.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 23: never +0.064, KS trigger +0.029, proposed -0.016</title><rect x="384" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="395" y1="40" x2="395" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="395" cy="100.6" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="395" cy="151" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="395" cy="217.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 24: never +0.066, KS trigger +0.036, proposed -0.017</title><rect x="406" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="417" y1="40" x2="417" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="417" cy="97.7" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="417" cy="141.5" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="417" cy="218.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 25: never +0.079, KS trigger +0.043, proposed -0.034</title><rect x="428" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="439" y1="40" x2="439" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="439" cy="78.6" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="439" cy="131" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="439" cy="243.1" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 26: never +0.087, KS trigger +0.048, proposed -0.037</title><rect x="450" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="461" y1="40" x2="461" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="461" cy="66.8" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="461" cy="124.1" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="461" cy="248.6" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 27: never +0.091, KS trigger +0.055, proposed -0.036</title><rect x="472" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="483" y1="40" x2="483" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="483" cy="61.2" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="483" cy="113.8" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="483" cy="247.3" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 28: never +0.087, KS trigger +0.054, proposed -0.017</title><rect x="494" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="505" y1="40" x2="505" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="505" cy="65.8" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="505" cy="114.4" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="505" cy="218.5" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 29: never +0.091, KS trigger +0.058, proposed -0.014</title><rect x="516" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="527" y1="40" x2="527" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="527" cy="60" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="527" cy="108.4" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="527" cy="215.1" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>week 30: never +0.095, KS trigger +0.057, proposed -0.010</title><rect x="538" y="40" width="22" height="220" fill="transparent"/><line class="xh" x1="549" y1="40" x2="549" y2="260" stroke="var(--line-2)"/><circle class="xd" cx="549" cy="54.9" r="4" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="549" cy="109.8" r="4" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/><circle class="xd" cx="549" cy="208.4" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="561" y="58.9" fill="var(--ink)">never</text>
+<text x="561" y="113.8" fill="var(--ink)">KS trigger</text>
+<text x="561" y="212.4" fill="var(--ink)">proposed</text>
+<line x1="54" y1="194" x2="560" y2="194" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="60" y="212">weekly retraining</text>
+<line x1="285" y1="40" x2="285" y2="260" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="277" y="54" text-anchor="end" fill="var(--ink)">shift starts</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>proposed</span><span><i style="background:var(--s3)"></i>KS trigger</span><span><i style="background:var(--s0)"></i>never</span></div>
+            <figcaption>I then injected shifts into a control log with no drift, here lowering every rating on four genres by one star from week 18 on. The KS trigger flags the drop at the first weekly test and then stops helping. It retrains once on all history, of which one week is from after the shift, and measures the new model against a baseline that already contains the shift.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>week</th><th>never</th><th>KS trigger</th><th>weekly</th><th>proposed</th></tr></thead><tbody><tr><td>8</td><td>1.006</td><td>1.006</td><td>1.002</td><td>1.006</td></tr><tr><td>9</td><td>0.986</td><td>0.986</td><td>0.982</td><td>0.985</td></tr><tr><td>10</td><td>0.967</td><td>0.967</td><td>0.960</td><td>0.964</td></tr><tr><td>11</td><td>0.951</td><td>0.951</td><td>0.943</td><td>0.944</td></tr><tr><td>12</td><td>0.975</td><td>0.975</td><td>0.964</td><td>0.966</td></tr><tr><td>13</td><td>0.986</td><td>0.986</td><td>0.974</td><td>0.975</td></tr><tr><td>14</td><td>1.000</td><td>1.000</td><td>0.989</td><td>0.991</td></tr><tr><td>15</td><td>0.990</td><td>0.990</td><td>0.979</td><td>0.980</td></tr><tr><td>16</td><td>0.995</td><td>0.995</td><td>0.981</td><td>0.981</td></tr><tr><td>17</td><td>1.042</td><td>1.042</td><td>1.022</td><td>1.021</td></tr><tr><td>18</td><td>1.064</td><td>1.050</td><td>1.034</td><td>1.034</td></tr><tr><td>19</td><td>1.108</td><td>1.079</td><td>1.068</td><td>1.068</td></tr><tr><td>20</td><td>1.134</td><td>1.093</td><td>1.085</td><td>1.081</td></tr><tr><td>21</td><td>1.258</td><td>1.215</td><td>1.200</td><td>1.188</td></tr><tr><td>22</td><td>1.242</td><td>1.207</td><td>1.186</td><td>1.175</td></tr><tr><td>23</td><td>1.185</td><td>1.151</td><td>1.121</td><td>1.106</td></tr><tr><td>24</td><td>1.061</td><td>1.031</td><td>0.995</td><td>0.978</td></tr><tr><td>25</td><td>1.055</td><td>1.019</td><td>0.976</td><td>0.943</td></tr><tr><td>26</td><td>1.068</td><td>1.029</td><td>0.981</td><td>0.944</td></tr><tr><td>27</td><td>1.111</td><td>1.075</td><td>1.021</td><td>0.984</td></tr><tr><td>28</td><td>1.105</td><td>1.072</td><td>1.018</td><td>1.001</td></tr><tr><td>29</td><td>1.129</td><td>1.096</td><td>1.038</td><td>1.023</td></tr><tr><td>30</td><td>1.103</td><td>1.066</td><td>1.008</td><td>0.998</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 244" role="img" aria-labelledby="combTitle combDesc">
+<title id="combTitle">nDCG@10 of six update policies minus weekly retraining after a one-star shift</title>
+<desc id="combDesc">Six policies with 95 percent intervals. The KS trigger alone is 0.034 behind weekly retraining. Adding the alarm burst and then the backtested window moves the two-week schedule from 0.003 behind to 0.006 ahead.</desc>
+<text x="184" y="24" fill="var(--ink)">nDCG@10 minus weekly retraining, 95% interval</text>
+<line x1="198.1" y1="38" x2="198.1" y2="218" stroke="var(--line)"/>
+<text x="198.1" y="236" text-anchor="middle">-0.04</text>
+<line x1="268.9" y1="38" x2="268.9" y2="218" stroke="var(--line)"/>
+<text x="268.9" y="236" text-anchor="middle">-0.03</text>
+<line x1="339.6" y1="38" x2="339.6" y2="218" stroke="var(--line)"/>
+<text x="339.6" y="236" text-anchor="middle">-0.02</text>
+<line x1="410.3" y1="38" x2="410.3" y2="218" stroke="var(--line)"/>
+<text x="410.3" y="236" text-anchor="middle">-0.01</text>
+<line x1="481" y1="38" x2="481" y2="218" stroke="var(--line)"/>
+<text x="481" y="236" text-anchor="middle">0</text>
+<line x1="551.7" y1="38" x2="551.7" y2="218" stroke="var(--line)"/>
+<text x="551.7" y="236" text-anchor="middle">+0.01</text>
+<line x1="481" y1="38" x2="481" y2="218" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="172" y="57" text-anchor="end" fill="var(--ink)">KS trigger alone</text>
+<g class="pt"><title>KS trigger alone: -0.034, 95% interval -0.040 to -0.028</title><rect x="184" y="38" width="396" height="30" fill="transparent"/><circle cx="240.6" cy="53" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="198.1" y1="53" x2="283" y2="53" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="57" text-anchor="end" fill="var(--ink)">1 retrain</text>
+<text x="172" y="87" text-anchor="end" fill="var(--ink)">every 2 weeks</text>
+<g class="pt"><title>every 2 weeks: -0.003, 95% interval -0.005 to -0.002</title><rect x="184" y="68" width="396" height="30" fill="transparent"/><circle cx="459.8" cy="83" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="445.6" y1="83" x2="466.9" y2="83" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="87" text-anchor="end" fill="var(--ink)">11 retrains</text>
+<text x="172" y="117" text-anchor="end" fill="var(--ink)">+ alarm burst</text>
+<g class="pt"><title>+ alarm burst: -0.002, 95% interval -0.003 to -0.000</title><rect x="184" y="98" width="396" height="30" fill="transparent"/><circle cx="466.9" cy="113" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="459.8" y1="113" x2="481" y2="113" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="117" text-anchor="end" fill="var(--ink)">13 retrains</text>
+<text x="172" y="147" text-anchor="end" fill="var(--ink)">+ burst on last 8 weeks</text>
+<g class="pt"><title>+ burst on last 8 weeks: +0.002, 95% interval -0.001 to +0.006</title><rect x="184" y="128" width="396" height="30" fill="transparent"/><circle cx="495.1" cy="143" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="473.9" y1="143" x2="523.4" y2="143" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="147" text-anchor="end" fill="var(--ink)">13 retrains</text>
+<text x="172" y="177" text-anchor="end" fill="var(--ink)">+ backtested window</text>
+<g class="pt"><title>+ backtested window: +0.004, 95% interval -0.001 to +0.009</title><rect x="184" y="158" width="396" height="30" fill="transparent"/><circle cx="509.3" cy="173" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="473.9" y1="173" x2="544.6" y2="173" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="177" text-anchor="end" fill="var(--ink)">11 retrains</text>
+<text x="172" y="207" text-anchor="end" fill="var(--ink)">+ both (proposed)</text>
+<g class="pt"><title>+ both (proposed): +0.006, 95% interval +0.000 to +0.011</title><rect x="184" y="188" width="396" height="30" fill="transparent"/><circle cx="523.4" cy="203" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="481" y1="203" x2="558.8" y2="203" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="692" y="207" text-anchor="end" fill="var(--ink)">13 retrains</text>
+</svg></div>
+            <figcaption>The same shift, weeks 18 to 30. My policy is 0.006 nDCG@10 above weekly retraining for collaborative filtering, with an interval that reaches zero, and 0.023 ahead for the rules-based filter. On the real log it is tied with weekly retraining at 13 retrains against 22. The alarm is the less dependable half. Across four shift weeks and two filters it came within two weeks in seven of eight cases and was missed once, and the backtest covered for it by moving the training window without waiting.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>policy after the one-star shift, as nDCG@10 / MAP@10 / RMSE (retrains)</th><th>rules</th><th>rules, nDCG@10 minus weekly</th><th>collaborative</th><th>collaborative, nDCG@10 minus weekly</th></tr></thead><tbody><tr><td>weekly, all history</td><td>0.750 / 0.619 / 1.146 (22)</td><td></td><td>0.772 / 0.653 / 1.059 (22)</td><td></td></tr><tr><td>every 2 weeks, all history</td><td>0.747 / 0.613 / 1.151 (11)</td><td>-0.004 (-0.005 to -0.002)</td><td>0.769 / 0.647 / 1.063 (11)</td><td>-0.003 (-0.005 to -0.002)</td></tr><tr><td>KS trigger only</td><td>0.732 / 0.589 / 1.181 (2)</td><td>-0.018 (-0.022 to -0.015)</td><td>0.738 / 0.602 / 1.097 (1)</td><td>-0.034 (-0.040 to -0.028)</td></tr><tr><td>every 2 weeks + alarm burst, all history</td><td>0.747 / 0.614 / 1.150 (13)</td><td>-0.003 (-0.004 to -0.001)</td><td>0.771 / 0.651 / 1.062 (13)</td><td>-0.002 (-0.003 to -0.000)</td></tr><tr><td>every 2 weeks + alarm burst on the last 8 weeks</td><td>0.756 / 0.627 / 1.137 (13)</td><td>0.006 (0.002 to 0.009)</td><td>0.775 / 0.658 / 1.057 (13)</td><td>0.002 (-0.001 to 0.006)</td></tr><tr><td>every 2 weeks, window by backtest, no alarm</td><td>0.770 / 0.643 / 1.091 (11)</td><td>0.020 (0.014 to 0.026)</td><td>0.776 / 0.656 / 1.041 (11)</td><td>0.004 (-0.001 to 0.009)</td></tr><tr><td>every 2 weeks + alarm burst, window by backtest (proposed)</td><td>0.773 / 0.647 / 1.087 (13)</td><td>0.023 (0.017 to 0.029)</td><td>0.778 / 0.660 / 1.039 (13)</td><td>0.006 (0.000 to 0.011)</td></tr></tbody></table></div>
@@ -247,7 +774,7 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="/assets/js/site.js?v=13"></script>
+  <script src="/assets/js/site.js?v=14"></script>
   <script src="/assets/js/cloud.js?v=16"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ac6ab22aec3742cb8ddcc6eb8bf73f12"}'></script>
 </body>

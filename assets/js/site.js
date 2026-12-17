@@ -342,9 +342,87 @@
     label();
   }
 
+  /* ---------------------- chart tooltips ----------------------
+     every mark carries a <title> reading "header: value, value". Without this script the browser shows it natively. */
+  function initCharts() {
+    var svgs = document.querySelectorAll('.case-figure .viz svg');
+    if (!svgs.length) return;
+    var tip = document.createElement('div');
+    tip.className = 'viz-tip';
+    tip.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(tip);
+    var active = null;
+    function hide() {
+      if (active) active.classList.remove('on');
+      active = null;
+      tip.classList.remove('on');
+    }
+    function show(g, x, y) {
+      if (active !== g) {
+        if (active) active.classList.remove('on');
+        active = g;
+        g.classList.add('on');
+        var text = g.getAttribute('aria-label'), cut = text.indexOf(': ');
+        tip.textContent = '';
+        if (cut > 0) {
+          var b = document.createElement('b');
+          b.textContent = text.slice(0, cut);
+          tip.appendChild(b);
+        }
+        (cut > 0 ? text.slice(cut + 2) : text).split(', ').forEach(function (row) {
+          var d = document.createElement('div');
+          d.textContent = row;
+          tip.appendChild(d);
+        });
+      }
+      tip.classList.add('on');
+      var w = tip.offsetWidth, h = tip.offsetHeight;
+      var left = x + 16 + w > window.innerWidth - 8 ? x - w - 16 : x + 16;
+      tip.style.left = Math.max(8, left) + 'px';
+      tip.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, y - h / 2)) + 'px';
+    }
+    svgs.forEach(function (svg) {
+      var pts = Array.prototype.slice.call(svg.querySelectorAll('.pt'));
+      if (!pts.length) return;
+      svg.setAttribute('role', 'group');
+      pts.forEach(function (g, i) {
+        var t = g.querySelector('title');
+        if (!t) return;
+        g.setAttribute('aria-label', t.textContent);
+        g.setAttribute('role', 'img');
+        g.setAttribute('tabindex', i ? '-1' : '0');
+        t.parentNode.removeChild(t);
+        g.addEventListener('pointermove', function (e) { show(g, e.clientX, e.clientY); });
+        g.addEventListener('pointerdown', function (e) { show(g, e.clientX, e.clientY); });
+        g.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
+        g.addEventListener('focus', function () {
+          if (!g.matches(':focus-visible')) return;
+          var r = g.getBoundingClientRect();
+          show(g, r.left + r.width / 2, r.top + r.height / 2);
+        });
+        g.addEventListener('blur', hide);
+        // one tab stop per chart, arrow keys inside it
+        g.addEventListener('keydown', function (e) {
+          var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+          if (e.key === 'Escape') hide();
+          if (!step) return;
+          e.preventDefault();
+          var next = pts[i + step];
+          if (!next) return;
+          g.setAttribute('tabindex', '-1');
+          next.setAttribute('tabindex', '0');
+          next.focus();
+        });
+      });
+    });
+    window.addEventListener('scroll', hide, { passive: true });
+    document.addEventListener('pointerdown', function (e) { if (active && !e.target.closest('.pt')) hide(); });
+  }
+
   /* ---------------------- boot ---------------------- */
   function boot() {
     initTheme();
+    try { initCharts(); } catch (e) {}
     document.querySelectorAll('canvas[data-blob]').forEach(function (c) { try { initBlob(c); } catch (e) {} });
     document.querySelectorAll('canvas[data-lines]').forEach(function (c) { try { initLines(c); } catch (e) {} });
     document.querySelectorAll('canvas[data-connectors]').forEach(function (c) { try { initConnectors(c); } catch (e) {} });

@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter+Tight:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/fabric.css?v=25">
+  <link rel="stylesheet" href="/assets/css/fabric.css?v=26">
 </head>
 <body>
 
@@ -107,18 +107,145 @@
       <ol class="case-steps">
         <li><div>
           <h3>Chunking and the index</h3>
-          <p>I measured retrieval on its own first, scoring a chunk as relevant when its text occurs in the article the question was written against. Shorter chunks retrieve the article more often in both families, sentence chunks beat fixed-length chunks of the same length because a fixed window cuts sentences mid-word, and overlap lifts precision in the sentence family only. The service default of 1,500 characters sits 8.8 points of hit@3 below the setting I chose, two sentences per chunk with one sentence of overlap. Among the indexes, HNSW reproduced the exact ranking at a tenth of the cost, and LSH at 256 bits returned only 54 percent of the exact top ten while still finding the article for 93 percent of questions, because an article cut into 255 chunks forgives an approximate neighbour. On synthetic indexes up to 500,000 vectors brute force grew linearly to 26 ms per query and HNSW stayed at a quarter of a millisecond with 99 percent of the exact neighbours.</p>
+          <p>I measured retrieval on its own first, scoring a chunk as relevant when its text occurs in the article the question was written against. I chose two sentences per chunk with one sentence of overlap, and brute force for the index until the corpus passes about a million chunks.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="chunking.png" width="2100" height="600" alt="Three charts of hit@3, precision at 3, and MRR against median chunk length for fixed-length and sentence chunking, marker shape showing the overlap setting. Both families fall as chunks grow, sentence chunks sit above fixed-length chunks of the same length, and overlap lifts precision only in the sentence family." loading="lazy"></div>
-            <figcaption>Thirty chunkings on a brute-force cosine index. A question is one sentence, and the embedding of a single sentence sits closer to it than the embedding of a paragraph that also covers four other things, so every retrieval number falls as chunks grow. I picked the configuration by keeping those whose hit@3 sat inside the best one's interval and then taking the highest precision at 3, which is the share of the three slots that go to the right article.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 348" role="img" aria-labelledby="chunkTitle chunkDesc">
+<title id="chunkTitle">Retrieval against chunk length for 30 chunkings</title>
+<desc id="chunkDesc">Two scatter charts against median chunk length. Hit@3 and precision at 3 both fall as chunks grow, sentence chunks sit above fixed-length chunks of the same length, and the chosen setting, two sentences with one of overlap, is near the top of both.</desc>
+<line x1="48" y1="300" x2="326" y2="300" stroke="var(--line)"/>
+<text x="40" y="304" text-anchor="end">80</text>
+<line x1="48" y1="224.7" x2="326" y2="224.7" stroke="var(--line)"/>
+<text x="40" y="228.7" text-anchor="end">85</text>
+<line x1="48" y1="149.4" x2="326" y2="149.4" stroke="var(--line)"/>
+<text x="40" y="153.4" text-anchor="end">90</text>
+<line x1="48" y1="74.1" x2="326" y2="74.1" stroke="var(--line)"/>
+<text x="40" y="78.1" text-anchor="end">95</text>
+<text x="48" y="30" fill="var(--ink)">hit@3 (%)</text>
+<line x1="56.4" y1="300" x2="56.4" y2="305" stroke="var(--line-2)"/>
+<text x="56.4" y="320" text-anchor="middle">100</text>
+<line x1="143.5" y1="300" x2="143.5" y2="305" stroke="var(--line-2)"/>
+<text x="143.5" y="320" text-anchor="middle">300</text>
+<line x1="238.9" y1="300" x2="238.9" y2="305" stroke="var(--line-2)"/>
+<text x="238.9" y="320" text-anchor="middle">1,000</text>
+<line x1="311.5" y1="300" x2="311.5" y2="305" stroke="var(--line-2)"/>
+<text x="311.5" y="320" text-anchor="middle">2,500</text>
+<text x="187" y="340" text-anchor="middle">median chunk length (characters, log)</text>
+<g class="pt"><title>250 characters overlap 0: characters 250, hit@3 92.4</title><circle cx="129" cy="113.3" r="13" fill="transparent"/><circle cx="129" cy="113.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>250 characters overlap 25: characters 250, hit@3 92</title><circle cx="129" cy="119.3" r="13" fill="transparent"/><circle cx="129" cy="119.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>250 characters overlap 62: characters 250, hit@3 92.2</title><circle cx="129" cy="116.3" r="13" fill="transparent"/><circle cx="129" cy="116.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>500 characters overlap 0: characters 500, hit@3 89.7</title><circle cx="183.9" cy="153.9" r="13" fill="transparent"/><circle cx="183.9" cy="153.9" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>500 characters overlap 50: characters 500, hit@3 89.5</title><circle cx="183.9" cy="156.9" r="13" fill="transparent"/><circle cx="183.9" cy="156.9" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>500 characters overlap 125: characters 500, hit@3 89.9</title><circle cx="183.9" cy="150.9" r="13" fill="transparent"/><circle cx="183.9" cy="150.9" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1000 characters overlap 0: characters 1,000, hit@3 87.9</title><circle cx="238.9" cy="181" r="13" fill="transparent"/><circle cx="238.9" cy="181" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1000 characters overlap 100: characters 1,000, hit@3 87.1</title><circle cx="238.9" cy="193.1" r="13" fill="transparent"/><circle cx="238.9" cy="193.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1000 characters overlap 250: characters 1,000, hit@3 88.1</title><circle cx="238.9" cy="178" r="13" fill="transparent"/><circle cx="238.9" cy="178" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1500 characters overlap 0: characters 1,500, hit@3 86.5</title><circle cx="271" cy="202.1" r="13" fill="transparent"/><circle cx="271" cy="202.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1500 characters overlap 375: characters 1,500, hit@3 86.9</title><circle cx="271" cy="196.1" r="13" fill="transparent"/><circle cx="271" cy="196.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2500 characters overlap 0: characters 2,500, hit@3 81.9</title><circle cx="311.5" cy="271.4" r="13" fill="transparent"/><circle cx="311.5" cy="271.4" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2500 characters overlap 250: characters 2,500, hit@3 82.7</title><circle cx="311.5" cy="259.3" r="13" fill="transparent"/><circle cx="311.5" cy="259.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2500 characters overlap 625: characters 2,500, hit@3 83.4</title><circle cx="311.5" cy="248.8" r="13" fill="transparent"/><circle cx="311.5" cy="248.8" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1 sentence overlap 0: characters 112, hit@3 95.5</title><circle cx="65.3" cy="66.6" r="13" fill="transparent"/><circle cx="65.3" cy="66.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2 sentences overlap 0: characters 238, hit@3 92.8</title><circle cx="125.1" cy="107.2" r="13" fill="transparent"/><circle cx="125.1" cy="107.2" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 sentences overlap 0: characters 364, hit@3 90.8</title><circle cx="158.8" cy="137.4" r="13" fill="transparent"/><circle cx="158.8" cy="137.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 sentences overlap 1: characters 364, hit@3 92.4</title><circle cx="158.8" cy="113.3" r="13" fill="transparent"/><circle cx="158.8" cy="113.3" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 sentences overlap 2: characters 364, hit@3 92.4</title><circle cx="158.8" cy="113.3" r="13" fill="transparent"/><circle cx="158.8" cy="113.3" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 sentences overlap 0: characters 615, hit@3 89.3</title><circle cx="200.4" cy="160" r="13" fill="transparent"/><circle cx="200.4" cy="160" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 sentences overlap 1: characters 617, hit@3 89.9</title><circle cx="200.6" cy="150.9" r="13" fill="transparent"/><circle cx="200.6" cy="150.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 sentences overlap 2: characters 617, hit@3 89.3</title><circle cx="200.6" cy="160" r="13" fill="transparent"/><circle cx="200.6" cy="160" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>8 sentences overlap 0: characters 995, hit@3 88.1</title><circle cx="238.5" cy="178" r="13" fill="transparent"/><circle cx="238.5" cy="178" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>8 sentences overlap 1: characters 996, hit@3 87.9</title><circle cx="238.6" cy="181" r="13" fill="transparent"/><circle cx="238.6" cy="181" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>8 sentences overlap 2: characters 997, hit@3 87.9</title><circle cx="238.7" cy="181" r="13" fill="transparent"/><circle cx="238.7" cy="181" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>12 sentences overlap 0: characters 1,506, hit@3 86.2</title><circle cx="271.4" cy="206.6" r="13" fill="transparent"/><circle cx="271.4" cy="206.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>12 sentences overlap 1: characters 1,494, hit@3 86.4</title><circle cx="270.7" cy="203.6" r="13" fill="transparent"/><circle cx="270.7" cy="203.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>12 sentences overlap 2: characters 1,505, hit@3 86.5</title><circle cx="271.3" cy="202.1" r="13" fill="transparent"/><circle cx="271.3" cy="202.1" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1500 characters overlap 150: characters 1,500, hit@3 85.8</title><circle cx="271" cy="212.7" r="13" fill="transparent"/><circle cx="271" cy="212.7" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="281" y="216.7" fill="var(--ink)">default</text>
+<g class="pt"><title>2 sentences overlap 1: characters 238, hit@3 94.5</title><circle cx="125.1" cy="81.6" r="13" fill="transparent"/><circle cx="125.1" cy="81.6" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="135.1" y="75.6" fill="var(--ink)">chosen</text>
+<line x1="404" y1="271.6" x2="682" y2="271.6" stroke="var(--line)"/>
+<text x="396" y="275.6" text-anchor="end">70</text>
+<line x1="404" y1="200.4" x2="682" y2="200.4" stroke="var(--line)"/>
+<text x="396" y="204.4" text-anchor="end">75</text>
+<line x1="404" y1="129.3" x2="682" y2="129.3" stroke="var(--line)"/>
+<text x="396" y="133.3" text-anchor="end">80</text>
+<line x1="404" y1="58.2" x2="682" y2="58.2" stroke="var(--line)"/>
+<text x="396" y="62.2" text-anchor="end">85</text>
+<text x="404" y="30" fill="var(--ink)">precision at 3 (%)</text>
+<line x1="412.4" y1="300" x2="412.4" y2="305" stroke="var(--line-2)"/>
+<text x="412.4" y="320" text-anchor="middle">100</text>
+<line x1="499.5" y1="300" x2="499.5" y2="305" stroke="var(--line-2)"/>
+<text x="499.5" y="320" text-anchor="middle">300</text>
+<line x1="594.9" y1="300" x2="594.9" y2="305" stroke="var(--line-2)"/>
+<text x="594.9" y="320" text-anchor="middle">1,000</text>
+<line x1="667.5" y1="300" x2="667.5" y2="305" stroke="var(--line-2)"/>
+<text x="667.5" y="320" text-anchor="middle">2,500</text>
+<text x="543" y="340" text-anchor="middle">median chunk length (characters, log)</text>
+<g class="pt"><title>250 characters overlap 0: characters 250, p@3 76.5</title><circle cx="485" cy="179.1" r="13" fill="transparent"/><circle cx="485" cy="179.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>250 characters overlap 25: characters 250, p@3 77.7</title><circle cx="485" cy="162" r="13" fill="transparent"/><circle cx="485" cy="162" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>250 characters overlap 62: characters 250, p@3 78.8</title><circle cx="485" cy="146.4" r="13" fill="transparent"/><circle cx="485" cy="146.4" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>500 characters overlap 0: characters 500, p@3 76.3</title><circle cx="539.9" cy="182" r="13" fill="transparent"/><circle cx="539.9" cy="182" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>500 characters overlap 50: characters 500, p@3 76.3</title><circle cx="539.9" cy="182" r="13" fill="transparent"/><circle cx="539.9" cy="182" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>500 characters overlap 125: characters 500, p@3 77.2</title><circle cx="539.9" cy="169.2" r="13" fill="transparent"/><circle cx="539.9" cy="169.2" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1000 characters overlap 0: characters 1,000, p@3 74.9</title><circle cx="594.9" cy="201.9" r="13" fill="transparent"/><circle cx="594.9" cy="201.9" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1000 characters overlap 100: characters 1,000, p@3 75.1</title><circle cx="594.9" cy="199" r="13" fill="transparent"/><circle cx="594.9" cy="199" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1000 characters overlap 250: characters 1,000, p@3 75.6</title><circle cx="594.9" cy="191.9" r="13" fill="transparent"/><circle cx="594.9" cy="191.9" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1500 characters overlap 0: characters 1,500, p@3 73.2</title><circle cx="627" cy="226" r="13" fill="transparent"/><circle cx="627" cy="226" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1500 characters overlap 375: characters 1,500, p@3 75.2</title><circle cx="627" cy="197.6" r="13" fill="transparent"/><circle cx="627" cy="197.6" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2500 characters overlap 0: characters 2,500, p@3 69.5</title><circle cx="667.5" cy="278.7" r="13" fill="transparent"/><circle cx="667.5" cy="278.7" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2500 characters overlap 250: characters 2,500, p@3 71</title><circle cx="667.5" cy="257.3" r="13" fill="transparent"/><circle cx="667.5" cy="257.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2500 characters overlap 625: characters 2,500, p@3 71.3</title><circle cx="667.5" cy="253.1" r="13" fill="transparent"/><circle cx="667.5" cy="253.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1 sentence overlap 0: characters 112, p@3 79.4</title><circle cx="421.3" cy="137.9" r="13" fill="transparent"/><circle cx="421.3" cy="137.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2 sentences overlap 0: characters 238, p@3 78.2</title><circle cx="481.1" cy="154.9" r="13" fill="transparent"/><circle cx="481.1" cy="154.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 sentences overlap 0: characters 364, p@3 76.8</title><circle cx="514.8" cy="174.8" r="13" fill="transparent"/><circle cx="514.8" cy="174.8" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 sentences overlap 1: characters 364, p@3 79.4</title><circle cx="514.8" cy="137.9" r="13" fill="transparent"/><circle cx="514.8" cy="137.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 sentences overlap 2: characters 364, p@3 83.7</title><circle cx="514.8" cy="76.7" r="13" fill="transparent"/><circle cx="514.8" cy="76.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 sentences overlap 0: characters 615, p@3 75.8</title><circle cx="556.4" cy="189.1" r="13" fill="transparent"/><circle cx="556.4" cy="189.1" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 sentences overlap 1: characters 617, p@3 77.3</title><circle cx="556.6" cy="167.7" r="13" fill="transparent"/><circle cx="556.6" cy="167.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 sentences overlap 2: characters 617, p@3 78.5</title><circle cx="556.6" cy="150.7" r="13" fill="transparent"/><circle cx="556.6" cy="150.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>8 sentences overlap 0: characters 995, p@3 74.7</title><circle cx="594.5" cy="204.7" r="13" fill="transparent"/><circle cx="594.5" cy="204.7" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>8 sentences overlap 1: characters 996, p@3 75.6</title><circle cx="594.6" cy="191.9" r="13" fill="transparent"/><circle cx="594.6" cy="191.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>8 sentences overlap 2: characters 997, p@3 76.5</title><circle cx="594.7" cy="179.1" r="13" fill="transparent"/><circle cx="594.7" cy="179.1" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>12 sentences overlap 0: characters 1,506, p@3 72.3</title><circle cx="627.4" cy="238.8" r="13" fill="transparent"/><circle cx="627.4" cy="238.8" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>12 sentences overlap 1: characters 1,494, p@3 73.3</title><circle cx="626.7" cy="224.6" r="13" fill="transparent"/><circle cx="626.7" cy="224.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>12 sentences overlap 2: characters 1,505, p@3 74.5</title><circle cx="627.3" cy="207.6" r="13" fill="transparent"/><circle cx="627.3" cy="207.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>1500 characters overlap 150: characters 1,500, p@3 73.7</title><circle cx="627" cy="218.9" r="13" fill="transparent"/><circle cx="627" cy="218.9" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="637" y="222.9" fill="var(--ink)">default</text>
+<g class="pt"><title>2 sentences overlap 1: characters 238, p@3 83.6</title><circle cx="481.1" cy="78.1" r="13" fill="transparent"/><circle cx="481.1" cy="78.1" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="491.1" y="72.1" fill="var(--ink)">chosen</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>sentence chunks</span><span><i style="background:var(--s2)"></i>fixed-length chunks</span><span><i style="background:var(--s3)"></i>chosen</span></div>
+            <figcaption>Thirty chunkings on a brute-force cosine index. Shorter chunks retrieve the article more often in both families, because the embedding of a single sentence sits closer to a one-sentence question than the embedding of a paragraph that also covers four other things. Sentence chunks beat fixed-length chunks of the same length, since a fixed window cuts sentences mid-word. I kept the settings whose hit@3 sat inside the best one's interval and took the highest precision at 3 among them. The service default of 1,500 characters sits 8.8 points of hit@3 below that choice.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>chunking</th><th>hit@3</th><th>p@3</th><th>hit@3 gap to chosen (95% interval)</th><th>p@3 gap to chosen</th></tr></thead><tbody><tr><td>2 sentences, overlap 1 (chosen)</td><td>94.5</td><td>83.6</td><td></td><td></td></tr><tr><td>1 sentence</td><td>95.5</td><td>79.4</td><td>-1.0 (-2.5 to 0.8)</td><td>4.2 (2.5 to 5.7)</td></tr><tr><td>3 sentences, overlap 2</td><td>92.4</td><td>83.7</td><td>2.1 (0.6 to 3.7)</td><td>-0.1 (-1.4 to 1.1)</td></tr><tr><td>fixed 250 characters, no overlap</td><td>92.4</td><td>76.5</td><td>2.1 (0.4 to 3.9)</td><td>7.0 (5.4 to 8.6)</td></tr><tr><td>fixed 1,500 characters, overlap 150 (service default)</td><td>85.8</td><td>73.7</td><td>8.8 (6.2 to 11.5)</td><td>9.8 (7.7 to 11.8)</td></tr></tbody></table></div>
             </details>
           </figure>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="index_scaling.png" width="1650" height="600" alt="Two charts against index size on log axes: query time per question and hit@3 on the real questions, one line per index family. Brute force rises linearly, HNSW stays flat near a quarter of a millisecond, and LSH loses hit rate as the index grows." loading="lazy"></div>
-            <figcaption>I grew the index with noise-perturbed copies of real chunk vectors, which can only crowd the real ones, and scored the real questions as before. The crossover where HNSW earns its build time is an extrapolation from these four sizes, about a million chunks, and I say so in the report rather than claim a measurement past 500,000. Memory is the open problem at a billion: the raw vectors are about 1.5 TB, so the index has to be sharded or compressed, and I tested neither.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 316" role="img" aria-labelledby="scalTitle scalDesc">
+<title id="scalTitle">Query time against index size for three index families</title>
+<desc id="scalDesc">Query time per question on a log axis at 30,772, 100,000 and 500,000 vectors. Brute force rises from 1.3 to 26 milliseconds, LSH from 0.06 to 1.1, and HNSW from 0.10 to 0.25.</desc>
+<line x1="56" y1="239.5" x2="560" y2="239.5" stroke="var(--line)"/>
+<text x="48" y="243.5" text-anchor="end">0.1</text>
+<line x1="56" y1="162.8" x2="560" y2="162.8" stroke="var(--line)"/>
+<text x="48" y="166.8" text-anchor="end">1</text>
+<line x1="56" y1="86.2" x2="560" y2="86.2" stroke="var(--line)"/>
+<text x="48" y="90.2" text-anchor="end">10</text>
+<text x="56" y="26" fill="var(--ink)">ms per question (log scale)</text>
+<text x="56" y="288" text-anchor="middle">30,772</text>
+<text x="269.1" y="288" text-anchor="middle">100,000</text>
+<text x="560" y="288" text-anchor="middle">500,000</text>
+<text x="308" y="308" text-anchor="middle">vectors in the index</text>
+<path d="M56 154 L269.1 108.3 L560 54.5" fill="none" stroke="var(--s0)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 258.8 L269.1 234.3 L560 160" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 240.5 L269.1 228.8 L560 209" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>30,772 vectors: brute force 1.30 ms, LSH 256 bits 0.06 ms, HNSW 0.10 ms</title><rect x="48" y="40" width="114.5" height="230" fill="transparent"/><line class="xh" x1="56" y1="40" x2="56" y2="270" stroke="var(--line-2)"/><circle cx="56" cy="154" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="56" cy="258.8" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="56" cy="240.5" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>100,000 vectors: brute force 5.14 ms, LSH 256 bits 0.12 ms, HNSW 0.14 ms</title><rect x="162.5" y="40" width="252" height="230" fill="transparent"/><line class="xh" x1="269.1" y1="40" x2="269.1" y2="270" stroke="var(--line-2)"/><circle cx="269.1" cy="108.3" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="269.1" cy="234.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="269.1" cy="228.8" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>500,000 vectors: brute force 25.86 ms, LSH 256 bits 1.09 ms, HNSW 0.25 ms</title><rect x="414.5" y="40" width="153.5" height="230" fill="transparent"/><line class="xh" x1="560" y1="40" x2="560" y2="270" stroke="var(--line-2)"/><circle cx="560" cy="54.5" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="560" cy="160" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="560" cy="209" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="572" y="58.5" fill="var(--ink)">brute force</text>
+<text x="572" y="164" fill="var(--ink)">LSH 256 bits</text>
+<text x="572" y="213" fill="var(--ink)">HNSW</text>
+</svg></div>
+            <figcaption>I grew the index with noise-perturbed copies of real chunk vectors, which can only crowd the real ones, and scored the real questions as before. At 500,000 vectors brute force takes 26 ms per query and HNSW a quarter of a millisecond with 99 percent of the exact neighbours. LSH at 256 bits returned only 54 percent of the exact top ten on the real corpus and still found the article for 93 percent of questions, because an article cut into 255 chunks forgives an approximate neighbour. The raw vectors would be about 1.5 TB at a billion, so the index has to be sharded or compressed there, and I tested neither.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>index</th><th>vectors</th><th>build s</th><th>query ms</th><th>overlap with exact top 10</th><th>hit@3</th></tr></thead><tbody><tr><td>brute force</td><td>30,772</td><td>0.01</td><td>1.30</td><td>1.000</td><td>94.5</td></tr><tr><td>HNSW M=32, efSearch 64</td><td>30,772</td><td>4.65</td><td>0.10</td><td>0.995</td><td>94.5</td></tr><tr><td>LSH 256 bits</td><td>30,772</td><td>0.01</td><td>0.06</td><td>0.540</td><td>93.0</td></tr><tr><td>brute force</td><td>500,000</td><td>0.53</td><td>25.86</td><td>1.000</td><td>94.5</td></tr><tr><td>HNSW M=32, efSearch 64</td><td>500,000</td><td>196.98</td><td>0.25</td><td>0.990</td><td>94.2</td></tr><tr><td>LSH 256 bits</td><td>500,000</td><td>0.67</td><td>1.09</td><td>0.484</td><td>91.0</td></tr></tbody></table></div>
@@ -127,49 +254,354 @@
         </div></li>
         <li><div>
           <h3>The generator with no retrieval</h3>
-          <p>The baseline is each model answering the 513 questions from its own training alone, twice each. The two models were level on exact match and on my checked rule, and phi3:mini won the transformer metric by 5 to 7 points in both runs. Reading the disagreements showed where that margin came from. The transformer classifier judges whether an answer is about the right thing rather than whether it is correct, so on yes or no questions it credited 95 percent of phi3's answers, 78 of them opening with the wrong polarity, and phi3 simply answers those questions with a confident "Yes" or "No" more often than qwen does. Exact match has the opposite failure, a reference of "no" matching inside "not" and, later, inside the refusal "No context". That hand check is where the third scorer came from, and it is the one I read first whenever a comparison turns on refusals.</p>
+          <p>The baseline is each model answering the 513 questions from its own training alone, twice each. The two models were level on exact match and on my checked rule, and phi3:mini won the transformer metric by 5 to 7 points in both runs.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="baseline.png" width="2250" height="600" alt="Three charts of exact match, transformer match, and checked match by difficulty for phi3:mini and qwen2.5:1.5b with bootstrap intervals. The transformer match gap between the models is wide on easy questions and closes on hard ones; the other two scorers put the models level everywhere." loading="lazy"></div>
-            <figcaption>Both runs pooled. The run-to-run movement was one to three points overall and up to six inside a difficulty stratum, and only 23 percent of phi3's answers were identical across the two runs, so that is the noise floor I held every later comparison against. I took phi3:mini forward on the course metric and on answer form (half the words, a third as many runaway answers), and re-ran the comparison on the full pipeline before I let it stand.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 194" role="img" aria-labelledby="baseTitle baseDesc">
+<title id="baseTitle">Two generators with no retrieval, by scorer and difficulty</title>
+<desc id="baseDesc">Dots for phi3:mini and qwen2.5:1.5b on exact, transformer and checked match. The models are level on exact and checked match; phi3 leads on transformer match, most on easy questions.</desc>
+<text x="78" y="24" fill="var(--ink)">exact match (%)</text>
+<line x1="108" y1="40" x2="108" y2="168" stroke="var(--line)"/>
+<text x="108" y="186" text-anchor="middle">25</text>
+<line x1="158" y1="40" x2="158" y2="168" stroke="var(--line)"/>
+<text x="158" y="186" text-anchor="middle">50</text>
+<line x1="208" y1="40" x2="208" y2="168" stroke="var(--line)"/>
+<text x="208" y="186" text-anchor="middle">75</text>
+<line x1="258" y1="40" x2="258" y2="168" stroke="var(--line)"/>
+<text x="258" y="186" text-anchor="middle">100</text>
+<text x="66" y="60" text-anchor="end" fill="var(--ink)">all</text>
+<g class="pt"><title>all questions: phi3:mini 37.1, qwen2.5:1.5b 38.8</title><rect x="78" y="40" width="180" height="32" fill="transparent"/><line x1="132.3" y1="56" x2="135.6" y2="56" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="132.3" cy="56" r="8" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="135.6" cy="56" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="66" y="92" text-anchor="end" fill="var(--ink)">easy</text>
+<g class="pt"><title>easy questions: phi3:mini 54.5, qwen2.5:1.5b 58.3</title><rect x="78" y="72" width="180" height="32" fill="transparent"/><line x1="167" y1="88" x2="174.6" y2="88" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="167" cy="88" r="8" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="174.6" cy="88" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="66" y="124" text-anchor="end" fill="var(--ink)">medium</text>
+<g class="pt"><title>medium questions: phi3:mini 24.2, qwen2.5:1.5b 23.4</title><rect x="78" y="104" width="180" height="32" fill="transparent"/><line x1="104.7" y1="120" x2="106.4" y2="120" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="106.4" cy="120" r="8" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="104.7" cy="120" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="66" y="156" text-anchor="end" fill="var(--ink)">hard</text>
+<g class="pt"><title>hard questions: phi3:mini 23.1, qwen2.5:1.5b 24.6</title><rect x="78" y="136" width="180" height="32" fill="transparent"/><line x1="104.2" y1="152" x2="107.1" y2="152" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="104.2" cy="152" r="8" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="107.1" cy="152" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="292" y="24" fill="var(--ink)">transformer match (%)</text>
+<line x1="322" y1="40" x2="322" y2="168" stroke="var(--line)"/>
+<text x="322" y="186" text-anchor="middle">25</text>
+<line x1="372" y1="40" x2="372" y2="168" stroke="var(--line)"/>
+<text x="372" y="186" text-anchor="middle">50</text>
+<line x1="422" y1="40" x2="422" y2="168" stroke="var(--line)"/>
+<text x="422" y="186" text-anchor="middle">75</text>
+<line x1="472" y1="40" x2="472" y2="168" stroke="var(--line)"/>
+<text x="472" y="186" text-anchor="middle">100</text>
+<g class="pt"><title>all questions: phi3:mini 63.8, qwen2.5:1.5b 58.0</title><rect x="292" y="40" width="180" height="32" fill="transparent"/><line x1="388" y1="56" x2="399.5" y2="56" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="399.5" cy="56" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="388" cy="56" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>easy questions: phi3:mini 84.8, qwen2.5:1.5b 74.0</title><rect x="292" y="72" width="180" height="32" fill="transparent"/><line x1="420" y1="88" x2="441.6" y2="88" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="441.6" cy="88" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="420" cy="88" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>medium questions: phi3:mini 50.5, qwen2.5:1.5b 48.6</title><rect x="292" y="104" width="180" height="32" fill="transparent"/><line x1="369.3" y1="120" x2="373.1" y2="120" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="373.1" cy="120" r="8" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="369.3" cy="120" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>hard questions: phi3:mini 42.5, qwen2.5:1.5b 40.6</title><rect x="292" y="136" width="180" height="32" fill="transparent"/><line x1="353.2" y1="152" x2="356.9" y2="152" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="356.9" cy="152" r="8" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="353.2" cy="152" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="506" y="24" fill="var(--ink)">checked match (%)</text>
+<line x1="536" y1="40" x2="536" y2="168" stroke="var(--line)"/>
+<text x="536" y="186" text-anchor="middle">25</text>
+<line x1="586" y1="40" x2="586" y2="168" stroke="var(--line)"/>
+<text x="586" y="186" text-anchor="middle">50</text>
+<line x1="636" y1="40" x2="636" y2="168" stroke="var(--line)"/>
+<text x="636" y="186" text-anchor="middle">75</text>
+<line x1="686" y1="40" x2="686" y2="168" stroke="var(--line)"/>
+<text x="686" y="186" text-anchor="middle">100</text>
+<g class="pt"><title>all questions: phi3:mini 35.3, qwen2.5:1.5b 34.5</title><rect x="506" y="40" width="180" height="32" fill="transparent"/><line x1="555" y1="56" x2="556.6" y2="56" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="556.6" cy="56" r="8" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="555" cy="56" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>easy questions: phi3:mini 53.3, qwen2.5:1.5b 53.6</title><rect x="506" y="72" width="180" height="32" fill="transparent"/><line x1="592.7" y1="88" x2="593.2" y2="88" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="592.7" cy="88" r="8" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="593.2" cy="88" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>medium questions: phi3:mini 23.1, qwen2.5:1.5b 20.9</title><rect x="506" y="104" width="180" height="32" fill="transparent"/><line x1="527.8" y1="120" x2="532.2" y2="120" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="532.2" cy="120" r="8" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="527.8" cy="120" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>hard questions: phi3:mini 18.4, qwen2.5:1.5b 17.9</title><rect x="506" y="136" width="180" height="32" fill="transparent"/><line x1="521.9" y1="152" x2="522.8" y2="152" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="522.8" cy="152" r="8" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="521.9" cy="152" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>phi3:mini</span><span><i style="background:var(--s2)"></i>qwen2.5:1.5b</span></div>
+            <figcaption>Both runs averaged. The transformer classifier judges whether an answer is about the right thing rather than whether it is correct, so on yes or no questions it credited 95 percent of phi3's answers, 78 of them opening with the wrong polarity. That is most of phi3's lead. Exact match has the opposite failure, a reference of "no" matching inside "not" and inside the refusal "No context". Reading those disagreements by hand is where the checked rule came from.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>model and run</th><th>exact match</th><th>transformer match</th><th>checked</th><th>checked easy</th><th>checked medium</th><th>checked hard</th></tr></thead><tbody><tr><td>phi3:mini, run 1</td><td>36.5</td><td>64.3</td><td>34.7</td><td>52.9</td><td>22.3</td><td>17.9</td></tr><tr><td>phi3:mini, run 2</td><td>37.8</td><td>63.2</td><td>35.9</td><td>53.8</td><td>23.9</td><td>18.9</td></tr><tr><td>qwen2.5:1.5b, run 1</td><td>37.4</td><td>57.5</td><td>33.1</td><td>50.7</td><td>20.1</td><td>18.9</td></tr><tr><td>qwen2.5:1.5b, run 2</td><td>40.2</td><td>58.5</td><td>35.9</td><td>56.5</td><td>21.7</td><td>17.0</td></tr></tbody></table></div>
             </details>
           </figure>
+          <p>The run-to-run movement was one to three points overall and up to six inside a difficulty stratum, and that is the noise floor I held every later comparison against. I took phi3:mini forward on the course metric and on answer form (half the words, a third as many runaway answers), and re-ran the comparison on the full pipeline before I let it stand.</p>
         </div></li>
         <li><div>
           <h3>Retrieval in front of the generator</h3>
-          <p>Handing phi3:mini the top three chunks with the course's context-only prompt added 20 to 26 points on every scorer, ten times the run-to-run movement. The gain was largest on medium questions and smallest on hard ones, where the article was retrieved more often than for any other stratum and the answer still was not in the three chunks. On the 485 questions where a chunk from the right article reached the prompt, the checked score went from 36 to 61 percent; on the 28 where none did, the model obeyed its prompt and scored zero, refusing or guessing from the wrong article. The 45 refusals on questions whose article was retrieved are the more interesting failure: the chunk is from the right article and the fact is not in it, which is a retrieval depth problem and what the re-ranker and the prompt size are for. With retrieval in front of it the smaller model gained as much as phi3 and landed within a point of it, so the generator choice stood but the ground under it moved. Retrieval sets this system's answer quality, not the generator.</p>
+          <p>Handing phi3:mini the top three chunks with a context-only prompt added 20 to 26 points on exact and checked match, ten times the run-to-run movement. With retrieval in front of it the smaller model gained as much and landed within a point of phi3. Retrieval sets this system's answer quality, not the generator.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="rag_vs_baseline.png" width="2250" height="600" alt="Three charts of the stand-alone model against RAG by difficulty on exact match, transformer match, and checked match, both runs pooled, with bootstrap intervals. The gain is largest on medium questions and smallest, with the widest interval, on hard ones." loading="lazy"></div>
-            <figcaption>The stand-alone model already answered half the easy questions from memory, because the corpus is encyclopedia articles about Lincoln, kangaroos and Finland and a 3.8 billion parameter model has read about all of them. Nineteen of the 58 refusals were scored correct by exact match and 40 by the transformer, because "No context" contains "no" and the classifier reads a refusal about the right subject as equivalent, so the course scorers reward exactly the refusal the prompt asks for. I report the refusal count beside every configuration from here on.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 194" role="img" aria-labelledby="ragTitle ragDesc">
+<title id="ragTitle">phi3:mini alone and with retrieval, by scorer and difficulty</title>
+<desc id="ragDesc">Dots for the stand-alone model and the same model with three retrieved chunks. Retrieval gains most on medium questions and least on hard ones.</desc>
+<text x="78" y="24" fill="var(--ink)">exact match (%)</text>
+<line x1="108" y1="40" x2="108" y2="168" stroke="var(--line)"/>
+<text x="108" y="186" text-anchor="middle">25</text>
+<line x1="158" y1="40" x2="158" y2="168" stroke="var(--line)"/>
+<text x="158" y="186" text-anchor="middle">50</text>
+<line x1="208" y1="40" x2="208" y2="168" stroke="var(--line)"/>
+<text x="208" y="186" text-anchor="middle">75</text>
+<line x1="258" y1="40" x2="258" y2="168" stroke="var(--line)"/>
+<text x="258" y="186" text-anchor="middle">100</text>
+<text x="66" y="60" text-anchor="end" fill="var(--ink)">all</text>
+<g class="pt"><title>all questions: stand-alone 37.1, with retrieval 61.7</title><rect x="78" y="40" width="180" height="32" fill="transparent"/><line x1="132.3" y1="56" x2="181.4" y2="56" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="132.3" cy="56" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="181.4" cy="56" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="66" y="92" text-anchor="end" fill="var(--ink)">easy</text>
+<g class="pt"><title>easy questions: stand-alone 54.5, with retrieval 79.3</title><rect x="78" y="72" width="180" height="32" fill="transparent"/><line x1="167" y1="88" x2="216.7" y2="88" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="167" cy="88" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="216.7" cy="88" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="66" y="124" text-anchor="end" fill="var(--ink)">medium</text>
+<g class="pt"><title>medium questions: stand-alone 24.2, with retrieval 53.8</title><rect x="78" y="104" width="180" height="32" fill="transparent"/><line x1="106.4" y1="120" x2="165.6" y2="120" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="106.4" cy="120" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="165.6" cy="120" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="66" y="156" text-anchor="end" fill="var(--ink)">hard</text>
+<g class="pt"><title>hard questions: stand-alone 23.1, with retrieval 38.2</title><rect x="78" y="136" width="180" height="32" fill="transparent"/><line x1="104.2" y1="152" x2="134.4" y2="152" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="104.2" cy="152" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="134.4" cy="152" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="292" y="24" fill="var(--ink)">transformer match (%)</text>
+<line x1="322" y1="40" x2="322" y2="168" stroke="var(--line)"/>
+<text x="322" y="186" text-anchor="middle">25</text>
+<line x1="372" y1="40" x2="372" y2="168" stroke="var(--line)"/>
+<text x="372" y="186" text-anchor="middle">50</text>
+<line x1="422" y1="40" x2="422" y2="168" stroke="var(--line)"/>
+<text x="422" y="186" text-anchor="middle">75</text>
+<line x1="472" y1="40" x2="472" y2="168" stroke="var(--line)"/>
+<text x="472" y="186" text-anchor="middle">100</text>
+<g class="pt"><title>all questions: stand-alone 63.8, with retrieval 79.0</title><rect x="292" y="40" width="180" height="32" fill="transparent"/><line x1="399.5" y1="56" x2="429.9" y2="56" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="399.5" cy="56" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="429.9" cy="56" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>easy questions: stand-alone 84.8, with retrieval 91.7</title><rect x="292" y="72" width="180" height="32" fill="transparent"/><line x1="441.6" y1="88" x2="455.4" y2="88" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="441.6" cy="88" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="455.4" cy="88" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>medium questions: stand-alone 50.5, with retrieval 74.0</title><rect x="292" y="104" width="180" height="32" fill="transparent"/><line x1="373.1" y1="120" x2="419.9" y2="120" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="373.1" cy="120" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="419.9" cy="120" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>hard questions: stand-alone 42.5, with retrieval 60.8</title><rect x="292" y="136" width="180" height="32" fill="transparent"/><line x1="356.9" y1="152" x2="393.7" y2="152" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="356.9" cy="152" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="393.7" cy="152" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="506" y="24" fill="var(--ink)">checked match (%)</text>
+<line x1="536" y1="40" x2="536" y2="168" stroke="var(--line)"/>
+<text x="536" y="186" text-anchor="middle">25</text>
+<line x1="586" y1="40" x2="586" y2="168" stroke="var(--line)"/>
+<text x="586" y="186" text-anchor="middle">50</text>
+<line x1="636" y1="40" x2="636" y2="168" stroke="var(--line)"/>
+<text x="636" y="186" text-anchor="middle">75</text>
+<line x1="686" y1="40" x2="686" y2="168" stroke="var(--line)"/>
+<text x="686" y="186" text-anchor="middle">100</text>
+<g class="pt"><title>all questions: stand-alone 35.3, with retrieval 57.0</title><rect x="506" y="40" width="180" height="32" fill="transparent"/><line x1="556.6" y1="56" x2="600" y2="56" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="556.6" cy="56" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="600" cy="56" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>easy questions: stand-alone 53.3, with retrieval 73.8</title><rect x="506" y="72" width="180" height="32" fill="transparent"/><line x1="592.7" y1="88" x2="633.5" y2="88" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="592.7" cy="88" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="633.5" cy="88" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>medium questions: stand-alone 23.1, with retrieval 51.7</title><rect x="506" y="104" width="180" height="32" fill="transparent"/><line x1="532.2" y1="120" x2="589.3" y2="120" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="532.2" cy="120" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="589.3" cy="120" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>hard questions: stand-alone 18.4, with retrieval 31.1</title><rect x="506" y="136" width="180" height="32" fill="transparent"/><line x1="522.8" y1="152" x2="548.3" y2="152" stroke="var(--ink-fill)" stroke-width="2" stroke-linecap="round"/><circle cx="522.8" cy="152" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="548.3" cy="152" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s0)"></i>phi3:mini alone</span><span><i style="background:var(--s1)"></i>with three retrieved chunks</span></div>
+            <figcaption>The stand-alone model already answered half the easy questions from memory, because the corpus is encyclopedia articles about Lincoln, kangaroos and Finland and a 3.8 billion parameter model has read about all of them. The gain is largest on medium questions and smallest on hard ones, where the article was retrieved more often than for any other stratum and the answer still was not in the three chunks.</figcaption>
             <details>
               <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>questions</th><th>exact, alone</th><th>exact, retrieval</th><th>transformer, alone</th><th>transformer, retrieval</th><th>checked, alone</th><th>checked, retrieval</th></tr></thead><tbody><tr><td>all</td><td>37.1</td><td>61.7</td><td>63.8</td><td>79.0</td><td>35.3</td><td>57.0</td></tr><tr><td>easy</td><td>54.5</td><td>79.3</td><td>84.8</td><td>91.7</td><td>53.3</td><td>73.8</td></tr><tr><td>medium</td><td>24.2</td><td>53.8</td><td>50.5</td><td>74.0</td><td>23.1</td><td>51.7</td></tr><tr><td>hard</td><td>23.1</td><td>38.2</td><td>42.5</td><td>60.8</td><td>18.4</td><td>31.1</td></tr></tbody></table></div>
+            </details>
+            <details>
+              <summary>Show the gain in each run</summary>
               <div class="tbl"><table><thead><tr><th>comparison</th><th>exact match</th><th>transformer match</th><th>checked</th><th>checked easy</th><th>checked medium</th><th>checked hard</th></tr></thead><tbody><tr><td>RAG minus stand-alone, run 1</td><td>26.3 (21.6 to 30.8)</td><td>15.4 (11.3 to 19.7)</td><td>23.4 (18.7 to 27.9)</td><td>22.4 (15.2 to 30.5)</td><td>29.9 (21.7 to 38.6)</td><td>14.2 (3.8 to 23.6)</td></tr><tr><td>RAG minus stand-alone, run 2</td><td>22.8 (18.1 to 27.3)</td><td>15.0 (10.5 to 18.9)</td><td>20.1 (15.2 to 24.6)</td><td>18.4 (10.3 to 26.0)</td><td>27.2 (18.5 to 35.9)</td><td>11.3 (1.9 to 21.7)</td></tr><tr><td>RAG run 2 minus run 1</td><td>-2.1 (-4.5 to 0.2)</td><td>-1.6 (-3.7 to 0.6)</td><td>-2.1 (-4.5 to 0.4)</td><td>-3.1 (-6.7 to 0.4)</td><td>-1.1 (-5.4 to 3.3)</td><td>-1.9 (-6.6 to 2.8)</td></tr></tbody></table></div>
             </details>
           </figure>
+          <p>On the 28 questions where no chunk from the right article reached the prompt, the model scored zero, refusing or guessing from the wrong article. The 45 refusals on questions whose article was retrieved are the more interesting failure. The chunk is from the right article and the fact is not in it, which is what the re-ranker and the prompt size are for. The two standard scorers credit a refusal ("No context" contains "no"), so I report the refusal count beside every configuration from here on.</p>
         </div></li>
         <li><div>
           <h3>Re-rankers with retrieval held fixed</h3>
-          <p>The index returned ten candidates, a re-ranker reordered them, and the first three went to the model. On the article-level retrieval metrics every re-ranker landed within a point or two of the plain index order, because a re-ranker can only reorder ten candidates that already hold the right article 95 percent of the time. On the answers, the cross-encoder was the best setting on all three scorers, 3.9 points of checked match over the index order, and the gain held in a second run on every scorer. I traced the gap between the two layers to the relevance rule: a chunk about Lincoln's childhood counts as relevant to a question about his assassination, but the generator needs the sentence that holds the answer. Measuring that directly, the cross-encoder put the answer in the prompt for 63 percent of the free-text questions against 57 for the index order, while its article recall moved 0.4 points. It costs 8 ms per question, and that cost does not grow with the corpus.</p>
+          <p>The index returned ten candidates, a re-ranker reordered them, and the first three went to the model. The cross-encoder was the best setting on all three scorers, 3.9 points of checked match over the index order, and the gain held in a second run on every scorer. It costs 8 ms per question, and that cost does not grow with the corpus.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="answer_in_context.png" width="1650" height="600" alt="Two scatter charts, one point per re-ranker setting: checked match on free-text questions against article recall at 3, and against the share of questions whose reference answer appears in the three chunks. Article recall spans 1.2 points and does not order the settings; the answer-in-context rate spans 7.2 points and does." loading="lazy"></div>
-            <figcaption>Across the nine settings I generated answers for, checked match on free-text questions correlated at 0.90 with the answer-in-context rate and at 0.39 with article recall. The settings share most of their pipeline, so I read that as a description of the chart and not as a test. It is also the retrieval metric I would tune on if I repeated the first task: it needs only the reference answers the question file already has, it sees the sentence and not just the article, and it is sensitive to chunk length, the blind spot of the file-level rule.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 270" role="img" aria-labelledby="rrTitle rrDesc">
+<title id="rrTitle">Checked match of each re-ranker minus the index order</title>
+<desc id="rrDesc">Eight settings with 95 percent intervals. The cross-encoder and the hybrid at weight 0.1 sit 3.9 and 3.7 points above the index order with intervals that exclude zero; the other six cross zero.</desc>
+<text x="210" y="22" fill="var(--ink)">points of checked match, 95% interval</text>
+<line x1="240.7" y1="36" x2="240.7" y2="244" stroke="var(--line)"/>
+<text x="240.7" y="262" text-anchor="middle">-4</text>
+<line x1="363.6" y1="36" x2="363.6" y2="244" stroke="var(--line)"/>
+<text x="363.6" y="262" text-anchor="middle">0</text>
+<line x1="486.4" y1="36" x2="486.4" y2="244" stroke="var(--line)"/>
+<text x="486.4" y="262" text-anchor="middle">+4</text>
+<line x1="609.3" y1="36" x2="609.3" y2="244" stroke="var(--line)"/>
+<text x="609.3" y="262" text-anchor="middle">+8</text>
+<line x1="363.6" y1="36" x2="363.6" y2="244" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="198" y="53" text-anchor="end" fill="var(--ink)">cross-encoder</text>
+<g class="pt"><title>cross-encoder: +3.9, 95% interval +0.8 to +7.4</title><rect x="210" y="36" width="430" height="26" fill="transparent"/><circle cx="483.4" cy="49" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="388.1" y1="49" x2="590.9" y2="49" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="600.9" y="53" fill="var(--ink)">+3.9</text>
+<text x="198" y="79" text-anchor="end" fill="var(--ink)">hybrid, weight 0.1</text>
+<g class="pt"><title>hybrid, weight 0.1: +3.7, 95% interval +0.8 to +7.4</title><rect x="210" y="62" width="430" height="26" fill="transparent"/><circle cx="477.2" cy="75" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><line x1="388.1" y1="75" x2="590.9" y2="75" stroke="var(--s1)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="600.9" y="79" fill="var(--ink)">+3.7</text>
+<text x="198" y="105" text-anchor="end" fill="var(--ink)">hybrid, weight 0.3</text>
+<g class="pt"><title>hybrid, weight 0.3: +3.1, 95% interval -0.2 to +6.8</title><rect x="210" y="88" width="430" height="26" fill="transparent"/><circle cx="458.8" cy="101" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="357.4" y1="101" x2="572.4" y2="101" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="582.4" y="105" fill="var(--ink)">+3.1</text>
+<text x="198" y="131" text-anchor="end" fill="var(--ink)">hybrid, weight 0.5</text>
+<g class="pt"><title>hybrid, weight 0.5: +2.1, 95% interval -0.8 to +5.5</title><rect x="210" y="114" width="430" height="26" fill="transparent"/><circle cx="428.1" cy="127" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="339" y1="127" x2="532.5" y2="127" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="542.5" y="131" fill="var(--ink)">+2.1</text>
+<text x="198" y="157" text-anchor="end" fill="var(--ink)">top 5, then cross-encoder</text>
+<g class="pt"><title>top 5, then cross-encoder: +0.6, 95% interval -2.5 to +3.7</title><rect x="210" y="140" width="430" height="26" fill="transparent"/><circle cx="382" cy="153" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="286.8" y1="153" x2="477.2" y2="153" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="487.2" y="157" fill="var(--ink)">+0.6</text>
+<text x="198" y="183" text-anchor="end" fill="var(--ink)">top 3, then cross-encoder</text>
+<g class="pt"><title>top 3, then cross-encoder: +0.4, 95% interval -2.9 to +4.3</title><rect x="210" y="166" width="430" height="26" fill="transparent"/><circle cx="375.9" cy="179" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="274.5" y1="179" x2="495.6" y2="179" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="505.6" y="183" fill="var(--ink)">+0.4</text>
+<text x="198" y="209" text-anchor="end" fill="var(--ink)">TF-IDF</text>
+<g class="pt"><title>TF-IDF: -0.4, 95% interval -3.7 to +3.1</title><rect x="210" y="192" width="430" height="26" fill="transparent"/><circle cx="351.3" cy="205" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="249.9" y1="205" x2="458.8" y2="205" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="468.8" y="209" fill="var(--ink)">-0.4</text>
+<text x="198" y="235" text-anchor="end" fill="var(--ink)">bag of words</text>
+<g class="pt"><title>bag of words: -0.4, 95% interval -3.3 to +2.9</title><rect x="210" y="218" width="430" height="26" fill="transparent"/><circle cx="351.3" cy="231" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><line x1="262.2" y1="231" x2="452.6" y2="231" stroke="var(--s0)" stroke-width="2" stroke-linecap="round"/></g>
+<text x="462.6" y="235" fill="var(--ink)">-0.4</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>interval excludes zero</span><span><i style="background:var(--s0)"></i>crosses zero</span></div>
+            <figcaption>Each re-ranker against the plain index order on the same 513 questions. The hybrid at weight 0.1 ties the cross-encoder, but it carries a weight to tune. TF-IDF, bag of words and the two-stage sequences are within a point of no re-ranker at all.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>re-ranker</th><th>exact match</th><th>transformer match</th><th>checked</th><th>refusals</th><th>checked minus index order (95% interval)</th></tr></thead><tbody><tr><td>none (index order)</td><td>62.8</td><td>79.7</td><td>58.1</td><td>58</td><td></td></tr><tr><td>cross-encoder</td><td>66.7</td><td>83.2</td><td>62.0</td><td>49</td><td>3.9 (0.8 to 7.4)</td></tr><tr><td>hybrid, TF-IDF weight 0.1</td><td>65.3</td><td>82.1</td><td>61.8</td><td>54</td><td>3.7 (0.8 to 7.4)</td></tr><tr><td>hybrid, weight 0.3</td><td>65.1</td><td>82.8</td><td>61.2</td><td>56</td><td>3.1 (-0.2 to 6.8)</td></tr><tr><td>hybrid, weight 0.5</td><td>63.5</td><td>82.1</td><td>60.2</td><td>54</td><td>2.1 (-0.8 to 5.5)</td></tr><tr><td>TF-IDF</td><td>62.4</td><td>81.5</td><td>57.7</td><td>66</td><td>-0.4 (-3.7 to 3.1)</td></tr><tr><td>bag of words</td><td>61.8</td><td>81.1</td><td>57.7</td><td>61</td><td>-0.4 (-3.3 to 2.9)</td></tr><tr><td>sequential, TF-IDF top 3 then cross-encoder</td><td>62.8</td><td>81.1</td><td>58.5</td><td>66</td><td>0.4 (-2.9 to 4.3)</td></tr><tr><td>sequential, top 5 then cross-encoder</td><td>62.4</td><td>82.8</td><td>58.7</td><td>53</td><td>0.6 (-2.5 to 3.7)</td></tr></tbody></table></div>
             </details>
           </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 322" role="img" aria-labelledby="ainTitle ainDesc">
+<title id="ainTitle">Checked match against two retrieval metrics, nine re-ranker settings</title>
+<desc id="ainDesc">Two scatter charts of checked match on free-text questions. Against article recall the nine settings are stacked in a narrow band with no order; against the share of prompts holding the answer they line up, with the cross-encoder highest on both axes.</desc>
+<line x1="48" y1="251" x2="326" y2="251" stroke="var(--line)"/>
+<text x="40" y="255" text-anchor="end">44</text>
+<line x1="48" y1="205" x2="326" y2="205" stroke="var(--line)"/>
+<text x="40" y="209" text-anchor="end">46</text>
+<line x1="48" y1="159" x2="326" y2="159" stroke="var(--line)"/>
+<text x="40" y="163" text-anchor="end">48</text>
+<line x1="48" y1="113" x2="326" y2="113" stroke="var(--line)"/>
+<text x="40" y="117" text-anchor="end">50</text>
+<line x1="48" y1="67" x2="326" y2="67" stroke="var(--line)"/>
+<text x="40" y="71" text-anchor="end">52</text>
+<text x="48" y="30" fill="var(--ink)">checked match (%)</text>
+<line x1="48" y1="274" x2="48" y2="279" stroke="var(--line-2)"/>
+<text x="48" y="294" text-anchor="middle">94</text>
+<line x1="163.8" y1="274" x2="163.8" y2="279" stroke="var(--line-2)"/>
+<text x="163.8" y="294" text-anchor="middle">95</text>
+<line x1="279.7" y1="274" x2="279.7" y2="279" stroke="var(--line-2)"/>
+<text x="279.7" y="294" text-anchor="middle">96</text>
+<text x="187" y="314" text-anchor="middle">article recall at 3 (%)</text>
+<g class="pt"><title>TF-IDF: article recall at 3 95.3, checked match 47.9</title><circle cx="198.6" cy="161.3" r="13" fill="transparent"/><circle cx="198.6" cy="161.3" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>bag of words: article recall at 3 94.5, checked match 44.8</title><circle cx="105.9" cy="232.6" r="13" fill="transparent"/><circle cx="105.9" cy="232.6" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>hybrid, weight 0.1: article recall at 3 95.3, checked match 50.7</title><circle cx="198.6" cy="96.9" r="13" fill="transparent"/><circle cx="198.6" cy="96.9" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>hybrid, weight 0.3: article recall at 3 95.7, checked match 49</title><circle cx="244.9" cy="136" r="13" fill="transparent"/><circle cx="244.9" cy="136" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>hybrid, weight 0.5: article recall at 3 95.7, checked match 47.2</title><circle cx="244.9" cy="177.4" r="13" fill="transparent"/><circle cx="244.9" cy="177.4" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>top 3, then cross-encoder: article recall at 3 95.3, checked match 46.9</title><circle cx="198.6" cy="184.3" r="13" fill="transparent"/><circle cx="198.6" cy="184.3" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>top 5, then cross-encoder: article recall at 3 95.1, checked match 47.9</title><circle cx="175.4" cy="161.3" r="13" fill="transparent"/><circle cx="175.4" cy="161.3" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>index order: article recall at 3 94.5, checked match 45.5</title><circle cx="105.9" cy="216.5" r="13" fill="transparent"/><circle cx="105.9" cy="216.5" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="115.9" y="220.5" fill="var(--ink)">index order</text>
+<g class="pt"><title>cross-encoder: article recall at 3 94.9, checked match 51.7</title><circle cx="152.3" cy="73.9" r="13" fill="transparent"/><circle cx="152.3" cy="73.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="164.3" y="77.9" fill="var(--ink)">cross-encoder</text>
+<line x1="404" y1="251" x2="682" y2="251" stroke="var(--line)"/>
+<text x="396" y="255" text-anchor="end">44</text>
+<line x1="404" y1="205" x2="682" y2="205" stroke="var(--line)"/>
+<text x="396" y="209" text-anchor="end">46</text>
+<line x1="404" y1="159" x2="682" y2="159" stroke="var(--line)"/>
+<text x="396" y="163" text-anchor="end">48</text>
+<line x1="404" y1="113" x2="682" y2="113" stroke="var(--line)"/>
+<text x="396" y="117" text-anchor="end">50</text>
+<line x1="404" y1="67" x2="682" y2="67" stroke="var(--line)"/>
+<text x="396" y="71" text-anchor="end">52</text>
+<text x="404" y="30" fill="var(--ink)">checked match (%)</text>
+<line x1="429.3" y1="274" x2="429.3" y2="279" stroke="var(--line-2)"/>
+<text x="429.3" y="294" text-anchor="middle">55</text>
+<line x1="555.6" y1="274" x2="555.6" y2="279" stroke="var(--line-2)"/>
+<text x="555.6" y="294" text-anchor="middle">60</text>
+<line x1="682" y1="274" x2="682" y2="279" stroke="var(--line-2)"/>
+<text x="682" y="294" text-anchor="middle">65</text>
+<text x="543" y="314" text-anchor="middle">answer in the prompt (%)</text>
+<g class="pt"><title>TF-IDF: answer in the prompt 58.6, checked match 47.9</title><circle cx="520.3" cy="161.3" r="13" fill="transparent"/><circle cx="520.3" cy="161.3" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>bag of words: answer in the prompt 55.9, checked match 44.8</title><circle cx="452" cy="232.6" r="13" fill="transparent"/><circle cx="452" cy="232.6" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>hybrid, weight 0.1: answer in the prompt 62.8, checked match 50.7</title><circle cx="626.4" cy="96.9" r="13" fill="transparent"/><circle cx="626.4" cy="96.9" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>hybrid, weight 0.3: answer in the prompt 62.4, checked match 49</title><circle cx="616.3" cy="136" r="13" fill="transparent"/><circle cx="616.3" cy="136" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>hybrid, weight 0.5: answer in the prompt 61.4, checked match 47.2</title><circle cx="591" cy="177.4" r="13" fill="transparent"/><circle cx="591" cy="177.4" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>top 3, then cross-encoder: answer in the prompt 58.6, checked match 46.9</title><circle cx="520.3" cy="184.3" r="13" fill="transparent"/><circle cx="520.3" cy="184.3" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>top 5, then cross-encoder: answer in the prompt 60.7, checked match 47.9</title><circle cx="573.3" cy="161.3" r="13" fill="transparent"/><circle cx="573.3" cy="161.3" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>index order: answer in the prompt 56.6, checked match 45.5</title><circle cx="469.7" cy="216.5" r="13" fill="transparent"/><circle cx="469.7" cy="216.5" r="5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="479.7" y="220.5" fill="var(--ink)">index order</text>
+<g class="pt"><title>cross-encoder: answer in the prompt 63.1, checked match 51.7</title><circle cx="634" cy="73.9" r="13" fill="transparent"/><circle cx="634" cy="73.9" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="622" y="77.9" text-anchor="end" fill="var(--ink)">cross-encoder</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>cross-encoder</span><span><i style="background:var(--s3)"></i>index order</span><span><i style="background:var(--s0)"></i>other settings</span></div>
+            <figcaption>Article recall could not tell these settings apart, because a chunk about Lincoln's childhood counts as relevant to a question about his assassination while the generator needs the sentence that holds the answer. Measured directly, the cross-encoder put the answer in the prompt for 63 percent of the free-text questions against 57 for the index order. Across the nine settings checked match correlated at 0.90 with that rate and at 0.39 with article recall. The settings share most of their pipeline, so I read that as a description of the chart and not as a test, and it is the metric I would tune on if I repeated the first task.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>re-ranker</th><th>article recall at 3</th><th>answer in the prompt</th><th>checked match, free-text</th></tr></thead><tbody><tr><td>cross-encoder</td><td>94.9</td><td>63.1</td><td>51.7</td></tr><tr><td>hybrid, weight 0.1</td><td>95.3</td><td>62.8</td><td>50.7</td></tr><tr><td>hybrid, weight 0.3</td><td>95.7</td><td>62.4</td><td>49.0</td></tr><tr><td>hybrid, weight 0.5</td><td>95.7</td><td>61.4</td><td>47.2</td></tr><tr><td>top 5, then cross-encoder</td><td>95.1</td><td>60.7</td><td>47.9</td></tr><tr><td>top 3, then cross-encoder</td><td>95.3</td><td>58.6</td><td>46.9</td></tr><tr><td>TF-IDF</td><td>95.3</td><td>58.6</td><td>47.9</td></tr><tr><td>bag of words</td><td>94.5</td><td>55.9</td><td>44.8</td></tr><tr><td>index order</td><td>94.5</td><td>56.6</td><td>45.5</td></tr></tbody></table></div>
+            </details>
+          </figure>
         </div></li>
         <li><div>
           <h3>How many chunks in the prompt</h3>
-          <p>With the cross-encoder ordering the ten candidates, I handed the model the first m of them for m from 1 to 10. One chunk is not enough: the model refused 92 times and scored 9 points below three chunks. A second chunk recovered almost all of it, and from two to ten no scorer moved by more than 1.6 points, apart from a dip at eight that two more chunks undid. Each extra chunk added about 60 prompt tokens, about 0.3 s at the median, and one more source for a user to check. My rule took the smallest m the scores could not separate from the best, and a second run of two and three chunks confirmed the tie: the sign of every difference flipped between runs, and with both runs averaged no difference was larger than 0.4 points. The eight-chunk dip taught me something about the output rather than the retrieval. As the prompt grows, phi3 starts to open answers with "Answer:" as if continuing a transcript, 36 times at eight chunks, and a client that parses the first word of the answer would have to strip a label the model adds only on long prompts.</p>
+          <p>With the cross-encoder ordering the ten candidates, I handed the model the first m of them for m from 1 to 10. My rule took the smallest m the scores could not separate from the best, which is two, and a second run of two and three chunks confirmed the tie.</p>
           <figure class="case-figure reveal">
-            <div class="viz"><img src="chunks_in_prompt.png" width="2250" height="600" alt="Three charts against the number of chunks in the prompt: the three answer scores with intervals and dotted lines at the stand-alone model, checked match by difficulty, and median prompt tokens with median latency. Scores rise from one chunk to two and stay level to ten apart from a dip at eight, while tokens and latency grow by about the same step per chunk." loading="lazy"></div>
-            <figcaption>More chunks do what they are meant to do: the share of prompts with nothing from the right article falls from 8.8 to 3.5 percent and the share with the answer somewhere in the prompt rises from 51 to 68. But the gain per chunk shrinks fast, distractors grow faster, and by eight chunks 7 percent of prompts hold the same passage twice, because the corpus repeats paragraphs across files. The best m moves with the question mix, the chunk length, and how many documents cover the same subject, so I would re-run this sweep on a customer's own questions before fixing it in production.</figcaption>
+            <div class="viz"><svg viewBox="0 0 700 326" role="img" aria-labelledby="mswTitle mswDesc">
+<title id="mswTitle">Answer scores against the number of chunks in the prompt</title>
+<desc id="mswDesc">Three lines from one to ten chunks. All three scores climb from one chunk to two and stay level from there to ten, with a small dip in exact and checked match at eight.</desc>
+<line x1="48" y1="253.3" x2="574" y2="253.3" stroke="var(--line)"/>
+<text x="40" y="257.3" text-anchor="end">50</text>
+<line x1="48" y1="200" x2="574" y2="200" stroke="var(--line)"/>
+<text x="40" y="204" text-anchor="end">60</text>
+<line x1="48" y1="146.7" x2="574" y2="146.7" stroke="var(--line)"/>
+<text x="40" y="150.7" text-anchor="end">70</text>
+<line x1="48" y1="93.3" x2="574" y2="93.3" stroke="var(--line)"/>
+<text x="40" y="97.3" text-anchor="end">80</text>
+<line x1="48" y1="40" x2="574" y2="40" stroke="var(--line)"/>
+<text x="40" y="44" text-anchor="end">90</text>
+<text x="48" y="26" fill="var(--ink)">questions matched (%)</text>
+<text x="48" y="298" text-anchor="middle">1</text>
+<text x="106.4" y="298" text-anchor="middle">2</text>
+<text x="164.9" y="298" text-anchor="middle">3</text>
+<text x="281.8" y="298" text-anchor="middle">5</text>
+<text x="457.1" y="298" text-anchor="middle">8</text>
+<text x="574" y="298" text-anchor="middle">10</text>
+<text x="311" y="318" text-anchor="middle">chunks in the prompt</text>
+<polygon points="48,78.9 106.4,65.6 164.9,59.2 281.8,66.7 457.1,62.4 574,65.6 574,100.8 457.1,97.1 281.8,101.9 164.9,93.9 106.4,104 48,117.9" fill="var(--s2)" opacity="0.16"/>
+<path d="M48 98.1 L106.4 84.3 L164.9 76.3 L281.8 84.3 L457.1 78.9 L574 83.2" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="48,188.3 106.4,146.7 164.9,142.4 281.8,146.7 457.1,153.1 574,145.6 574,189.3 457.1,196.8 281.8,189.3 164.9,185.1 106.4,192.5 48,234.1" fill="var(--s0)" opacity="0.16"/>
+<path d="M48 211.2 L106.4 169.6 L164.9 164.3 L281.8 167.5 L457.1 174.9 L574 167.5" fill="none" stroke="var(--s0)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="48,214.4 106.4,166.4 164.9,166.4 281.8,170.7 457.1,185.1 574,168.5 574,215.5 457.1,232 281.8,215.5 164.9,212.3 106.4,213.3 48,260.3" fill="var(--s1)" opacity="0.16"/>
+<path d="M48 237.3 L106.4 190.4 L164.9 189.3 L281.8 193.6 L457.1 209.1 L574 191.5" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt"><title>1 chunk: transformer 79.1 (75.4 to 82.7), exact 57.9 (53.6 to 62.2), checked 53.0 (48.7 to 57.3)</title><rect x="40" y="40" width="37.2" height="240" fill="transparent"/><line class="xh" x1="48" y1="40" x2="48" y2="280" stroke="var(--line-2)"/><circle cx="48" cy="98.1" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="48" cy="211.2" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="48" cy="237.3" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>2 chunks: transformer 81.7 (78.0 to 85.2), exact 65.7 (61.4 to 70.0), checked 61.8 (57.5 to 66.3)</title><rect x="77.2" y="40" width="58.4" height="240" fill="transparent"/><line class="xh" x1="106.4" y1="40" x2="106.4" y2="280" stroke="var(--line-2)"/><circle cx="106.4" cy="84.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="106.4" cy="169.6" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="106.4" cy="190.4" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>3 chunks: transformer 83.2 (79.9 to 86.4), exact 66.7 (62.8 to 70.8), checked 62.0 (57.7 to 66.3)</title><rect x="135.7" y="40" width="87.7" height="240" fill="transparent"/><line class="xh" x1="164.9" y1="40" x2="164.9" y2="280" stroke="var(--line-2)"/><circle cx="164.9" cy="76.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="164.9" cy="164.3" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="164.9" cy="189.3" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>5 chunks: transformer 81.7 (78.4 to 85.0), exact 66.1 (62.0 to 70.0), checked 61.2 (57.1 to 65.5)</title><rect x="223.3" y="40" width="146.1" height="240" fill="transparent"/><line class="xh" x1="281.8" y1="40" x2="281.8" y2="280" stroke="var(--line-2)"/><circle cx="281.8" cy="84.3" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="281.8" cy="167.5" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="281.8" cy="193.6" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>8 chunks: transformer 82.7 (79.3 to 85.8), exact 64.7 (60.6 to 68.8), checked 58.3 (54.0 to 62.8)</title><rect x="369.4" y="40" width="146.1" height="240" fill="transparent"/><line class="xh" x1="457.1" y1="40" x2="457.1" y2="280" stroke="var(--line-2)"/><circle cx="457.1" cy="78.9" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="457.1" cy="174.9" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="457.1" cy="209.1" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<g class="pt"><title>10 chunks: transformer 81.9 (78.6 to 85.2), exact 66.1 (62.0 to 70.2), checked 61.6 (57.1 to 65.9)</title><rect x="515.6" y="40" width="66.4" height="240" fill="transparent"/><line class="xh" x1="574" y1="40" x2="574" y2="280" stroke="var(--line-2)"/><circle cx="574" cy="83.2" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="574" cy="167.5" r="5" fill="var(--s0)" stroke="var(--surface)" stroke-width="2"/><circle cx="574" cy="191.5" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></g>
+<text x="586" y="87.2" fill="var(--ink)">transformer</text>
+<text x="586" y="171.5" fill="var(--ink)">exact</text>
+<text x="586" y="195.5" fill="var(--ink)">checked</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s2)"></i>transformer match</span><span><i style="background:var(--s0)"></i>exact match</span><span><i style="background:var(--s1)"></i>checked match</span></div>
+            <figcaption>One chunk is not enough, 9 points below three. A second chunk recovers almost all of it, and from two to ten no scorer moves by more than 1.6 points apart from a dip at eight that two more chunks undid. The dip taught me something about the output. As the prompt grows, phi3 starts to open answers with "Answer:" as if continuing a transcript, 36 times at eight chunks, and a client that parses the first word would have to strip a label the model adds only on long prompts.</figcaption>
             <details>
               <summary>Show the numbers</summary>
               <div class="tbl"><table><thead><tr><th>chunks in prompt</th><th>exact match</th><th>transformer match</th><th>checked</th><th>refusals</th><th>median prompt tokens</th><th>median s</th><th>checked minus m=3 (95% interval)</th></tr></thead><tbody><tr><td>1</td><td>57.9</td><td>79.1</td><td>53.0</td><td>92</td><td>154</td><td>1.04</td><td>-9.0 (-12.5 to -5.5)</td></tr><tr><td>2</td><td>65.7</td><td>81.7</td><td>61.8</td><td>49</td><td>216</td><td>1.29</td><td>-0.2 (-3.1 to 2.7)</td></tr><tr><td>3</td><td>66.7</td><td>83.2</td><td>62.0</td><td>49</td><td>282</td><td>1.55</td><td></td></tr><tr><td>5</td><td>66.1</td><td>81.7</td><td>61.2</td><td>54</td><td>406</td><td>2.23</td><td>-0.8 (-3.7 to 2.3)</td></tr><tr><td>8</td><td>64.7</td><td>82.7</td><td>58.3</td><td>52</td><td>592</td><td>2.95</td><td>-3.7 (-6.8 to -0.6)</td></tr><tr><td>10</td><td>66.1</td><td>81.9</td><td>61.6</td><td>43</td><td>704</td><td>3.72</td><td>-0.4 (-3.3 to 2.7)</td></tr></tbody></table></div>
+            </details>
+          </figure>
+          <figure class="case-figure reveal">
+            <div class="viz"><svg viewBox="0 0 700 268" role="img" aria-labelledby="mcoTitle mcoDesc">
+<title id="mcoTitle">Refusals and latency against the number of chunks in the prompt</title>
+<desc id="mcoDesc">Two charts. Refusals drop from 92 with one chunk to 49 with two and stay near 50. Median seconds per answer rise steadily from 1.04 with one chunk to 3.72 with ten.</desc>
+<line x1="48" y1="220" x2="326" y2="220" stroke="var(--line)"/>
+<text x="40" y="224" text-anchor="end">0</text>
+<line x1="48" y1="175" x2="326" y2="175" stroke="var(--line)"/>
+<text x="40" y="179" text-anchor="end">25</text>
+<line x1="48" y1="130" x2="326" y2="130" stroke="var(--line)"/>
+<text x="40" y="134" text-anchor="end">50</text>
+<line x1="48" y1="85" x2="326" y2="85" stroke="var(--line)"/>
+<text x="40" y="89" text-anchor="end">75</text>
+<line x1="48" y1="40" x2="326" y2="40" stroke="var(--line)"/>
+<text x="40" y="44" text-anchor="end">100</text>
+<text x="48" y="26" fill="var(--ink)">refusals, of 513 questions</text>
+<g class="pt"><title>1 chunk: refusals 92</title><rect x="48" y="40" width="46.3" height="180" fill="transparent"/><path d="M59.2 220v-161.6a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v161.6z" fill="var(--s0)"/></g>
+<text x="71.2" y="238" text-anchor="middle">1</text>
+<g class="pt"><title>2 chunks: refusals 49</title><rect x="94.3" y="40" width="46.3" height="180" fill="transparent"/><path d="M105.5 220v-84.2a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v84.2z" fill="var(--s1)"/></g>
+<text x="117.5" y="238" text-anchor="middle">2</text>
+<g class="pt"><title>3 chunks: refusals 49</title><rect x="140.7" y="40" width="46.3" height="180" fill="transparent"/><path d="M151.8 220v-84.2a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v84.2z" fill="var(--s0)"/></g>
+<text x="163.8" y="238" text-anchor="middle">3</text>
+<g class="pt"><title>5 chunks: refusals 54</title><rect x="187" y="40" width="46.3" height="180" fill="transparent"/><path d="M198.2 220v-93.2a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v93.2z" fill="var(--s0)"/></g>
+<text x="210.2" y="238" text-anchor="middle">5</text>
+<g class="pt"><title>8 chunks: refusals 52</title><rect x="233.3" y="40" width="46.3" height="180" fill="transparent"/><path d="M244.5 220v-89.6a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v89.6z" fill="var(--s0)"/></g>
+<text x="256.5" y="238" text-anchor="middle">8</text>
+<g class="pt"><title>10 chunks: refusals 43</title><rect x="279.7" y="40" width="46.3" height="180" fill="transparent"/><path d="M290.8 220v-73.4a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v73.4z" fill="var(--s0)"/></g>
+<text x="302.8" y="238" text-anchor="middle">10</text>
+<line x1="404" y1="220" x2="682" y2="220" stroke="var(--line)"/>
+<text x="396" y="224" text-anchor="end">0</text>
+<line x1="404" y1="175" x2="682" y2="175" stroke="var(--line)"/>
+<text x="396" y="179" text-anchor="end">1</text>
+<line x1="404" y1="130" x2="682" y2="130" stroke="var(--line)"/>
+<text x="396" y="134" text-anchor="end">2</text>
+<line x1="404" y1="85" x2="682" y2="85" stroke="var(--line)"/>
+<text x="396" y="89" text-anchor="end">3</text>
+<line x1="404" y1="40" x2="682" y2="40" stroke="var(--line)"/>
+<text x="396" y="44" text-anchor="end">4</text>
+<text x="404" y="26" fill="var(--ink)">median seconds per answer</text>
+<g class="pt"><title>1 chunk: median seconds 1.04</title><rect x="404" y="40" width="46.3" height="180" fill="transparent"/><path d="M415.2 220v-42.8a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v42.8z" fill="var(--s0)"/></g>
+<text x="427.2" y="238" text-anchor="middle">1</text>
+<g class="pt"><title>2 chunks: median seconds 1.29</title><rect x="450.3" y="40" width="46.3" height="180" fill="transparent"/><path d="M461.5 220v-54.1a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v54.1z" fill="var(--s1)"/></g>
+<text x="473.5" y="238" text-anchor="middle">2</text>
+<g class="pt"><title>3 chunks: median seconds 1.55</title><rect x="496.7" y="40" width="46.3" height="180" fill="transparent"/><path d="M507.8 220v-65.8a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v65.8z" fill="var(--s0)"/></g>
+<text x="519.8" y="238" text-anchor="middle">3</text>
+<g class="pt"><title>5 chunks: median seconds 2.23</title><rect x="543" y="40" width="46.3" height="180" fill="transparent"/><path d="M554.2 220v-96.3a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v96.3z" fill="var(--s0)"/></g>
+<text x="566.2" y="238" text-anchor="middle">5</text>
+<g class="pt"><title>8 chunks: median seconds 2.95</title><rect x="589.3" y="40" width="46.3" height="180" fill="transparent"/><path d="M600.5 220v-128.8a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v128.8z" fill="var(--s0)"/></g>
+<text x="612.5" y="238" text-anchor="middle">8</text>
+<g class="pt"><title>10 chunks: median seconds 3.72</title><rect x="635.7" y="40" width="46.3" height="180" fill="transparent"/><path d="M646.8 220v-163.4a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v163.4z" fill="var(--s0)"/></g>
+<text x="658.8" y="238" text-anchor="middle">10</text>
+<text x="187" y="260" text-anchor="middle">chunks in the prompt</text>
+<text x="543" y="260" text-anchor="middle">chunks in the prompt</text>
+</svg></div>
+            <div class="viz-legend"><span><i style="background:var(--s1)"></i>chosen, two chunks</span><span><i style="background:var(--s0)"></i>other settings</span></div>
+            <figcaption>The second chunk takes refusals from 92 to 49 and nothing after it helps much. Each extra chunk added about 60 prompt tokens, about 0.3 s at the median, and one more source for a user to check. The best m moves with the question mix, the chunk length, and how many documents cover the same subject, so I would re-run this sweep on a customer's own questions before fixing it in production.</figcaption>
+            <details>
+              <summary>Show the numbers</summary>
+              <div class="tbl"><table><thead><tr><th>chunks in prompt</th><th>refusals</th><th>median prompt tokens</th><th>median s</th></tr></thead><tbody><tr><td>1</td><td>92</td><td>154</td><td>1.04</td></tr><tr><td>2</td><td>49</td><td>216</td><td>1.29</td></tr><tr><td>3</td><td>49</td><td>282</td><td>1.55</td></tr><tr><td>5</td><td>54</td><td>406</td><td>2.23</td></tr><tr><td>8</td><td>52</td><td>592</td><td>2.95</td></tr><tr><td>10</td><td>43</td><td>704</td><td>3.72</td></tr></tbody></table></div>
             </details>
           </figure>
         </div></li>
@@ -247,7 +679,7 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="/assets/js/site.js?v=13"></script>
+  <script src="/assets/js/site.js?v=14"></script>
   <script src="/assets/js/cloud.js?v=16"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ac6ab22aec3742cb8ddcc6eb8bf73f12"}'></script>
 </body>

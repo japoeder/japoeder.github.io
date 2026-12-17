@@ -1,60 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="t">
-  <title id="t">Stylized fraud scoring pipeline with a card and a timeline of its purchases ending in a cyan burst on the left, a chart of monthly precision where a cyan line stays above a dotted requirement line and a gray line dips under it, and an arrow to a review queue whose alert rows are marked in cyan</title>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1f26"/><stop offset="1" stop-color="#101216"/></linearGradient>
-    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262c35"/><stop offset="1" stop-color="#1a1e25"/></linearGradient>
-  </defs>
-  <rect width="1280" height="720" fill="url(#bg)"/>
-  <g stroke="#2c323c" stroke-width="2">
-    <line x1="0" y1="640" x2="1280" y2="640"/><line x1="0" y1="680" x2="1280" y2="680"/>
-  </g>
-  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b919a" letter-spacing="2">
-    <text x="50" y="80">SECUREBANK</text>
-    <text x="1230" y="80" text-anchor="end">GRADIENT BOOSTING / WALK-FORWARD / KS TEST</text>
-  </g>
-  <!-- one card and its last purchases -->
-  <rect x="70" y="230" width="300" height="230" rx="14" fill="url(#card)" stroke="#3a414c" stroke-width="3"/>
-  <text x="95" y="270" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b919a" letter-spacing="2">CARD STATE</text>
-  <rect x="95" y="292" width="92" height="58" rx="8" fill="#2a3039" stroke="#5a616c" stroke-width="2"/>
-  <rect x="106" y="306" width="20" height="15" rx="3" fill="#8b919a"/>
-  <g fill="#5a616c"><rect x="106" y="332" width="68" height="6" rx="3"/></g>
-  <g fill="#c7cad1"><rect x="205" y="300" width="130" height="12" rx="6"/><rect x="205" y="326" width="90" height="12" rx="6"/></g>
-  <!-- purchase timeline, the last 24 hours in cyan -->
-  <line x1="95" y1="408" x2="345" y2="408" stroke="#3a414c" stroke-width="3" stroke-linecap="round"/>
-  <g fill="#5a616c"><circle cx="110" cy="408" r="7"/><circle cx="158" cy="408" r="7"/><circle cx="216" cy="408" r="7"/></g>
-  <g fill="#38e6e0"><circle cx="286" cy="408" r="8"/><circle cx="308" cy="408" r="8"/><circle cx="330" cy="408" r="8"/></g>
-  <text x="308" y="440" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#38e6e0" letter-spacing="1">24 h</text>
-  <!-- arrow to the score -->
-  <g stroke="#38e6e0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="400" y1="345" x2="470" y2="345" stroke-dasharray="10 12"/><path d="M452 327 l24 18 l-24 18"/>
-  </g>
-  <text x="436" y="315" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#8b919a" letter-spacing="2">SCORE</text>
-  <!-- monthly precision under two threshold rules -->
-  <rect x="510" y="120" width="300" height="454" rx="14" fill="url(#card)" stroke="#3a414c" stroke-width="3"/>
-  <text x="535" y="160" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b919a" letter-spacing="2">PRECISION BY MONTH</text>
-  <g stroke="#2c323c" stroke-width="2">
-    <line x1="535" y1="230" x2="785" y2="230"/><line x1="535" y1="300" x2="785" y2="300"/><line x1="535" y1="440" x2="785" y2="440"/><line x1="535" y1="510" x2="785" y2="510"/>
-  </g>
-  <line x1="535" y1="370" x2="785" y2="370" stroke="#8b919a" stroke-width="2" stroke-dasharray="3 7"/>
-  <polyline fill="none" stroke="#5a616c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="540,345 554,400 569,370 583,370 598,400 612,435 627,370 641,330 656,362 670,448 685,296 699,384 714,496 728,292 743,446 757,336 772,434 786,426"/>
-  <polyline fill="none" stroke="#38e6e0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" points="540,238 554,232 569,234 583,227 598,236 612,244 627,226 641,202 656,248 670,233 685,222 699,224 714,304 728,190 743,296 757,209 772,271 786,276"/>
-  <g fill="#38e6e0"><circle cx="540" cy="238" r="6"/><circle cx="786" cy="276" r="6"/></g>
-  <text x="785" y="360" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#8b919a" letter-spacing="1" stroke="#20252d" stroke-width="6" stroke-linejoin="round" paint-order="stroke">70%</text>
-  <text x="535" y="548" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#8b919a" letter-spacing="1">18 months, walk-forward</text>
-  <text x="510" y="615" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b919a" letter-spacing="2">1,647,542 TRANSACTIONS, SPLIT BY TIME</text>
-  <!-- arrow to the review queue -->
-  <g stroke="#38e6e0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="840" y1="345" x2="910" y2="345" stroke-dasharray="10 12"/><path d="M892 327 l24 18 l-24 18"/>
-  </g>
-  <text x="876" y="315" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#8b919a" letter-spacing="2">0.90 FLOOR</text>
-  <!-- the queue an analyst reads -->
-  <rect x="950" y="200" width="260" height="290" rx="14" fill="url(#card)" stroke="#38e6e0" stroke-width="3"/>
-  <text x="975" y="240" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b919a" letter-spacing="2">REVIEW QUEUE</text>
-  <g fill="#c7cad1">
-    <rect x="1003" y="264" width="150" height="12" rx="6"/><rect x="1003" y="298" width="120" height="12" rx="6"/><rect x="1003" y="332" width="160" height="12" rx="6"/>
-  </g>
-  <g fill="#5a616c"><rect x="1003" y="366" width="110" height="12" rx="6"/><rect x="1003" y="400" width="140" height="12" rx="6"/></g>
-  <circle cx="983" cy="270" r="7" fill="#38e6e0"/><circle cx="983" cy="304" r="7" fill="#38e6e0"/><circle cx="983" cy="338" r="7" fill="#38e6e0"/><circle cx="983" cy="372" r="7" fill="#3a414c"/><circle cx="983" cy="406" r="7" fill="#3a414c"/>
-  <line x1="975" y1="432" x2="1185" y2="432" stroke="#3a414c" stroke-width="2"/>
-  <text x="975" y="464" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#38e6e0" letter-spacing="1">18 of 18 months held</text>
+<title id="t">A large bank card on a green field, above a timeline of small purchases with one burst of tall orange ones under a warning sign</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b5a41"/><stop offset="1" stop-color="#063325"/></linearGradient><linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fc98e"/><stop offset="1" stop-color="#0e7c68"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<g fill="none" stroke="#5fe0a6" stroke-width="3"><circle cx="900" cy="300" r="150" opacity="0.4"/><circle cx="900" cy="300" r="245" opacity="0.3"/><circle cx="900" cy="300" r="340" opacity="0.3"/><circle cx="900" cy="300" r="435" opacity="0.2"/><circle cx="900" cy="300" r="530" opacity="0.1"/><circle cx="900" cy="300" r="625" opacity="0.1"/><circle cx="900" cy="300" r="720" opacity="0"/></g>
+<g transform="translate(330 96) rotate(-9 310 190)"><rect x="12" y="22" width="640" height="392" rx="34" fill="#02140f" opacity=".45"/><rect width="640" height="392" rx="34" fill="url(#card)"/><path d="M640 120C480 150 420 300 300 392H606a34 34 0 0 0 34 -34z" fill="#fff" opacity=".09"/>
+<rect x="52" y="118" width="96" height="74" rx="12" fill="#f3d58a"/><path d="M52 143h30v24h-30M148 143h-30v24h30M82 118v74M118 118v74" fill="none" stroke="#a9822f" stroke-width="3"/><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M180 134q16 21 0 42"/><path d="M200 124q26 31 0 62"/><path d="M220 114q36 41 0 82"/></g>
+<circle cx="60" cy="254" r="9" fill="#fff"/><circle cx="87" cy="254" r="9" fill="#fff"/><circle cx="114" cy="254" r="9" fill="#fff"/><circle cx="141" cy="254" r="9" fill="#fff"/>
+<circle cx="198" cy="254" r="9" fill="#fff"/><circle cx="225" cy="254" r="9" fill="#fff"/><circle cx="252" cy="254" r="9" fill="#fff"/><circle cx="279" cy="254" r="9" fill="#fff"/>
+<circle cx="336" cy="254" r="9" fill="#fff"/><circle cx="363" cy="254" r="9" fill="#fff"/><circle cx="390" cy="254" r="9" fill="#fff"/><circle cx="417" cy="254" r="9" fill="#fff"/>
+<circle cx="474" cy="254" r="9" fill="#fff"/><circle cx="501" cy="254" r="9" fill="#fff"/><circle cx="528" cy="254" r="9" fill="#fff"/><circle cx="555" cy="254" r="9" fill="#fff"/>
+<rect x="52" y="312" width="210" height="18" rx="9" fill="#fff" opacity=".75"/><circle cx="524" cy="322" r="36" fill="#fff" opacity=".55"/><circle cx="566" cy="322" r="36" fill="#fff" opacity=".3"/></g>
+<rect x="0" y="560" width="1280" height="160" fill="#04231a"/><line x1="0" y1="678" x2="1280" y2="678" stroke="#2c7a5c" stroke-width="3"/>
+<rect x="20" y="666" width="13" height="12" rx="5" fill="#2f9068"/>
+<rect x="45.2" y="652" width="13" height="26" rx="5" fill="#2f9068"/>
+<rect x="70.4" y="662" width="13" height="16" rx="5" fill="#2f9068"/>
+<rect x="95.6" y="652" width="13" height="26" rx="5" fill="#2f9068"/>
+<rect x="120.8" y="662" width="13" height="16" rx="5" fill="#2f9068"/>
+<rect x="146" y="660" width="13" height="18" rx="5" fill="#2f9068"/>
+<rect x="171.2" y="652" width="13" height="26" rx="5" fill="#2f9068"/>
+<rect x="196.4" y="668" width="13" height="10" rx="5" fill="#2f9068"/>
+<rect x="221.6" y="666" width="13" height="12" rx="5" fill="#2f9068"/>
+<rect x="246.8" y="668" width="13" height="10" rx="5" fill="#2f9068"/>
+<rect x="272" y="652" width="13" height="26" rx="5" fill="#2f9068"/>
+<rect x="297.2" y="668" width="13" height="10" rx="5" fill="#2f9068"/>
+<rect x="322.4" y="644" width="13" height="34" rx="5" fill="#2f9068"/>
+<rect x="347.6" y="666" width="13" height="12" rx="5" fill="#2f9068"/>
+<rect x="372.8" y="644" width="13" height="34" rx="5" fill="#2f9068"/>
+<rect x="398" y="644" width="13" height="34" rx="5" fill="#2f9068"/>
+<rect x="423.2" y="666" width="13" height="12" rx="5" fill="#2f9068"/>
+<rect x="448.4" y="668" width="13" height="10" rx="5" fill="#2f9068"/>
+<rect x="473.6" y="670" width="13" height="8" rx="5" fill="#2f9068"/>
+<rect x="498.8" y="670" width="13" height="8" rx="5" fill="#2f9068"/>
+<rect x="524" y="660" width="13" height="18" rx="5" fill="#2f9068"/>
+<rect x="549.2" y="644" width="13" height="34" rx="5" fill="#2f9068"/>
+<rect x="574.4" y="652" width="13" height="26" rx="5" fill="#2f9068"/>
+<rect x="599.6" y="670" width="13" height="8" rx="5" fill="#2f9068"/>
+<rect x="624.8" y="666" width="13" height="12" rx="5" fill="#2f9068"/>
+<rect x="650" y="668" width="13" height="10" rx="5" fill="#2f9068"/>
+<rect x="675.2" y="668" width="13" height="10" rx="5" fill="#2f9068"/>
+<rect x="700.4" y="666" width="13" height="12" rx="5" fill="#2f9068"/>
+<rect x="725.6" y="666" width="13" height="12" rx="5" fill="#2f9068"/>
+<rect x="750.8" y="662" width="13" height="16" rx="5" fill="#2f9068"/>
+<rect x="776" y="670" width="13" height="8" rx="5" fill="#2f9068"/>
+<rect x="801.2" y="652" width="13" height="26" rx="5" fill="#2f9068"/>
+<rect x="826.4" y="662" width="13" height="16" rx="5" fill="#2f9068"/>
+<rect x="851.6" y="586" width="13" height="92" rx="5" fill="#ff7a5c"/>
+<rect x="876.8" y="550" width="13" height="128" rx="5" fill="#ff7a5c"/>
+<rect x="902" y="528" width="13" height="150" rx="5" fill="#ff7a5c"/>
+<rect x="927.2" y="540" width="13" height="138" rx="5" fill="#ff7a5c"/>
+<rect x="952.4" y="562" width="13" height="116" rx="5" fill="#ff7a5c"/>
+<rect x="977.6" y="594" width="13" height="84" rx="5" fill="#ff7a5c"/>
+<rect x="1002.8" y="668" width="13" height="10" rx="5" fill="#2f9068"/>
+<rect x="1028" y="652" width="13" height="26" rx="5" fill="#2f9068"/>
+<rect x="1053.2" y="644" width="13" height="34" rx="5" fill="#2f9068"/>
+<rect x="1078.4" y="652" width="13" height="26" rx="5" fill="#2f9068"/>
+<rect x="1103.6" y="670" width="13" height="8" rx="5" fill="#2f9068"/>
+<rect x="1128.8" y="660" width="13" height="18" rx="5" fill="#2f9068"/>
+<rect x="1154" y="644" width="13" height="34" rx="5" fill="#2f9068"/>
+<rect x="1179.2" y="652" width="13" height="26" rx="5" fill="#2f9068"/>
+<rect x="1204.4" y="662" width="13" height="16" rx="5" fill="#2f9068"/>
+<rect x="1229.6" y="670" width="13" height="8" rx="5" fill="#2f9068"/>
+<rect x="1254.8" y="662" width="13" height="16" rx="5" fill="#2f9068"/>
+<path d="M925 406l58 100h-116z" fill="#ff7a5c" stroke="#04231a" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/><rect x="919" y="440" width="12" height="32" rx="6" fill="#04231a"/><circle cx="925" cy="487" r="7" fill="#04231a"/>
 </svg>
