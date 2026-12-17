@@ -13,6 +13,14 @@
 	--global-card-bg-color: #fff
 }
 
+:root {
+	color-scheme: light dark
+}
+
+html[data-theme='light'] {
+	color-scheme: light only
+}
+
 :root .fa-sun {
 	display: none
 }
@@ -35,7 +43,8 @@ html[data-theme='dark'] {
 	--global-footer-link-color: #000;
 	--global-distill-app-color: #e8e8e8;
 	--global-divider-color: #424246;
-	--global-card-bg-color: #212529
+	--global-card-bg-color: #212529;
+	color-scheme: dark
 }
 
 html[data-theme='dark'] .fa-sun {
